@@ -22,7 +22,7 @@
   const FRAME = [178 * 1120 / 1800, 178], PHONE_H = 148.4;
   const MOD = [0, -48.7], DIA = [10.265, -57.313];
   const SUN_TOWARD = [0.7071, -0.7071];            // the renders are lit from the upper right
-  const P_REST = 0.80, MOON_R = 1.035;
+  const P_REST = 0.80, MOON_R = 1.035, POOL_R = 19;
   const MOON_DIR = norm([0.79, 0.61]);
 
   let gl = null, progs = {}, tex = {}, fbo = null, quad = null, spriteVao = null, spriteBuf = null, hasCrop = 0;
@@ -87,9 +87,9 @@
   uniform vec2 uRes; uniform float uDpr, uT;
   uniform vec3 uCamPos, uCamF, uCamU; uniform float uFocal; uniform vec2 uAnchor;
   uniform vec2 uBoxMin, uBoxSize, uRot, uFrameMm, uStrips, uMoonVec, uBeadPx;
-  uniform vec4 uCopy;
+  uniform vec4 uCopy, uPool;
   uniform vec3 uAlbedo, uSkyCol;
-  uniform float uSun, uSky, uCorona, uChromo, uBands, uExposure, uMotion, uGlint, uBloom, uMoonR, uHasCrop;
+  uniform float uSun, uSky, uCorona, uChromo, uBands, uExposure, uMotion, uGlint, uBloom, uMoonR, uHasCrop, uZoom;
   out vec4 o;
   const vec2 MOD = vec2(0.0, -48.7), DIA = vec2(10.265, -57.313), WIDE = vec2(-4.2, -45.3), CROPC = vec2(2.6, -51.1);
   const vec2 SUNDIR = vec2(0.7071, -0.7071);
@@ -135,9 +135,14 @@
     // keep the light off the words and the UI strips: shade there, never a hole
     float keep = 1.0 - 0.86 * rbox(px, uCopy, 70.0);
     float hpx = uRes.y / uDpr;
-    keep *= 1.0 - 0.55 * (1.0 - smoothstep(uStrips.x * 0.5, uStrips.x * 1.7, px.y));
-    keep *= 1.0 - 0.55 * smoothstep(hpx - uStrips.y * 1.7, hpx - uStrips.y * 0.5, px.y);
+    keep *= 1.0 - 0.85 * (1.0 - smoothstep(uStrips.x * 0.5, uStrips.x * 1.7, px.y));
+    keep *= 1.0 - 0.85 * smoothstep(hpx - uStrips.y * 1.7, hpx - uStrips.y * 0.5, px.y);
     float dSharp = texture(uDapple, duv).r * keep, dSoft = textureLod(uDapple, duv, 1.3).r * keep;
+    // one high gap in the leaves throws a bigger picture of the sun, and its brightest part lands on the camera
+    vec2 qp = (g - uPool.xy) / uPool.z; float pd = length(qp);
+    float pool = (1.0 - smoothstep(0.97, 1.03, pd)) - (1.0 - smoothstep(uMoonR - 0.03, uMoonR + 0.03, length(qp - uMoonVec)));
+    pool = max(pool, 0.0) * (0.4 + 0.6 * sqrt(max(0.0, 1.0 - min(pd * pd, 1.0)))) * keep * uPool.w;
+    dSharp += pool; dSoft += pool;
     float halo = textureLod(uDapple, duv, 3.0).r * keep, bounce = textureLod(uDapple, duv, 6.0).r * keep;
     vec3 sunCol = vec3(1.0, 0.95, 0.86);
     // limewashed plaster: slow mottling, and a sand grain that only shows where the sun strikes it
@@ -150,10 +155,13 @@
     vec3 direct = max(ps.rgb - sh.rgb, 0.0);
     vec3 warm = mix(vec3(1.0), uAlbedo * 1.6, 0.22);
     // sunlight on the glass is warm, and where a spot is brightest it goes hot
-    vec3 phone = sh.rgb * uSkyCol * warm * (uSky + bounce * 0.55 * uSun) + direct * vec3(1.0, 0.84, 0.62) * uSun * (1.3 * dSharp + 0.9 * dSharp * dSharp);
+    vec3 phone = sh.rgb * uSkyCol * warm * (uSky + bounce * 0.55 * uSun) * (1.0 - 0.85 * uCorona) + direct * vec3(1.0, 0.84, 0.62) * uSun * (1.3 * dSharp + 0.9 * dSharp * dSharp);
     // the frame's edge catches the light on the side facing the sun
     float behind = texture(uSunTex, (L + SUNDIR * 0.8) / uFrameMm + 0.5).a, rim = a * (1.0 - behind);
     phone += vec3(1.0, 0.86, 0.66) * rim * (dSharp * 2.2 + uSky * 0.5) * uSun;
+    // in totality the only other light is the sunset all round the horizon: it warms the frame on the far side
+    float hb = texture(uSunTex, (L + vec2(0.5, -0.85) * 1.1) / uFrameMm + 0.5).a;
+    phone += vec3(1.0, 0.48, 0.17) * a * (1.0 - hb) * (0.35 + 0.65 * smoothstep(-30.0, 30.0, L.x)) * 0.014 * uCorona;
     vec3 col = mix(ground, phone, a);
     col += sunCol * halo * 0.07 * uSun;
     // a tiny image of the sun in each lens, only where light reaches it
@@ -164,32 +172,62 @@
       float lit = smoothstep(0.04, 0.35, dSharp);
       col += sunCol * (sunImage(q) * 7.0 + exp(-dot(q, q) * 0.5) * 0.04) * lit * uSun;
     }
-    // totality: the gold ring is the inner corona, and the streamers run out over the black glass
+    // totality: the corona fills the sky round the black glass moon; the ring and the lens are metal and glass it lights
     if (uCorona > 0.001) {
       vec2 v = L - MOD; float rr = length(v); vec2 dir = v / max(rr, 1e-3);
-      float ang = atan(v.y, v.x), x = rr / RING_OUT;                        // the glow starts where the gold ends
-      float wing = pow(abs(cos(ang - 0.45)), 2.5);                         // two long equatorial streamers
-      float plume = 0.5 + 0.5 * fbm(vec2(ang * 16.0, log(rr) * 2.0 - uT * 0.015 * uMotion));
-      float fine = 0.82 + 0.36 * vnoise(vec2(ang * 70.0, log(rr) * 0.8));
-      float reach = mix(0.4, 1.8, wing), s = (0.32 + 0.85 * wing) * plume * fine;
-      float kk = exp(-(x - 1.0) * 10.0) + s * (0.55 * exp(-(x - 1.0) / (0.18 * reach)) + 0.06 * exp(-(x - 1.0) / (0.7 * reach)));
+      float ang = atan(v.y, v.x), x = max(rr / RING_OUT, 1.0), lx = log(x);   // the corona starts where the gold ends
+      float a2 = ang - 0.45;                                                  // the sun's equator, tilted
+      float wa = a2 + 0.3 * sin(2.0 * a2) * lx;                               // streamers bend toward the equator with height
+      // the K-corona: steep off the limb, brighter over the equator than the poles
+      float base = (1.25 * pow(x, -9.0) + 0.22 * pow(x, -3.2)) * (0.5 + 0.5 * cos(a2) * cos(a2));
+      // helmet streamers: broad bulbs at the limb that taper into long thin stalks
+      float strm = 0.0;
+      for (int i = 0; i < 4; i++) {
+        vec3 S = i == 0 ? vec3(0.32, 0.25, 1.0) : i == 1 ? vec3(-0.55, 0.21, 0.75) : i == 2 ? vec3(2.95, 0.28, 0.9) : vec3(-2.5, 0.18, 0.6);
+        float d = abs(mod(wa - S.x + 3.14159, 6.28318) - 3.14159);
+        float w = S.y * (0.28 + 0.72 * exp(-(x - 1.0) * 1.4));
+        strm += S.z * exp(-d * d / (w * w)) * pow(x, -2.6);
+      }
+      // fine rays: plumes over the poles only, a faint grain of striation everywhere else (noise read round a circle: no seam)
+      vec2 cw = vec2(cos(wa), sin(wa));
+      float rays = vnoise(cw * 64.0 + vec2(lx * 0.6, 3.0));
+      float plumes = pow(abs(sin(a2)), 8.0) * rays * rays * 0.9 * pow(x, -5.0);
+      float fine = 0.92 + 0.16 * vnoise(cw * 22.0 + vec2(lx * 1.2 - uT * 0.01 * uMotion, 7.0));
+      float kk = (base + strm * 0.36) * fine + plumes;
       float outside = smoothstep(RING_OUT - 0.05, RING_OUT + 0.3, rr);
-      float onRing = smoothstep(RING_IN - 0.08, RING_IN + 0.08, rr) * (1.0 - smoothstep(RING_OUT - 0.08, RING_OUT + 0.08, rr));
-      vec2 dl = L - DIA; float dlen = length(dl);
-      float glass = smoothstep(6.1, 6.5, dlen), lensM = 1.0 - glass;
+      float onRing = smoothstep(RING_IN - 0.08, RING_IN + 0.06, rr) * (1.0 - smoothstep(RING_OUT - 0.06, RING_OUT + 0.08, rr));
+      vec2 dl = L - DIA; float dlen = length(dl); vec2 dn = dl / max(dlen, 1e-3);
+      float glass = smoothstep(6.25, 6.5, dlen), lensM = 1.0 - glass;
       // the moon is black: the flash and the ultra-wide go out with the sun
       col *= 1.0 - 0.97 * (1.0 - smoothstep(RING_IN - 0.12, RING_IN + 0.04, rr)) * glass * uCorona;
-      vec3 pearl = mix(vec3(1.0, 0.96, 0.9), vec3(0.93, 0.93, 0.92), smoothstep(1.2, 2.5, x));
+      vec3 pearl = mix(vec3(1.0, 0.95, 0.88), vec3(0.93, 0.93, 0.92), smoothstep(1.2, 2.8, x));
       col += pearl * kk * outside * glass * uCorona;
-      // the ring stays gold: the render's own brushed ring, lit by the corona around it, with a bright limb at its inner edge
-      float limbLine = exp(-pow((rr - RING_IN - 0.12) / 0.1, 2.0));
-      col += (sh.rgb * (7.0 + 3.0 * plume) + vec3(1.0, 0.9, 0.72) * limbLine * 0.9) * onRing * glass * uCorona;
-      // the main lens: the real lens from the render, its bezel and glass picking up the ring's light
-      col += sh.rgb * 5.0 * lensM * uCorona;
-      // the chromosphere: a thin pink edge on the moon, strongest where the light will come back
+      // the ring is polished gold lit from all round: a dim brushed body, a bright chamfer on the inner edge,
+      // the outer shoulder rolling away into shadow, and one specular streak that slides as the camera moves in
+      vec3 gold = vec3(1.0, 0.58, 0.2);
+      float rt = clamp((rr - RING_IN) / (RING_OUT - RING_IN), 0.0, 1.0);
+      float body = 0.35 + 0.65 * smoothstep(0.0, 0.25, rt) * (1.0 - smoothstep(0.55, 1.0, rt));
+      float sd = abs(mod(ang + 2.45 - 0.55 * uZoom + 3.14159, 6.28318) - 3.14159);
+      float streak = (0.45 * exp(-sd * sd / 0.03) + 1.3 * exp(-sd * sd / 0.008)) * smoothstep(0.1, 0.3, rt) * (1.0 - smoothstep(0.62, 0.92, rt));
+      float sd2 = abs(mod(ang + 2.45 - 0.55 * uZoom + 3.14159 + 3.14159, 6.28318) - 3.14159);   // the chamfer flares opposite it too
+      float chamfer = exp(-pow((rt - 0.05) / 0.045, 2.0)) * (0.08 + 0.7 * exp(-sd * sd / 0.12) + 0.35 * exp(-sd2 * sd2 / 0.2));
+      // the render's own brushed metal, pulled toward clean gold so it never reads olive
+      vec3 metal = mix(sh.rgb, gold * dot(sh.rgb, vec3(0.3, 0.55, 0.15)) * 1.5, 0.82) * 0.95 + gold * 0.04;
+      vec3 ring = metal * body + mix(gold, vec3(1.0, 0.86, 0.66), 0.35) * streak + vec3(1.0, 0.86, 0.66) * chamfer;
+      col += ring * onRing * glass * uCorona;
+      // the main lens: gold bezel, black barrel, and near-black glass that catches the corona in a thin arc at its edge
+      float outward = dot(dn, normalize(DIA - MOD));
+      float bt = clamp((dlen - 5.45) / 0.95, 0.0, 1.0), onBez = smoothstep(5.38, 5.5, dlen) * lensM;
+      vec3 bez = metal * (0.35 + 0.65 * smoothstep(0.0, 0.3, bt) * (1.0 - smoothstep(0.6, 1.0, bt)))
+               + vec3(1.0, 0.86, 0.66) * exp(-pow((bt - 0.08) / 0.07, 2.0)) * (0.06 + 0.7 * pow(max(outward, 0.0), 2.0));
+      float arc = exp(-pow((dlen - 4.85) / 0.07, 2.0)) * pow(smoothstep(0.2, 0.95, outward), 1.5);
+      float arc2 = exp(-pow((dlen - 2.4) / 0.08, 2.0)) * smoothstep(0.5, 0.95, outward) * 0.12;
+      vec3 lens = sh.rgb * 0.12 + vec3(1.0, 0.95, 0.88) * (arc * 0.45 + arc2);
+      col += mix(lens * (1.0 - smoothstep(5.38, 5.5, dlen)), bez, onBez) * lensM * uCorona;
+      // the chromosphere: a thin pink edge on the moon, only where the light will come back
       float edge = exp(-pow((rr - RING_IN + 0.14) / 0.12, 2.0));
       float toward = smoothstep(0.5, 0.97, dot(dir, normalize(DIA - MOD)));
-      col += vec3(1.0, 0.3, 0.4) * edge * (0.2 + toward * uChromo * 1.4) * glass * uCorona;
+      col += vec3(1.0, 0.3, 0.4) * edge * toward * uChromo * 1.4 * glass * uCorona;
     }
     // shadow bands: faint ripples racing over the ground in the last seconds before totality
     float band = sin(dot(g, vec2(0.19, 0.12)) - uT * 3.6 + 1.6 * sin(dot(g, vec2(-0.035, 0.05)) + uT * 0.9));
@@ -446,6 +484,10 @@
     gl.uniform4f(C.u.uCopy, copyRect[0], copyRect[1], copyRect[2], copyRect[3]);
     gl.uniform2f(C.u.uStrips, 64, fr.mobile ? 90 : 56);
     gl.uniform2f(C.u.uMoonVec, MOON_DIR[0] * m * side, MOON_DIR[1] * m * side); gl.uniform1f(C.u.uMoonR, MOON_R);
+    // the big spot keeps the middle of its crescent on the main lens, so the last light and the first light back are there
+    const dg = rot(DIA, fr.phi), po = POOL_R * (1 + MOON_R - m) / 2;
+    gl.uniform4f(C.u.uPool, dg[0] + MOON_DIR[0] * side * po, dg[1] + MOON_DIR[1] * side * po, POOL_R, 0.9);
+    gl.uniform1f(C.u.uZoom, zoom);
     const bead = rot([DIA[0] + SUN_TOWARD[0] * 0.95, DIA[1] + SUN_TOWARD[1] * 0.95], fr.phi), bp = project(k, bead[0], bead[1]);
     gl.uniform2f(C.u.uBeadPx, bp[0], bp[1]); gl.uniform1f(C.u.uGlint, g * motion);
     gl.uniform3f(C.u.uAlbedo, 0.86, 0.40, 0.045);

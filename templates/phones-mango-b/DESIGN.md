@@ -8,10 +8,11 @@ Mango Umbra is a fictional phone, and this is a four-page launch site that sells
 
 **Concept: bite the sun.** Under a tree during a partial eclipse, every spot of light on the ground is a pinhole picture of the sun, so every one of them is bitten. The phone's camera module is the eclipse at its best moment: a black glass moon inside a thin gold ring, the corona, with the main lens set into the ring at 40°, where the diamond ring flashes at third contact.
 
-- **Umbra (index.html):** a WebGL hero. Hold to finish the bite: the moon covers the sun, the crescents on the ground thin and go out, the camera pushes in until the gold ring is the corona; let go and the first light back is a single bead on the main lens. Below it: a macro of the module, a 360° horizon at totality (drawn in code), the three finishes, a Shade OS lock screen lying in the same dappled light, and the countdown to 2 August 2027.
+- **Umbra (index.html):** a WebGL hero. Hold to finish the bite: the moon covers the sun, the crescents on the ground thin and go out, the camera pushes in and the corona fills the sky round the black glass moon, with the gold ring and the lens lit by it as metal and glass; let go and the first light back is a single bead on the main lens. One larger crescent always keeps its brightest part on the main lens, so the last light and the first light back are on the camera. Below it: a macro of the module, a 360° horizon over Luxor at totality (drawn in code), the three finishes, a Shade OS lock screen lying in the same dappled light, and the countdown to 2 August 2027.
 - **Design:** the hardware. The module taken apart, the three materials, the mark, the dimensions.
 - **Camera:** a working pinhole lab. The physics is real: the picture of the sun is its distance divided by 108.
-- **Shade OS:** panels that work like leaves, the four contacts of an eclipse, and the totality dark mode.
+- **Shade OS:** panels that work like leaves, the four contacts of an eclipse, and the totality dark mode, shown on the handset.
+- Every page ends with one large link to the next page (Umbra → Design → Camera → Shade OS → Umbra) above the footer.
 
 The phone carries no logo: the ring is its face. The mark, a mango with a round bite out of its right shoulder and a leaf, lives in the interface only. It is drawn in code (`img/mark.svg`, inline SVG in the nav).
 
@@ -64,7 +65,9 @@ Depth comes from light, not from boxes.
 - **Finishes:** a tablist with roving tabindex, arrows, Home and End; images crossfade inside a round mask.
 - **Explode (Design):** a toggle with `aria-pressed`, "Take it apart" / "Put it back"; opens once by itself on first view unless motion is reduced.
 - **Pinhole lab (Camera):** three labelled ranges with `<output>`s and a polite live reading that waits for the slider to settle.
-- **Lock screen (Shade OS):** an eclipse card with a bitten-sun widget and the clock at the bottom left. The countdown thins every crescent as the bite grows; at "Totality now" the section's ground, the screen and its crescents go dark for six seconds and the clock turns corona white.
+- **Lock screen (Shade OS):** an eclipse card with a bitten-sun widget and the clock at the bottom left. The countdown thins every crescent as the bite grows; at "Totality now" the section's ground, the screen and its crescents go dark for six seconds and the clock turns corona white. The totality dark mode (`.handset.dim`) is the same screen held at totality: a black sun in a white ring, notifications waiting, the clock a dim amber glow.
+- **Next page (`.pager`):** a full-width link, saffron "Next:" label, display-size title of the next page, a round arrow that fills saffron on hover.
+- **Corona (hero shader):** K-corona falling steeply off the ring, four helmet streamers that taper and bend toward the sun's equator with height, fine plumes over the poles only. The ring at totality is brushed gold with a bright inner chamfer, a darker outer shoulder and one specular streak that slides with the push-in; the lens glass stays near black with a thin reflected arc of corona at its edge.
 - **Focus:** 2px saffron outline, 3px offset, on every interactive element. Targets are at least 44px.
 
 ## Do's and Don'ts
