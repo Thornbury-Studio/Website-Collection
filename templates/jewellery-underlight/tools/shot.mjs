@@ -152,6 +152,13 @@ for (const page of ['band', 'viewing']) {
   out.pages[page].light0 = await light();
   await shot(`20-${page}-top`);
   if (!vp.mobile) { await glide(200, 200, 1200, 300); await sleep(400); await shot(`21-${page}-lamp`); }
+  const scenes = await evaluate(`[...document.querySelectorAll('[data-scene]')].map(e => ({ top: Math.round(e.getBoundingClientRect().top + scrollY), h: e.offsetHeight }))`);
+  for (const [si, sc] of (scenes || []).entries()) {
+    for (const f of [0.1, 0.27, 0.32, 0.5, 0.85]) {
+      await scrollTo(Math.round(sc.top + Math.max(0, sc.h - vp.height) * f), 1300);
+      await shot(`24-${page}-scene${si}-${Math.round(f * 100)}`);
+    }
+  }
   const h = await evaluate('document.documentElement.scrollHeight');
   for (const f of [0.2, 0.4, 0.6, 0.8]) { await scrollTo(Math.round((h - vp.height) * f), 1600); await shot(`22-${page}-${Math.round(f * 100)}`); }
   await scrollTo(h, 900);

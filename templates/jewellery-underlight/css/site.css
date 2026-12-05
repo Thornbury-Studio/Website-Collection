@@ -190,6 +190,88 @@ canvas.light {
 .foot__links { display: flex; flex-wrap: wrap; gap: 4px 28px; }
 .foot__links a { display: inline-flex; align-items: center; min-height: 44px; }
 
+/* ---- buttons ------------------------------------------------------------- */
+.button {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 52px;
+  padding: 0 26px; border: 1px solid currentColor; text-decoration: none;
+  font: 500 0.8125rem/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase;
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+.on-shadow .button:hover { background: var(--on-shadow); color: var(--shadow); }
+.button:hover { background: var(--shadow); color: var(--paper); }
+
+/* ---- the band: hero ------------------------------------------------------- */
+.bh {
+  position: relative; height: 100svh; min-height: 600px; max-height: 1200px;
+  overflow: hidden; isolation: isolate; background: var(--paper);
+}
+.bh__img {
+  --w: min(124vh, 112vw);
+  position: absolute; width: var(--w); height: var(--w);
+  left: calc(66% - var(--w) * 0.48); top: calc(52% - var(--w) * 0.46);
+  mix-blend-mode: multiply;
+}
+.bh__img img { width: 100%; height: 100%; }
+.bh__copy {
+  position: absolute; z-index: 2; left: var(--m); top: 50%; transform: translateY(-42%);
+  max-width: min(27rem, 36vw);
+}
+.bh__copy .lede { margin-top: 0.9em; }
+.bh__copy .link { margin-top: 1.4em; }
+
+/* ---- the band: three lights (sticky frame) ------------------------------ */
+.lights { position: relative; height: 330vh; background: var(--paper); }
+.lights__stage {
+  position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden;
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px;
+  align-items: center; padding: 0 var(--m);
+}
+.lights__copy { grid-column: 1 / span 5; grid-row: 1; }
+.lights__copy .lede { margin-top: 1em; max-width: 24em; }
+.lights__frame { grid-column: 7 / span 6; grid-row: 1; justify-self: center; position: relative; width: min(52vh, 100%); aspect-ratio: 2 / 3; }
+.shot { position: absolute; inset: 0; }
+.shot picture { position: absolute; inset: 0; overflow: hidden; }
+.shot img { width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 50%; }
+.shot figcaption {
+  position: absolute; left: 0; right: 0; top: calc(100% + 14px);
+  font: italic 300 1rem/1.4 var(--serif); color: var(--ink-2);
+  opacity: 0; transition: opacity 0.5s ease;
+}
+.shot.is-on figcaption { opacity: 1; }
+.is-scrubbed .shot + .shot picture {
+  --a: -30%;
+  -webkit-mask-image: linear-gradient(105deg, #000 calc(var(--a) - 22%), transparent var(--a));
+  mask-image: linear-gradient(105deg, #000 calc(var(--a) - 22%), transparent var(--a));
+}
+/* reduced motion and no script: the three lights side by side */
+.lights.is-static, .lights:not(.is-scrubbed) { height: auto; }
+.lights.is-static .lights__stage, .lights:not(.is-scrubbed) .lights__stage {
+  position: relative; height: auto; padding-top: clamp(96px, 14vh, 160px); padding-bottom: clamp(120px, 16vh, 180px); row-gap: 56px;
+}
+.lights.is-static .lights__copy, .lights:not(.is-scrubbed) .lights__copy { grid-column: 1 / span 7; grid-row: 1; }
+.lights.is-static .lights__frame, .lights:not(.is-scrubbed) .lights__frame {
+  grid-column: 1 / -1; grid-row: 2; width: 100%; aspect-ratio: auto;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px;
+}
+.lights.is-static .shot, .lights:not(.is-scrubbed) .shot { position: relative; padding-bottom: 3.2em; }
+.lights.is-static .shot picture, .lights:not(.is-scrubbed) .shot picture { position: relative; aspect-ratio: 2 / 3; }
+.lights.is-static .shot figcaption, .lights:not(.is-scrubbed) .shot figcaption { opacity: 1; top: auto; bottom: 0; }
+
+/* ---- the band: made once, to your size ---------------------------------- */
+.size { padding: clamp(112px, 18vh, 184px) var(--m); background: var(--paper); }
+.size__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: 32px; align-items: start; }
+.size__grid > .size__img { grid-column: 1 / span 6; grid-row: 1 / span 2; }
+.size__grid > h2 { grid-column: 8 / span 5; grid-row: 1; padding-top: 0.4em; }
+.size__grid > .size__text { grid-column: 8 / span 4; grid-row: 2; }
+.size__img img { width: 100%; height: auto; }
+.size__text p + p { margin-top: 1.1em; }
+
+/* ---- enquiry --------------------------------------------------------------- */
+.ask { background: var(--shadow); color: var(--on-shadow); padding: clamp(120px, 20vh, 200px) var(--m) clamp(96px, 14vh, 150px); }
+.ask__inner { max-width: 40em; }
+.ask .lede { margin-top: 1em; }
+.ask__actions { margin-top: 2.2em; display: flex; flex-wrap: wrap; align-items: center; gap: 18px 36px; }
+
 /* ---- reveal (set up by js; without js everything is simply shown) -------- */
 .js .rise { opacity: 0; transform: translateY(18px); }
 
@@ -210,6 +292,17 @@ canvas.light {
   .pieces__grid > h2 { grid-column: 1 / -1; grid-row: 1; }
   .pieces__grid > .piece--band { grid-column: 1 / -1; grid-row: 2; }
   .pieces__grid > .piece--oval { grid-column: 3 / -1; grid-row: 3; margin-top: 24px; }
+  .bh__img { --w: 150vw; left: calc(50% - var(--w) * 0.48); top: calc(38% - var(--w) * 0.46); }
+  .bh__copy { top: auto; bottom: clamp(28px, 6vh, 56px); right: var(--m); transform: none; max-width: none; }
+  .lights__stage { grid-template-columns: minmax(0, 1fr); align-content: center; row-gap: 22px; padding-top: 72px; }
+  .lights__copy { grid-column: 1; grid-row: 1; }
+  .lights__copy .h2 { font-size: 1.85rem; }
+  .lights__copy .lede { font-size: 1rem; }
+  .lights__frame { grid-column: 1; grid-row: 2; width: min(66vw, 44vh); justify-self: start; }
+  .lights.is-static .lights__frame, .lights:not(.is-scrubbed) .lights__frame { grid-template-columns: minmax(0, 1fr); }
+  .size__grid > .size__img { grid-column: 1 / -1; grid-row: 1; }
+  .size__grid > h2 { grid-column: 1 / -1; grid-row: 2; }
+  .size__grid > .size__text { grid-column: 1 / -1; grid-row: 3; }
 }
 
 @media (prefers-reduced-motion: reduce) {
