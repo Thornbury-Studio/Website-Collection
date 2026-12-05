@@ -1,9 +1,10 @@
 /* Mango Umbra: the bitten sun.
-   Under a tree every spot of light is a pinhole image of the sun. Each sprite here is one of those images:
-   a limb-darkened disc with the moon's disc taken out of it, so hundreds of them become crescents together.
-   The phone is two Blender renders of the same frame (direct sun + sky, and sky only), relit per pixel by the
-   dapple field, so a crescent of light that crosses the phone lights it exactly as it lights the ground.
-   Press and hold pushes the moon to totality; letting go brings the sun back through a diamond ring. */
+   Under a tree every spot of light is a pinhole image of the sun; in an eclipse each one is a crescent.
+   One lit scene: a perspective camera over limewashed plaster, the phone put down at an angle, its Blender passes
+   relit per pixel by the light that falls on it (crisp on glass, soft on plaster), and a tiny upright image of the
+   sun in each lens. Hold: the moon covers the sun. At totality the camera pushes in until the gold ring of the camera
+   module is the corona. Let go: the first bead of sun (the diamond ring) lands on the main lens, the moon carries on,
+   and the crescents come back facing the other way. */
 (() => {
   'use strict';
   const canvas = document.getElementById('eclipse');
@@ -13,40 +14,45 @@
   const readout = document.getElementById('covered');
   const live = document.getElementById('eclipse-live');
   const holdBtn = document.getElementById('hold');
+  const holdLabel = holdBtn && holdBtn.querySelector('.hold-label');
   const IMG = canvas.dataset.img || 'img/hero/';
-  const FINISH = canvas.dataset.finish || 'noon';
+  const FINISH = canvas.dataset.finish || 'umbra';
 
-  // ---- phone bible numbers the renders were made with (tools/phone/build_phone.py)
-  const FRAME_W = 178 * 1120 / 1800, FRAME_H = 178, PHONE_H = 148.4;
-  const P_REST = 0.80;                 // resting state: a deep partial eclipse, every spot a crescent
-  const MOON_R = 1.035;                // in sun radii; > 1 so totality is total
-  const MOON_DIR = norm([0.79, 0.61]); // bite toward lower right: the same crescent as the camera module
+  // ---- phone bible numbers (tools/phone/build_phone.py), phone-local mm, y pointing down the screen
+  const FRAME = [178 * 1120 / 1800, 178], PHONE_H = 148.4;
+  const MOD = [0, -48.7], DIA = [10.265, -57.313];
+  const SUN_TOWARD = [0.7071, -0.7071];            // the renders are lit from the upper right
+  const P_REST = 0.80, MOON_R = 1.035;
+  const MOON_DIR = norm([0.79, 0.61]);
 
-  let gl = null, progs = {}, tex = {}, fbo = null, quad = null, spriteVao = null, spriteBuf = null;
-  let spriteCount = 0, W = 0, H = 0, dpr = 1, lay = null, ready = false, running = false, visible = true;
-  let p = 1.0, holding = false, wasTotal = true, glint = 0, flash = 0, introAt = 0, t0 = performance.now(), last = t0;
-  let announced = '', lastDark = -1;
+  let gl = null, progs = {}, tex = {}, fbo = null, quad = null, spriteVao = null, spriteBuf = null, hasCrop = 0;
+  let spriteCount = 0, W = 0, H = 0, dpr = 1, fr = null, ready = false, running = false, visible = true;
+  let p = 0.62, holding = false, latched = false, wasTotal = false, side = 1, glint = 0, flash = 0, zoom = 0;
+  let totalAt = -1e9, flashAt = -1e9, zoomHoldUntil = 0, sunNow = 1, state = 'rest', copyRect = [0, 0, 0, 0], seenAfter = false, cor = 0;
+  let t0 = performance.now(), last = t0, announced = '', lastDark = -1;
 
   function norm(v) { const l = Math.hypot(v[0], v[1]); return [v[0] / l, v[1] / l]; }
+  const rot = (v, a) => [v[0] * Math.cos(a) - v[1] * Math.sin(a), v[0] * Math.sin(a) + v[1] * Math.cos(a)];
+  const mix = (a, b, t) => a + (b - a) * t;
+  const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const ease = (x) => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 
   // ------------------------------------------------------------------ shaders
   const SPRITE_VS = `#version 300 es
   layout(location=0) in vec2 aCorner;
-  layout(location=1) in vec4 aA;   // centre.xy mm, radius mm, softness mm
+  layout(location=1) in vec4 aA;   // centre.xy mm on the ground, radius mm, softness mm
   layout(location=2) in vec4 aB;   // intensity, phase, sway amplitude mm, rate
-  uniform vec2 uView;              // css px
-  uniform vec2 uOrigin;            // css px of field origin (phone centre)
-  uniform float uPxPerMm, uT, uWind, uGlint;
+  uniform vec2 uBoxMin, uBoxSize;  // ground mm covered by the light buffer this frame
+  uniform float uT, uWind, uGlint;
   out vec2 vLocal; out float vR, vSoft, vI;
   void main() {
     float ph = aB.y, rate = 0.6 + aB.w;
     vec2 sway = vec2(sin(uT * 0.83 * rate + ph) + 0.45 * sin(uT * 2.1 * rate + ph * 2.3),
                      cos(uT * 0.67 * rate + ph * 1.3) + 0.45 * sin(uT * 1.7 * rate + ph * 0.7));
     vec2 c = aA.xy + sway * aB.z * uWind;
-    float ext = aA.z * (1.06 + 1.4 * uGlint) + aA.w * 1.5;
+    float ext = aA.z * (1.06 + 1.2 * uGlint) + aA.w * 1.5;
     vec2 mm = c + aCorner * ext;
-    vec2 px = uOrigin + mm * uPxPerMm;
-    gl_Position = vec4(px.x / uView.x * 2.0 - 1.0, 1.0 - px.y / uView.y * 2.0, 0.0, 1.0);
+    gl_Position = vec4((mm - uBoxMin) / uBoxSize * 2.0 - 1.0, 0.0, 1.0);
     vLocal = aCorner * ext; vR = aA.z; vSoft = aA.w;
     float flick = 0.8 + 0.2 * sin(uT * (1.3 + aB.w * 1.7) + ph * 3.0);
     float gap = smoothstep(-0.95, -0.6, sin(uT * 0.23 * rate + ph * 5.0));   // leaves close a gap now and then
@@ -64,15 +70,11 @@
     float disc = 1.0 - smoothstep(1.0 - s, 1.0 + s, d);
     float mu = sqrt(max(0.0, 1.0 - min(d * d, 1.0)));
     float limb = 1.0 - 0.6 * (1.0 - mu);
-    // soft boolean: blurred sun minus the blurred overlap, so a centred moon leaves no ring of light
     float moonDisc = 1.0 - smoothstep(uMoonR - s, uMoonR + s, length(q - uMoon));
     float light = max(disc - moonDisc, 0.0) * limb;
-    // diamond ring: the first bead of sun on the limb, with the four-point glare a lens puts on a point of light
-    if (uGlint > 0.001) {
-      vec2 b = q + normalize(uMoon) * 0.98;
-      float core = exp(-dot(b, b) * 90.0);
-      float spikes = exp(-abs(b.x) * 2.6) * exp(-b.y * b.y * 900.0) + exp(-abs(b.y) * 2.6) * exp(-b.x * b.x * 900.0);
-      light += uGlint * (core * 7.0 + spikes * 0.12 + exp(-dot(b, b) * 14.0) * 0.5);
+    if (uGlint > 0.001) {     // third contact: every pinhole image is one bead on the moon's edge
+      vec2 b = q + normalize(uMoon + 1e-5) * 0.98;
+      light += uGlint * (exp(-dot(b, b) * 70.0) * 3.0 + exp(-dot(b, b) * 12.0) * 0.3);
     }
     o = vec4(light * vI, 0.0, 0.0, 1.0);
   }`;
@@ -80,46 +82,123 @@
   layout(location=0) in vec2 aP; void main() { gl_Position = vec4(aP, 0.0, 1.0); }`;
   const COMP_FS = `#version 300 es
   precision highp float;
-  uniform sampler2D uDapple, uSunTex, uShadeTex, uGround;
-  uniform vec2 uRes;          // device px
-  uniform float uDpr, uPxPerMm, uT;
-  uniform vec2 uOrigin;       // css px
-  uniform vec2 uFrameMm;      // frame size mm
+  uniform sampler2D uDapple, uSunTex, uShadeTex, uGround, uCropSun, uCropShade;
+  uniform vec2 uRes; uniform float uDpr, uT;
+  uniform vec3 uCamPos, uCamF, uCamU; uniform float uFocal; uniform vec2 uAnchor;
+  uniform vec2 uBoxMin, uBoxSize, uRot, uFrameMm, uStrips, uMoonVec, uBeadPx;
+  uniform vec4 uCopy;
   uniform vec3 uAlbedo, uSkyCol;
-  uniform float uSun, uSky, uCorona, uBands, uExposure, uMotion;
+  uniform float uSun, uSky, uCorona, uChromo, uBands, uExposure, uMotion, uGlint, uMoonR, uHasCrop;
   out vec4 o;
+  const vec2 MOD = vec2(0.0, -48.7), DIA = vec2(10.265, -57.313), WIDE = vec2(-4.2, -45.3), CROPC = vec2(2.6, -51.1);
+  const vec2 SUNDIR = vec2(0.7071, -0.7071);
+  const float RING_IN = 12.4, RING_OUT = 14.4, CROPS = 48.0;
   float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
   float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
     return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }
   float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a * vnoise(p); p *= 2.03; a *= 0.5; } return s; }
   vec3 aces(vec3 x) { return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
   vec3 toSrgb(vec3 c) { return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
+  float rbox(vec2 p, vec4 r, float feather) {
+    vec2 c = (r.xy + r.zw) * 0.5, h = max((r.zw - r.xy) * 0.5, vec2(0.0)); vec2 q = abs(p - c) - h;
+    return 1.0 - smoothstep(0.0, feather, length(max(q, 0.0)) + min(max(q.x, q.y), 0.0));
+  }
+  vec2 groundAt(vec2 px) {
+    vec2 d = px - uAnchor;
+    vec3 dir = uCamF * uFocal + vec3(d.x, 0.0, 0.0) + uCamU * d.y;
+    return uCamPos.xy + dir.xy * (-uCamPos.z / dir.z);
+  }
+  // the sun right now, as a curved mirror shows it: upright, so the bite is on the sky's side
+  float sunImage(vec2 q) {
+    float disc = 1.0 - smoothstep(0.9, 1.1, length(q));
+    float moon = 1.0 - smoothstep(uMoonR - 0.1, uMoonR + 0.1, length(q + uMoonVec));
+    return max(disc - moon, 0.0);
+  }
   void main() {
-    vec2 px = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uDpr;        // css px, top-left origin
-    vec2 mm = (px - uOrigin) / uPxPerMm;                                   // field mm, phone centre = 0
-    vec2 fuv = mm / uFrameMm + 0.5;
+    vec2 px = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uDpr;      // css px, top-left origin
+    vec2 g = groundAt(px);                                               // ground mm, phone centre = 0
+    vec2 L = vec2(uRot.x * g.x + uRot.y * g.y, -uRot.y * g.x + uRot.x * g.y);   // phone-local mm
+    vec2 fuv = L / uFrameMm + 0.5;
     float inF = step(0.0, fuv.x) * step(0.0, fuv.y) * step(fuv.x, 1.0) * step(fuv.y, 1.0);
     vec4 gr = mix(vec4(1.0, 1.0, 0.0, 1.0), texture(uGround, fuv), inF);
-    vec2 suv = gl_FragCoord.xy / uRes;
-    float dap = texture(uDapple, suv).r;
-    float halo = textureLod(uDapple, suv, 3.0).r;          // light scattered in air and lens
-    float bounce = textureLod(uDapple, suv, 6.0).r;        // sunlit plaster lighting the shade around it
-    float ao = gr.g * gr.g;
-    // limewashed plaster: slow mottling, fine grain
-    float mott = fbm(mm * 0.035) * 0.6 + fbm(mm * 0.16 + 7.0) * 0.4;
-    vec3 alb = uAlbedo * (0.86 + 0.22 * mott) * (0.975 + 0.05 * h21(floor(mm * 6.0)));
-    vec3 sunCol = vec3(1.0, 0.95, 0.86);
-    vec3 ground = alb * (uSkyCol * uSky * 0.30 * ao + sunCol * uSun * (dap * 0.49 * gr.r + bounce * 0.10 * ao));
     vec4 ps = texture(uSunTex, fuv), sh = texture(uShadeTex, fuv);
+    vec2 cuv = (L - CROPC) / CROPS + 0.5;
+    if (uHasCrop > 0.5 && cuv.x > 0.0 && cuv.y > 0.0 && cuv.x < 1.0 && cuv.y < 1.0) {
+      vec4 cs = texture(uCropSun, cuv), cd = texture(uCropShade, cuv);
+      vec2 e = min(cuv, 1.0 - cuv) * CROPS;
+      float w = smoothstep(0.6, 2.4, min(e.x, e.y)) * step(0.99, cs.a);
+      ps = mix(ps, cs, w); sh = mix(sh, cd, w);
+    }
     float a = ps.a * inF;
+    vec2 duv = (g - uBoxMin) / uBoxSize;
+    // keep the light off the words and the UI strips: shade there, never a hole
+    float keep = 1.0 - 0.86 * rbox(px, uCopy, 70.0);
+    float hpx = uRes.y / uDpr;
+    keep *= 1.0 - 0.55 * (1.0 - smoothstep(uStrips.x * 0.5, uStrips.x * 1.7, px.y));
+    keep *= 1.0 - 0.55 * smoothstep(hpx - uStrips.y * 1.7, hpx - uStrips.y * 0.5, px.y);
+    float dSharp = texture(uDapple, duv).r * keep, dSoft = textureLod(uDapple, duv, 1.3).r * keep;
+    float halo = textureLod(uDapple, duv, 3.0).r * keep, bounce = textureLod(uDapple, duv, 6.0).r * keep;
+    vec3 sunCol = vec3(1.0, 0.95, 0.86);
+    // limewashed plaster: slow mottling, and a sand grain that only shows where the sun strikes it
+    float ao = gr.g * gr.g;
+    float mott = fbm(g * 0.035) * 0.6 + fbm(g * 0.16 + 7.0) * 0.4;
+    float sand = vnoise(g * 3.3) * 0.6 + vnoise(g * 8.1 + 3.0) * 0.4;
+    vec3 alb = uAlbedo * (0.86 + 0.22 * mott);
+    vec3 ground = alb * (uSkyCol * uSky * 0.30 * ao + sunCol * uSun * (dSoft * 0.49 * gr.r * (0.82 + 0.36 * sand) + bounce * 0.10 * ao));
+    // the phone: shade pass under the sky and the bounce, plus the direct pass where crisp light lands on glass
     vec3 direct = max(ps.rgb - sh.rgb, 0.0);
-    vec3 warm = mix(vec3(1.0), uAlbedo * 1.6, 0.22);         // the gold plaster bounces into the ceramic
-    vec3 phone = sh.rgb * uSkyCol * warm * (uSky + bounce * 0.55 * uSun) + direct * sunCol * uSun * dap;
+    vec3 warm = mix(vec3(1.0), uAlbedo * 1.6, 0.22);
+    vec3 phone = sh.rgb * uSkyCol * warm * (uSky + bounce * 0.55 * uSun) + direct * sunCol * uSun * dSharp;
     vec3 col = mix(ground, phone, a);
     col += sunCol * halo * 0.07 * uSun;
-    col += vec3(1.0, 0.88, 0.72) * gr.b * uCorona * 0.42;
-    float band = sin(dot(mm, vec2(0.19, 0.12)) - uT * 3.6 + 1.6 * sin(dot(mm, vec2(-0.035, 0.05)) + uT * 0.9));
-    col *= 1.0 + uBands * 0.16 * band * uMotion;
+    // a tiny image of the sun in each lens, only where light reaches it
+    for (int i = 0; i < 2; i++) {
+      vec2 c = i == 0 ? DIA + SUNDIR * 0.95 : WIDE + SUNDIR * 0.55;
+      float r = i == 0 ? 0.62 : 0.42;
+      vec2 q = (L - c) / r;
+      float lit = smoothstep(0.04, 0.35, dSharp);
+      col += sunCol * (sunImage(q) * 7.0 + exp(-dot(q, q) * 0.5) * 0.04) * lit * uSun;
+    }
+    // totality: the gold ring is the inner corona, and the streamers run out over the black glass
+    if (uCorona > 0.001) {
+      vec2 v = L - MOD; float rr = length(v); vec2 dir = v / max(rr, 1e-3);
+      float ang = atan(v.y, v.x), x = rr / RING_IN;
+      float wing = pow(abs(cos(ang - 0.45)), 2.5);                         // two long equatorial streamers
+      float plume = 0.5 + 0.5 * fbm(vec2(ang * 16.0, log(rr) * 2.0 - uT * 0.015 * uMotion));
+      float fine = 0.82 + 0.36 * vnoise(vec2(ang * 70.0, log(rr) * 0.8));
+      float reach = mix(0.4, 1.8, wing), s = (0.32 + 0.85 * wing) * plume * fine;
+      float kk = exp(-(x - 1.0) * 10.0) + s * (0.55 * exp(-(x - 1.0) / (0.18 * reach)) + 0.06 * exp(-(x - 1.0) / (0.7 * reach)));
+      float outside = smoothstep(RING_IN - 0.05, RING_IN + 0.1, rr);
+      float onRing = outside * (1.0 - smoothstep(RING_OUT - 0.15, RING_OUT + 0.15, rr));
+      vec2 dl = L - DIA; float dlen = length(dl);
+      float glass = smoothstep(6.0, 6.5, dlen);                              // the main lens is not lit by it...
+      vec3 pearl = mix(vec3(1.0, 0.96, 0.9), vec3(0.93, 0.93, 0.92), smoothstep(1.2, 2.5, x));
+      col += (pearl * kk * (outside - onRing) + vec3(1.0, 0.86, 0.62) * kk * 1.15 * onRing) * glass * uCorona;
+      // ...but its bezel catches the ring, and the coated elements inside glint violet and amber
+      float la = atan(dl.y, dl.x);
+      float rim = exp(-pow((dlen - 6.15) / 0.2, 2.0)) * (0.55 + 0.45 * sin(la * 2.0 + 1.2));
+      float coat = exp(-pow((dlen - 3.9) / 0.14, 2.0)) * (0.6 + 0.4 * sin(la * 3.0)) + exp(-pow((dlen - 2.3) / 0.11, 2.0)) * 0.5;
+      col += (vec3(1.0, 0.88, 0.7) * rim * 0.5 + mix(vec3(0.7, 0.5, 1.0), vec3(1.0, 0.7, 0.35), 0.5 + 0.5 * sin(la)) * coat * 0.16) * uCorona;
+      // the chromosphere: a thin pink edge on the moon, strongest where the light will come back
+      float edge = exp(-pow((rr - RING_IN + 0.14) / 0.12, 2.0));
+      float toward = smoothstep(0.5, 0.97, dot(dir, normalize(DIA - MOD)));
+      col += vec3(1.0, 0.3, 0.4) * edge * (0.2 + toward * uChromo * 1.4) * glass * uCorona;
+    }
+    // shadow bands: faint ripples racing over the ground in the last seconds before totality
+    float band = sin(dot(g, vec2(0.19, 0.12)) - uT * 3.6 + 1.6 * sin(dot(g, vec2(-0.035, 0.05)) + uT * 0.9));
+    col *= 1.0 + uBands * 0.14 * band * uMotion;
+    // the diamond: one bead on the main lens, with the six-point glare of a camera aperture
+    if (uGlint > 0.001) {
+      vec2 b = px - uBeadPx; float r2 = dot(b, b);
+      float bead = exp(-r2 / 14.0) * 6.0 + exp(-r2 / 300.0) * 0.7 + exp(-r2 / 5000.0) * 0.14;
+      float spikes = 0.0;
+      for (int i = 0; i < 3; i++) {
+        float an = float(i) * 1.0472 + 0.35; vec2 n = vec2(cos(an), sin(an));
+        float across = dot(b, vec2(-n.y, n.x));
+        spikes += exp(-abs(dot(b, n)) / 75.0) * exp(-across * across / 2.5);
+      }
+      col += vec3(1.0, 0.96, 0.9) * (bead + spikes * 0.32) * uGlint;
+    }
     col = aces(col * uExposure);
     o = vec4(toSrgb(col) + (h21(gl_FragCoord.xy + fract(uT)) - 0.5) / 255.0, 1.0);
   }`;
@@ -139,22 +218,59 @@
     return { pr, u };
   }
 
-  // ------------------------------------------------------------------ dapple layout
+  // ------------------------------------------------------------------ camera: perspective over the ground plane
+  function cam(c) {
+    const s = Math.sin(c.pitch), co = Math.cos(c.pitch);
+    return { pos: [c.tx, c.ty + c.D * s, c.D * co], F: [0, -s, -co], U: [0, co, -s], f: c.f, ax: c.ax, ay: c.ay };
+  }
+  function unproject(k, x, y) {
+    const dx = x - k.ax, dy = y - k.ay;
+    const dir = [dx, k.F[1] * k.f + k.U[1] * dy, k.F[2] * k.f + k.U[2] * dy];
+    const t = -k.pos[2] / dir[2];
+    return [k.pos[0] + dir[0] * t, k.pos[1] + dir[1] * t];
+  }
+  function project(k, gx, gy) {
+    const v = [gx - k.pos[0], gy - k.pos[1], -k.pos[2]];
+    const zf = v[1] * k.F[1] + v[2] * k.F[2];
+    return [k.ax + k.f * v[0] / zf, k.ay + k.f * (v[1] * k.U[1] + v[2] * k.U[2]) / zf];
+  }
+  function footprint(k, w, h, m) {
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (const [x, y] of [[0, 0], [w, 0], [0, h], [w, h], [w / 2, 0]]) {
+      const g = unproject(k, x, y); x0 = Math.min(x0, g[0]); y0 = Math.min(y0, g[1]); x1 = Math.max(x1, g[0]); y1 = Math.max(y1, g[1]);
+    }
+    return [x0 - m, y0 - m, x1 + m, y1 + m];
+  }
+  function framing() {
+    const w = W / dpr, h = H / dpr, mobile = w < 760;
+    const k = (mobile ? Math.min(h * 0.47, w * 1.0) : Math.min(h * 0.84, w * 0.62)) / PHONE_H;
+    const D = 620, f = k * D;
+    const phi = (mobile ? -9 : -14) * Math.PI / 180;
+    const mg = rot(MOD, phi);
+    return {
+      w, h, mobile, phi,
+      rest: { tx: 0, ty: 0, D, pitch: 0.34, f, ax: mobile ? w * 0.5 : w * 0.665, ay: mobile ? h * 0.67 : h * 0.54 },
+      close: { tx: mg[0], ty: mg[1], D: D / (mobile ? 2.2 : 2.6), pitch: 0.15, f, ax: mobile ? w * 0.5 : w * 0.64, ay: mobile ? h * 0.52 : h * 0.5 },
+    };
+  }
+  function camAt(z) {
+    const a = fr.rest, b = fr.close, e = ease(z);
+    return cam({ tx: mix(a.tx, b.tx, e), ty: mix(a.ty, b.ty, e), D: a.D * Math.pow(b.D / a.D, e), pitch: mix(a.pitch, b.pitch, e),
+                 f: a.f, ax: mix(a.ax, b.ax, e), ay: mix(a.ay, b.ay, e) });
+  }
+
+  // ------------------------------------------------------------------ dapple layout, generated on the ground
   function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function zone(x, y) { // broad light and shade zones, the shape of the canopy overhead
     return 0.5 + 0.28 * Math.sin(x * 0.021 + 1.3) * Math.cos(y * 0.027 - 0.4) + 0.22 * Math.sin((x + y) * 0.034 + 2.1) + 0.12 * Math.cos(x * 0.061 - y * 0.047);
   }
   function buildSprites() {
     const r = rng(7);
-    const fx0 = (-lay.ox) / lay.k - 14, fx1 = (W / dpr - lay.ox) / lay.k + 14;
-    const fy0 = (-lay.oy) / lay.k - 14, fy1 = (H / dpr - lay.oy) / lay.k + 14;
-    const copyRect = lay.copy;   // keep the field under the headline mostly in shade
-    const R0 = 8.4, cell = lay.mobile ? 9.5 : 8.2, out = [];
+    const [fx0, fy0, fx1, fy1] = footprint(camAt(0), fr.w, fr.h, 18);
+    const R0 = 8.4, cell = fr.mobile ? 9.5 : 8.2, out = [];
     for (let y = fy0; y < fy1; y += cell) for (let x = fx0; x < fx1; x += cell) {
       const jx = x + r() * cell, jy = y + r() * cell;
-      let z = zone(jx, jy);
-      const px = lay.ox + jx * lay.k, py = lay.oy + jy * lay.k;
-      if (copyRect && px > copyRect[0] && px < copyRect[2] && py > copyRect[1] && py < copyRect[3]) z -= 0.42;
+      const z = zone(jx, jy) + (Math.hypot(jx, jy * 0.8) < 70 ? 0.08 : 0);   // a little more light over the phone
       if (r() > Math.min(1, Math.max(0, (z - 0.40) * 2.3))) continue;
       const big = r() < 0.12;
       const rad = R0 * (big ? 1.2 + r() * 0.6 : 0.76 + r() * 0.5);
@@ -167,16 +283,10 @@
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(out), gl.STATIC_DRAW);
   }
 
-  // ------------------------------------------------------------------ layout
-  function computeLayout() {
-    const w = W / dpr, h = H / dpr, mobile = w < 760;
-    const phonePx = mobile ? Math.min(h * 0.50, w * 1.05) : Math.min(h * 0.80, w * 0.62);
-    const k = phonePx / PHONE_H;
-    const ox = mobile ? w * 0.5 : w * 0.70, oy = mobile ? h * 0.66 : h * 0.54;
-    const c = document.querySelector('.hero-copy');
-    let copy = null;
-    if (c) { const b = c.getBoundingClientRect(), hb = hero.getBoundingClientRect(); copy = [b.left - hb.left - 30, b.top - hb.top - 30, b.right - hb.left + 30, b.bottom - hb.top + 30]; }
-    return { k, ox, oy, copy, mobile };
+  function measureCopy() {
+    const c = hero.querySelector('.hc-stack') || hero.querySelector('.hero-copy'); if (!c) return;
+    const b = c.getBoundingClientRect(), hb = hero.getBoundingClientRect();
+    copyRect = [b.left - hb.left - 10, b.top - hb.top - 10, b.right - hb.left + 10, b.bottom - hb.top + 10];
   }
 
   function resize() {
@@ -185,9 +295,8 @@
     dpr = Math.min(window.devicePixelRatio || 1, cap);
     W = Math.max(2, Math.round(r.width * dpr)); H = Math.max(2, Math.round(r.height * dpr));
     canvas.width = W; canvas.height = H;
-    lay = computeLayout();
-    // dapple field at half resolution: the crescents are soft-edged anyway
-    const fw = Math.max(1, W >> 1), fh = Math.max(1, H >> 1);
+    fr = framing(); measureCopy();
+    const fw = Math.max(1, Math.round(W / dpr)), fh = Math.max(1, Math.round(H / dpr));   // one light texel per css px
     if (fbo) { gl.deleteFramebuffer(fbo.fb); gl.deleteTexture(fbo.tex); }
     const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
     const half = gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float');
@@ -240,9 +349,11 @@
         loadTex(`${IMG}phone-${FINISH}-sun${sm}.webp`), loadTex(`${IMG}phone-${FINISH}-shade${sm}.webp`), loadTex(`${IMG}ground-${FINISH}${sm}.webp`)]);
     } catch (e) { console.warn(e); hero.classList.add('no-gl'); return; }
     ready = true; hero.classList.add('gl-ready');
-    p = reduce.matches ? P_REST : 1.0; wasTotal = !reduce.matches;
-    introAt = performance.now() + (reduce.matches ? 0 : 900);
+    p = reduce.matches ? P_REST : 0.62;
     start();
+    // the module close-up loads after first paint; it only matters for the push-in
+    Promise.all([loadTex(`${IMG}crop-${FINISH}-sun${sm}.webp`), loadTex(`${IMG}crop-${FINISH}-shade${sm}.webp`)])
+      .then(([a, b]) => { tex.cropSun = a; tex.cropShade = b; hasCrop = 1; }).catch(() => {});
   }
 
   // ------------------------------------------------------------------ eclipse model
@@ -255,65 +366,98 @@
     return a + b - c;
   }
   const sunLeft = (pp) => 1 - overlap((1 - pp) * (1 + MOON_R), 1, MOON_R) / Math.PI;
-  const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+  function setState(s) {
+    if (s === state) return;
+    state = s; hero.dataset.state = s;
+    if (holdLabel) holdLabel.textContent = s === 'after' ? 'Hold again' : (s === 'total' ? 'Let go' : 'Hold to finish the bite');
+    requestAnimationFrame(measureCopy);
+  }
 
   function step(now) {
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
     const motion = reduce.matches ? 0 : 1;
-    const introDone = now > introAt;
-    const target = holding ? 1 : (introDone ? P_REST : 1);
-    const rate = (holding ? 1.5 : 2.0) * (motion ? 1 : 3.5);
+    const target = holding ? 1 : P_REST;
+    // into the dark at a walk; back out over a second or more (no snap, no flash pair)
+    const rate = (holding ? 1.5 : 1.05) * (motion ? 1 : 3.5);
     p += (target - p) * (1 - Math.exp(-dt * rate));
     if (holding && p > 0.9985) p = 1;
     const total = p > 0.9935;
-    if (wasTotal && !total) { glint = motion; flash = motion; document.dispatchEvent(new CustomEvent('umbra:diamond')); }
-    if (!wasTotal && total) document.dispatchEvent(new CustomEvent('umbra:totality'));
+    if (!wasTotal && total) { totalAt = now; setState('total'); document.dispatchEvent(new CustomEvent('umbra:totality')); }
+    if (wasTotal && !total) {
+      side = -side;                                     // the moon carries on: third contact, crescents face the other way
+      if (now - totalAt > 400 && now - flashAt > 1600) {
+        glint = 1; flash = motion; flashAt = now; zoomHoldUntil = now + 1400;
+        document.dispatchEvent(new CustomEvent('umbra:diamond'));
+      }
+      seenAfter = true; setState('after');
+    }
+    if (!total && holding && state !== 'holding') setState('holding');
+    if (!total && !holding && state === 'holding') setState(seenAfter ? 'after' : 'rest');
     wasTotal = total;
-    glint = Math.max(0, glint - dt / 1.25); flash = Math.max(0, flash - dt / 0.35);
-    return { motion, f: sunLeft(p) };
+    glint = Math.max(0, glint - dt / (motion ? 1.6 : 2.4)); flash = Math.max(0, flash - dt / 0.9);
+    const zt = motion && (total && now - totalAt > 250 || now < zoomHoldUntil) ? 1 : 0;
+    zoom += (zt - zoom) * (1 - Math.exp(-dt * (zt ? 0.95 : 0.7)));
+    cor = Math.max(smooth(0.965, 0.999, p), cor - dt / 1.3);            // the ring keeps its light a moment after third contact
+    sunNow = sunLeft(p);
+    return { motion, f: sunNow };
   }
 
   function render(now) {
     const { motion, f } = step(now);
     const t = (now - t0) / 1000;
     const m = (1 - p) * (1 + MOON_R);
-    const g = glint > 0 ? Math.pow(glint, 1.6) : 0;
-    // 1) dapple field
+    const k = camAt(zoom);
+    const box = footprint(k, fr.w, fr.h, 14);
+    const boxSize = [box[2] - box[0], box[3] - box[1]];
+    const g = glint > 0 ? Math.pow(glint, 1.4) : 0;
+    const mv = [MOON_DIR[0] * m * side, MOON_DIR[1] * m * side];
+    // 1) the light on the ground: one pinhole image of the sun per gap in the leaves
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbo.fb); gl.viewport(0, 0, fbo.w, fbo.h);
     gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
     const S = progs.sprite; gl.useProgram(S.pr);
-    gl.uniform2f(S.u.uView, W / dpr, H / dpr); gl.uniform2f(S.u.uOrigin, lay.ox, lay.oy);
-    gl.uniform1f(S.u.uPxPerMm, lay.k); gl.uniform1f(S.u.uT, t); gl.uniform1f(S.u.uWind, motion ? 1 : 0);
-    gl.uniform2f(S.u.uMoon, MOON_DIR[0] * m, MOON_DIR[1] * m); gl.uniform1f(S.u.uMoonR, MOON_R); gl.uniform1f(S.u.uGlint, g);
+    gl.uniform2f(S.u.uBoxMin, box[0], box[1]); gl.uniform2f(S.u.uBoxSize, boxSize[0], boxSize[1]);
+    gl.uniform1f(S.u.uT, t); gl.uniform1f(S.u.uWind, motion);
+    gl.uniform2f(S.u.uMoon, mv[0], mv[1]); gl.uniform1f(S.u.uMoonR, MOON_R); gl.uniform1f(S.u.uGlint, g * 0.6);
     gl.bindVertexArray(spriteVao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, spriteCount);
     gl.disable(gl.BLEND);
-    // 2) composite
+    // 2) the scene
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H);
     const C = progs.comp; gl.useProgram(C.pr);
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, fbo.tex); gl.generateMipmap(gl.TEXTURE_2D); gl.uniform1i(C.u.uDapple, 0);
-    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex.sun); gl.uniform1i(C.u.uSunTex, 1);
-    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, tex.shade); gl.uniform1i(C.u.uShadeTex, 2);
-    gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, tex.ground); gl.uniform1i(C.u.uGround, 3);
-    gl.uniform2f(C.u.uRes, W, H); gl.uniform1f(C.u.uDpr, dpr); gl.uniform1f(C.u.uPxPerMm, lay.k);
-    gl.uniform2f(C.u.uOrigin, lay.ox, lay.oy); gl.uniform2f(C.u.uFrameMm, FRAME_W, FRAME_H); gl.uniform1f(C.u.uT, t);
+    const bind = (unit, t2, name) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t2); gl.uniform1i(C.u[name], unit); };
+    bind(0, fbo.tex, 'uDapple'); gl.generateMipmap(gl.TEXTURE_2D);
+    bind(1, tex.sun, 'uSunTex'); bind(2, tex.shade, 'uShadeTex'); bind(3, tex.ground, 'uGround');
+    bind(4, tex.cropSun || tex.sun, 'uCropSun'); bind(5, tex.cropShade || tex.shade, 'uCropShade');
+    gl.uniform2f(C.u.uRes, W, H); gl.uniform1f(C.u.uDpr, dpr); gl.uniform1f(C.u.uT, t);
+    gl.uniform3f(C.u.uCamPos, k.pos[0], k.pos[1], k.pos[2]); gl.uniform3f(C.u.uCamF, k.F[0], k.F[1], k.F[2]);
+    gl.uniform3f(C.u.uCamU, k.U[0], k.U[1], k.U[2]); gl.uniform1f(C.u.uFocal, k.f); gl.uniform2f(C.u.uAnchor, k.ax, k.ay);
+    gl.uniform2f(C.u.uBoxMin, box[0], box[1]); gl.uniform2f(C.u.uBoxSize, boxSize[0], boxSize[1]);
+    gl.uniform2f(C.u.uRot, Math.cos(fr.phi), Math.sin(fr.phi)); gl.uniform2f(C.u.uFrameMm, FRAME[0], FRAME[1]);
+    gl.uniform4f(C.u.uCopy, copyRect[0], copyRect[1], copyRect[2], copyRect[3]);
+    gl.uniform2f(C.u.uStrips, 64, fr.mobile ? 90 : 56);
+    gl.uniform2f(C.u.uMoonVec, MOON_DIR[0] * m * side, MOON_DIR[1] * m * side); gl.uniform1f(C.u.uMoonR, MOON_R);
+    const bead = rot([DIA[0] + SUN_TOWARD[0] * 0.95, DIA[1] + SUN_TOWARD[1] * 0.95], fr.phi), bp = project(k, bead[0], bead[1]);
+    gl.uniform2f(C.u.uBeadPx, bp[0], bp[1]); gl.uniform1f(C.u.uGlint, g * motion);
     gl.uniform3f(C.u.uAlbedo, 0.86, 0.40, 0.045);
     const dusk = smooth(0.35, 0.0, f);
     gl.uniform3f(C.u.uSkyCol, 0.96 + 0.04 * dusk, 0.92 - 0.36 * dusk, 0.84 - 0.46 * dusk);
     gl.uniform1f(C.u.uSun, 1.0);
-    gl.uniform1f(C.u.uSky, 0.46 * (0.035 + 0.965 * Math.pow(f, 0.8)));
-    gl.uniform1f(C.u.uCorona, smooth(0.965, 0.999, p));
+    gl.uniform1f(C.u.uSky, 0.46 * (0.03 + 0.97 * Math.pow(f, 0.8)));
+    gl.uniform1f(C.u.uCorona, cor * (0.35 + 0.65 * zoom)); gl.uniform1f(C.u.uChromo, state === 'total' ? 0.6 : g);
     gl.uniform1f(C.u.uBands, smooth(0.925, 0.975, p) * (1 - smooth(0.990, 0.997, p)));
-    gl.uniform1f(C.u.uExposure, 1.35 * (1 + 1.2 * (1 - f)) * (1 + 0.5 * flash));
-    gl.uniform1f(C.u.uMotion, motion);
+    gl.uniform1f(C.u.uExposure, 1.35 * (1 + 1.1 * (1 - f)) * (1 + 0.25 * flash));
+    gl.uniform1f(C.u.uMotion, motion); gl.uniform1f(C.u.uHasCrop, hasCrop);
     gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    // readout + one polite announcement per state change
+    // readout and one polite announcement per state change
     const pct = Math.round((1 - f) * 100);
     if (readout && readout.textContent !== String(pct)) readout.textContent = pct;
-    const state = p > 0.9935 ? 'Totality. The phone is the only light.' : (holding ? '' : (now > introAt ? `${pct}% of the sun covered.` : ''));
-    if (live && state && state !== announced) { announced = state; live.textContent = state; }
+    const say = state === 'total' ? 'Totality. Let go to bring the sun back.'
+      : state === 'after' ? 'The diamond ring: the first light back lands on the main camera.'
+      : (holding ? '' : `${pct}% of the sun covered.`);
+    if (live && say && say !== announced && (state !== 'rest' || now - t0 > 2500)) { announced = say; live.textContent = say; }
     const dk = Math.round((1 - f) * 50) / 50;
-    if (dk !== lastDark) { lastDark = dk; hero.style.setProperty('--dark', dk); }
+    if (dk !== lastDark) { lastDark = dk; hero.style.setProperty('--dark', dk); hero.style.setProperty('--dim', Math.max(0, (dk - 0.8) / 0.2).toFixed(2)); }
   }
 
   function loop(now) {
@@ -324,33 +468,47 @@
   function start() { if (!ready || running || !visible || document.hidden) return; running = true; last = performance.now(); requestAnimationFrame(loop); }
   function stop() { running = false; }
 
-  // ------------------------------------------------------------------ input: press and hold anywhere on the hero
-  let pendingHold = 0, downAt = null;
+  // ------------------------------------------------------------------ input
+  // Mouse: press and hold anywhere on the scene. Touch: the button only, so the page still scrolls.
+  // The button also latches: a quick tap holds until the next tap (for anyone who cannot keep a finger down).
+  let pendingHold = 0, downAt = null, btnDownAt = 0;
   function press() { holding = true; hero.classList.add('is-holding'); holdBtn && holdBtn.setAttribute('aria-pressed', 'true'); document.dispatchEvent(new CustomEvent('umbra:hold')); }
-  function release() { clearTimeout(pendingHold); downAt = null; if (!holding) return; holding = false; hero.classList.remove('is-holding'); holdBtn && holdBtn.setAttribute('aria-pressed', 'false'); document.dispatchEvent(new CustomEvent('umbra:release')); }
+  function release() { clearTimeout(pendingHold); downAt = null; latched = false; if (!holding) return; holding = false; hero.classList.remove('is-holding'); holdBtn && holdBtn.setAttribute('aria-pressed', 'false'); document.dispatchEvent(new CustomEvent('umbra:release')); }
+  function btnDown() { btnDownAt = performance.now(); if (latched) return; press(); }
+  function btnUp() {
+    if (latched) { release(); return; }
+    if (performance.now() - btnDownAt < 280) { latched = true; return; }   // a tap: stay held
+    release();
+  }
   hero.addEventListener('pointerdown', (e) => {
     if (e.button !== 0 || e.target.closest('a, .site-nav, .sound')) return;
-    if (e.target.closest('#hold')) { e.preventDefault(); press(); return; }
+    if (e.target.closest('#hold')) { e.preventDefault(); holdBtn.setPointerCapture && holdBtn.setPointerCapture(e.pointerId); btnDown(); return; }
+    if (e.pointerType !== 'mouse') return;
+    if (latched) { release(); return; }
     downAt = [e.clientX, e.clientY];
-    pendingHold = setTimeout(press, e.pointerType === 'touch' ? 140 : 0);   // touch: let a scroll declare itself first
+    pendingHold = setTimeout(press, 0);
   });
   hero.addEventListener('pointermove', (e) => { if (downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 10 && !holding) { clearTimeout(pendingHold); downAt = null; } });
-  ['pointerup', 'pointercancel', 'pointerleave', 'lostpointercapture'].forEach((ev) => hero.addEventListener(ev, release));
-  window.addEventListener('blur', release);
-  hero.addEventListener('contextmenu', (e) => { if (holding || downAt) e.preventDefault(); });
   if (holdBtn) {
-    holdBtn.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); press(); } });
-    holdBtn.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); release(); } });
+    holdBtn.addEventListener('pointerup', (e) => { e.stopPropagation(); btnUp(); });
+    holdBtn.addEventListener('pointercancel', release);
+    holdBtn.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); btnDown(); } });
+    holdBtn.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); btnUp(); } });
     holdBtn.addEventListener('blur', release);
     holdBtn.addEventListener('click', (e) => e.preventDefault());
   }
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => hero.addEventListener(ev, (e) => { if (!latched && !(e.target.closest && e.target.closest('#hold'))) release(); }));
+  window.addEventListener('blur', release);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && holding) release(); });
+  hero.addEventListener('contextmenu', (e) => { if (holding || downAt) e.preventDefault(); });
 
   // ------------------------------------------------------------------ lifecycle
   new IntersectionObserver((es) => { visible = es[0].isIntersecting; visible ? start() : stop(); }, { threshold: 0 }).observe(hero);
   document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
   let rz = 0; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (gl && ready) resize(); }, 120); });
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); stop(); ready = false; });
-  canvas.addEventListener('webglcontextrestored', () => { progs = {}; tex = {}; fbo = null; init(); });
-  window.MangoEclipse = { press, release, get p() { return p; }, set p(v) { p = v; } };
+  canvas.addEventListener('webglcontextrestored', () => { progs = {}; tex = {}; fbo = null; hasCrop = 0; init(); });
+  window.MangoEclipse = { press, release, get p() { return p; }, set p(v) { p = v; }, get sun() { return sunNow; }, get state() { return state; }, get zoom() { return zoom; } };
+  hero.dataset.state = 'rest';
   init();
 })();

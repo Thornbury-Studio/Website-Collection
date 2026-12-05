@@ -56,8 +56,14 @@ if (kind === 'hero') {
   await evaluate('MangoEclipse.press(), true');
   await waitFor('MangoEclipse.p > 0.955'); await shot('2-deep');
   await waitFor('MangoEclipse.p > 0.997'); await sleep(500); await shot('3-totality');
+  await waitFor('MangoEclipse.zoom > 0.97', 8000); await shot('4-corona');
+  out.states = [await evaluate('MangoEclipse.state')];
   await evaluate('MangoEclipse.release(), true');
-  await waitFor('MangoEclipse.p < 0.991'); await sleep(90); await shot('4-diamond');
+  await waitFor('MangoEclipse.p < 0.991'); await sleep(90); await shot('5-diamond');
+  await sleep(1300); await shot('6-bead');
+  out.states.push(await evaluate('MangoEclipse.state'));
+  await waitFor('MangoEclipse.zoom < 0.03', 9000); await sleep(1500); await shot('7-after');
+  out.states.push(await evaluate('MangoEclipse.state'));
   out.renderer = await evaluate(`(() => { const c = document.createElement('canvas').getContext('webgl2'); const d = c.getExtension('WEBGL_debug_renderer_info'); return d ? c.getParameter(d.UNMASKED_RENDERER_WEBGL) : 'n/a'; })()`);
 } else {
   await sleep(4500);

@@ -1,38 +1,48 @@
-# Mango Umbra: phone bible geometry and render passes (Blender 5.x, Cycles/OptiX, headless).
+# Mango Umbra: phone bible v2 and render passes (Blender 5.x, Cycles/OptiX, headless).
 # Usage: blender -b -P build_phone.py -- <outdir> <mode> [finish]
-#   mode: hero      top-down back view, passes: sun, shade, ground-sun, ground-sky (for the WebGL relight)
-#         studio34  3/4 back beauty shot on a seamless sweep (realism check)
-#         front     top-down front view, screen black, plus screen mask
+#   hero    top-down back view, passes for the WebGL relight: sun, shade, ground-sun, ground-sky
+#   crop    the eclipse module alone at high resolution (sun, shade), for the push-in at totality
+#   dark34  3/4 back product shot on the site's warm black
+#   front   top-down front: body with a holdout where the screen is, plus a glare pass for the live UI
+#   module  macro of the module in hard low sun
 # All dimensions in millimetres; scene units are metres.
+#
+# v2 after critic round 0: separate metal frame with polished chamfers and antenna lines, satin glass back, seams
+# between parts, and the camera module rebuilt as the diamond ring: a black glass moon inside a thin gold corona ring,
+# the main lens set into the ring where the diamond appears.
 import bpy, bmesh, math, sys, os
 from mathutils import Vector, Matrix
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 OUT = os.path.abspath(argv[0] if argv else 'renders')
 MODE = argv[1] if len(argv) > 1 else 'hero'
-FINISH = argv[2] if len(argv) > 2 else 'noon'
+FINISH = argv[2] if len(argv) > 2 else 'umbra'
 SAMPLES = int(os.environ.get('MANGO_SAMPLES', '384'))
 os.makedirs(OUT, exist_ok=True)
 MM = 0.001
 
 # ---------------------------------------------------------------- phone bible
-W, H, T = 71.2, 148.4, 7.9          # body
-R_CORNER, P_CORNER = 11.0, 2.7      # plan-view corner radius, superellipse power
-RF, RB = 0.75, 2.6                  # front edge round-over, back edge round-over (pebble back, crisp front)
-BEZEL = 1.55
-SUN_C = Vector((-2.2, H / 2 - 25.0)); SUN_R = 14.5; SUN_UP = 1.0
-MOON_C = SUN_C + Vector((8.9, -6.9)); MOON_R = 9.4; MOON_UP = 1.75
-MAIN_C = SUN_C + Vector((-4.6, 3.9)); MAIN_R = 6.2
-WIDE_C = MOON_C.copy(); WIDE_R = 4.0
-FLASH_C = SUN_C + Vector((-7.0, -8.0)); FLASH_R = 1.8
-SENS_C = SUN_C + Vector((8.0, 7.6)); SENS_R = 1.2
-MIC_C = SUN_C + Vector((3.2, 11.8))
+W, H, T = 71.2, 148.4, 7.9                   # body
+R_CORNER, P_CORNER = 11.0, 2.7               # plan-view corner radius, superellipse power
+MOD_C = Vector((0.0, H / 2 - 25.5))          # module centre
+RING_IN, RING_OUT, RING_UP = 12.4, 14.4, 0.9 # gold corona ring
+MOON_UP = 1.5                                # black glass moon, stands 0.6 mm proud of the ring
+DIA_ANG, DIA_RAD = 40.0, 13.4                # the diamond: main lens centred on the ring at 40 degrees
+DIA_C = MOD_C + Vector((math.cos(math.radians(DIA_ANG)), math.sin(math.radians(DIA_ANG)))) * DIA_RAD
+DIA_R, DIA_UP = 6.4, 2.15                    # main lens housing radius, height above the back
+WIDE_C, WIDE_R = MOD_C + Vector((-4.2, -3.4)), 4.3
+FLASH_C, FLASH_R = MOD_C + Vector((5.6, -6.2)), 1.9
+SENS_C, SENS_R = MOD_C + Vector((-8.4, 4.2)), 1.15
+MIC_C = MOD_C + Vector((0.0, -17.2))
+LOGO_C, LOGO_SIZE = Vector((0.0, -50.0)), 12.0   # the mark, polished into the satin back, low and small
+BEZEL = 1.55                                 # black border around the display
 
-FINISHES = {   # linear albedo, roughness
-    'noon':  ((0.80, 0.75, 0.66), 0.34),   # warm white ceramic
-    'dusk':  ((0.78, 0.36, 0.045), 0.36),  # saffron mango gold
-    'umbra': ((0.030, 0.024, 0.020), 0.30) # warm black
+FIN = {   # back glass, frame metal, antenna resin (linear)
+    'noon':  dict(back=(0.80, 0.765, 0.69), frame=(0.80, 0.72, 0.58), ant=(0.60, 0.57, 0.52)),
+    'dusk':  dict(back=(0.80, 0.33, 0.035), frame=(0.86, 0.55, 0.30), ant=(0.46, 0.22, 0.05)),
+    'umbra': dict(back=(0.021, 0.018, 0.016), frame=(0.17, 0.125, 0.09), ant=(0.034, 0.030, 0.027)),
 }
+GOLD = (0.88, 0.64, 0.34)
 
 def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -43,7 +53,7 @@ def link(obj):
 
 # ---------------------------------------------------------------- materials
 def principled(name, color, rough, metal=0.0, coat=0.0, coat_rough=0.03, spec=0.5, trans=0.0, ior=1.5,
-               film=0.0, emit=None, emit_strength=0.0):
+               film=0.0, emit=None, emit_strength=0.0, aniso=0.0):
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     b = m.node_tree.nodes.get('Principled BSDF')
@@ -54,40 +64,77 @@ def principled(name, color, rough, metal=0.0, coat=0.0, coat_rough=0.03, spec=0.
     s('Transmission Weight', trans); s('IOR', ior)
     if film: s('Thin Film Thickness', film); s('Thin Film IOR', 1.38)
     if emit: s('Emission Color', (*emit, 1)); s('Emission Strength', emit_strength)
+    if aniso:
+        s('Anisotropic', aniso)
+        tg = m.node_tree.nodes.new('ShaderNodeTangent'); tg.direction_type = 'RADIAL'; tg.axis = 'Z'
+        m.node_tree.links.new(tg.outputs['Tangent'], b.inputs['Tangent'])
     return m
 
-def ceramic(name, color, rough):
-    m = principled(name, color, rough, coat=0.22, coat_rough=0.08, spec=0.55)
+def grain(m, rough, amount=0.05, scale=2400.0, bump=0.035):
+    """fine grain in roughness and a whisper of bump, so the surface is not CG-perfect"""
     nt = m.node_tree; b = nt.nodes['Principled BSDF']
-    # fine grain in roughness and a whisper of bump, so the surface is not CG-perfect
     tc = nt.nodes.new('ShaderNodeTexCoord')
-    nz = nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 2400.0; nz.inputs['Detail'].default_value = 4.0
+    nz = nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = scale; nz.inputs['Detail'].default_value = 4.0
     nt.links.new(tc.outputs['Object'], nz.inputs['Vector'])
-    mr = nt.nodes.new('ShaderNodeMapRange'); mr.inputs['To Min'].default_value = rough - 0.05; mr.inputs['To Max'].default_value = rough + 0.05
+    mr = nt.nodes.new('ShaderNodeMapRange'); mr.inputs['To Min'].default_value = rough - amount; mr.inputs['To Max'].default_value = rough + amount
     nt.links.new(nz.outputs['Fac'], mr.inputs['Value']); nt.links.new(mr.outputs['Result'], b.inputs['Roughness'])
-    bp = nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.035; bp.inputs['Distance'].default_value = 0.00002
+    bp = nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = bump; bp.inputs['Distance'].default_value = 0.00002
     nt.links.new(nz.outputs['Fac'], bp.inputs['Height']); nt.links.new(bp.outputs['Normal'], b.inputs['Normal'])
     return m
 
+def satin_glass(name, color):
+    # etched glass: a rough satin base under a soft clear layer, so reflections are broad sheens, never mirror-sharp
+    return grain(principled(name, color, 0.42, coat=0.4, coat_rough=0.2, spec=0.5), 0.42, 0.05)
+
+def mathn(nt, op, a, b=None):
+    n = nt.nodes.new('ShaderNodeMath'); n.operation = op
+    for i, v in enumerate((a, b)):
+        if v is None: continue
+        if isinstance(v, (int, float)): n.inputs[i].default_value = v
+        else: nt.links.new(v, n.inputs[i])
+    return n.outputs[0]
+
+def with_antenna(m, col):
+    """resin antenna breaks through the frame: two on each long side, two on the top and bottom edges"""
+    nt = m.node_tree; out = nt.nodes['Material Output']; b = nt.nodes['Principled BSDF']
+    pl = nt.nodes.new('ShaderNodeBsdfPrincipled'); pl.inputs['Base Color'].default_value = (*col, 1); pl.inputs['Roughness'].default_value = 0.55
+    tc = nt.nodes.new('ShaderNodeTexCoord'); sep = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(tc.outputs['Object'], sep.inputs[0])
+    ax = mathn(nt, 'ABSOLUTE', sep.outputs['X']); ay = mathn(nt, 'ABSOLUTE', sep.outputs['Y'])
+    m1 = mathn(nt, 'MULTIPLY', mathn(nt, 'LESS_THAN', mathn(nt, 'ABSOLUTE', mathn(nt, 'SUBTRACT', ay, (H / 2 - 17.0) * MM)), 0.42 * MM),
+               mathn(nt, 'GREATER_THAN', ax, (W / 2 - 2.5) * MM))
+    m2 = mathn(nt, 'MULTIPLY', mathn(nt, 'LESS_THAN', mathn(nt, 'ABSOLUTE', mathn(nt, 'SUBTRACT', ax, (W / 2 - 15.0) * MM)), 0.42 * MM),
+               mathn(nt, 'GREATER_THAN', ay, (H / 2 - 2.5) * MM))
+    mix = nt.nodes.new('ShaderNodeMixShader'); nt.links.new(mathn(nt, 'MAXIMUM', m1, m2), mix.inputs['Fac'])
+    nt.links.new(b.outputs['BSDF'], mix.inputs[1]); nt.links.new(pl.outputs['BSDF'], mix.inputs[2])
+    nt.links.new(mix.outputs['Shader'], out.inputs['Surface'])
+    return m
+
+def cover_glass(name):
+    """thin flat cover glass: passes light straight through, reflects with an anti-reflection tint (no refraction)"""
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree
+    b = nt.nodes['Principled BSDF']; out = nt.nodes['Material Output']
+    b.inputs['Base Color'].default_value = (0, 0, 0, 1); b.inputs['Roughness'].default_value = 0.015
+    if 'Thin Film Thickness' in b.inputs: b.inputs['Thin Film Thickness'].default_value = 300.0; b.inputs['Thin Film IOR'].default_value = 1.38
+    b.inputs['Specular IOR Level'].default_value = 0.3
+    tr = nt.nodes.new('ShaderNodeBsdfTransparent'); add = nt.nodes.new('ShaderNodeAddShader')
+    nt.links.new(tr.outputs[0], add.inputs[0]); nt.links.new(b.outputs['BSDF'], add.inputs[1]); nt.links.new(add.outputs[0], out.inputs['Surface'])
+    return m
+
 def lens_rings(name):
-    # the stacked elements seen through the front glass: dark concentric rings with one bright annulus
-    m = principled(name, (0.01, 0.01, 0.012), 0.35)
+    # the stacked elements seen through the glass: dark concentric rings with faint brighter annuli
+    m = principled(name, (0.01, 0.01, 0.012), 0.3)
     nt = m.node_tree; b = nt.nodes['Principled BSDF']
     tc = nt.nodes.new('ShaderNodeTexCoord')
-    sep = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(tc.outputs['Object'], sep.inputs['Vector'])
     ln = nt.nodes.new('ShaderNodeVectorMath'); ln.operation = 'LENGTH'; nt.links.new(tc.outputs['Object'], ln.inputs[0])
-    mul = nt.nodes.new('ShaderNodeMath'); mul.operation = 'MULTIPLY'; mul.inputs[1].default_value = 1400.0
+    mul = nt.nodes.new('ShaderNodeMath'); mul.operation = 'MULTIPLY'; mul.inputs[1].default_value = 2600.0
     nt.links.new(ln.outputs['Value'], mul.inputs[0])
     sn = nt.nodes.new('ShaderNodeMath'); sn.operation = 'SINE'; nt.links.new(mul.outputs[0], sn.inputs[0])
     cr = nt.nodes.new('ShaderNodeValToRGB')
-    cr.color_ramp.elements[0].color = (0.004, 0.004, 0.005, 1); cr.color_ramp.elements[1].color = (0.05, 0.05, 0.06, 1)
+    cr.color_ramp.elements[0].color = (0.003, 0.003, 0.004, 1); cr.color_ramp.elements[1].color = (0.06, 0.06, 0.07, 1)
     nt.links.new(sn.outputs[0], cr.inputs['Fac']); nt.links.new(cr.outputs['Color'], b.inputs['Base Color'])
     return m
 
-METAL = {'noon': (0.80, 0.62, 0.38), 'dusk': (0.86, 0.60, 0.30), 'umbra': (0.62, 0.44, 0.24)}   # champagne / warm gold
-
 LOGO_PNG = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'raw', 'brand', 'mark_2048.png')
-LOGO_C, LOGO_SIZE = Vector((0.0, -4.0)), 17.0   # mm, centre of the back; the mark is polished into matte ceramic
 
 def add_logo(m):
     if not os.path.exists(LOGO_PNG): print('NO LOGO', LOGO_PNG); return m
@@ -98,45 +145,49 @@ def add_logo(m):
     nt.links.new(tc.outputs['Object'], mp.inputs['Vector'])
     im = nt.nodes.new('ShaderNodeTexImage'); im.image = bpy.data.images.load(LOGO_PNG); im.image.colorspace_settings.name = 'Non-Color'
     im.extension = 'CLIP'; im.interpolation = 'Cubic'; nt.links.new(mp.outputs['Vector'], im.inputs['Vector'])
-    # only on the back plane (object z near the back), never on the sides or front
-    sep = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(tc.outputs['Object'], sep.inputs['Vector'])
-    gt = nt.nodes.new('ShaderNodeMath'); gt.operation = 'GREATER_THAN'; gt.inputs[1].default_value = (T - 0.3) * MM
-    nt.links.new(sep.outputs['Z'], gt.inputs[0])
-    mk = nt.nodes.new('ShaderNodeMath'); mk.operation = 'MULTIPLY'; nt.links.new(im.outputs['Color'], mk.inputs[0]); nt.links.new(gt.outputs[0], mk.inputs[1])
-    # roughness: existing grain -> polished inside the mark
+    mk = im.outputs['Color']
     rough_src = b.inputs['Roughness'].links[0].from_socket
     mix = nt.nodes.new('ShaderNodeMix'); mix.data_type = 'FLOAT'
-    nt.links.new(mk.outputs[0], mix.inputs['Factor']); nt.links.new(rough_src, mix.inputs['A']); mix.inputs['B'].default_value = 0.07
+    nt.links.new(mk, mix.inputs['Factor']); nt.links.new(rough_src, mix.inputs['A']); mix.inputs['B'].default_value = 0.06
     nt.links.new(mix.outputs['Result'], b.inputs['Roughness'])
-    # a 0.03 mm deboss so the edge of the mark catches light
-    bp2 = nt.nodes.new('ShaderNodeBump'); bp2.inputs['Strength'].default_value = 0.6; bp2.inputs['Distance'].default_value = 0.00003; bp2.invert = True
-    nt.links.new(mk.outputs[0], bp2.inputs['Height'])
-    old = b.inputs['Normal'].links[0].from_node
-    nt.links.new(old.outputs['Normal'], bp2.inputs['Normal']); nt.links.new(bp2.outputs['Normal'], b.inputs['Normal'])
-    # a hair darker and warmer, the way polished ceramic reads against its own satin
-    col = b.inputs['Base Color'].default_value[:]
-    cm = nt.nodes.new('ShaderNodeMix'); cm.data_type = 'RGBA'; nt.links.new(mk.outputs[0], cm.inputs['Factor'])
-    cm.inputs['A'].default_value = col; cm.inputs['B'].default_value = (col[0] * 0.86, col[1] * 0.82, col[2] * 0.76, 1)
-    nt.links.new(cm.outputs['Result'], b.inputs['Base Color'])
+    cmix = nt.nodes.new('ShaderNodeMix'); cmix.data_type = 'FLOAT'
+    nt.links.new(mk, cmix.inputs['Factor']); cmix.inputs['A'].default_value = 0.16; cmix.inputs['B'].default_value = 0.02   # polished mark: sharp, no haze
+    nt.links.new(cmix.outputs['Result'], b.inputs['Coat Roughness'])
     return m
+
 def make_materials(finish):
-    col, rough = FINISHES[finish]
+    f = FIN[finish]
+    gold_sun = principled('gold_sunray', GOLD, 0.24, metal=1.0, coat=0.3, coat_rough=0.02, aniso=0.85)
     return {
-        'body': ceramic('ceramic_' + finish, col, rough),
-        'body_logo': add_logo(ceramic('ceramic_logo_' + finish, col, rough)),
+        'back': satin_glass('back_' + finish, f['back']),
+        'back_logo': add_logo(satin_glass('back_logo_' + finish, f['back'])),
         'glass_front': principled('front_glass', (0.004, 0.004, 0.005), 0.02, coat=1.0, coat_rough=0.01),
-        'sun_glass': principled('sun_glass', (0.006, 0.005, 0.005), 0.04, coat=0.7, coat_rough=0.015, spec=0.5),
-        'ring': principled('ring_metal', METAL[finish], 0.22, metal=1.0),
-        'sun_metal': principled('sun_metal', METAL[finish], 0.14, metal=1.0, coat=0.5, coat_rough=0.02),
-        'moon_ring': principled('moon_ring', (0.05, 0.045, 0.04), 0.25, metal=1.0),
-        'barrel': principled('lens_barrel', (0.015, 0.015, 0.016), 0.45),
+        'seam': principled('seam', (0.006, 0.005, 0.005), 0.7),
+        'frame_pol': with_antenna(principled('frame_polish_' + finish, f['frame'], 0.07, metal=1.0), f['ant']),
+        'frame_sat': with_antenna(principled('frame_satin_' + finish, f['frame'], 0.30, metal=1.0, aniso=0.55), f['ant']),
+        'button': principled('button_' + finish, f['frame'], 0.26, metal=1.0, aniso=0.4),
+        'gold_sun': gold_sun,
+        'gold_pol': principled('gold_polish', GOLD, 0.06, metal=1.0),
+        'moon_glass': principled('moon_glass', (0.006, 0.0055, 0.005), 0.05, coat=1.0, coat_rough=0.01, spec=0.5),
+        'moon_wall': principled('moon_wall', (0.05, 0.045, 0.04), 0.18, metal=1.0),
+        'gunmetal': principled('gunmetal', (0.11, 0.10, 0.095), 0.12, metal=1.0),
+        'barrel': principled('lens_barrel', (0.012, 0.012, 0.013), 0.5),
         'rings': lens_rings('lens_rings'),
-        'lens_glass': principled('lens_glass', (1, 1, 1), 0.0, trans=1.0, ior=1.52, spec=0.5),
-        'flash': principled('flash', (0.85, 0.80, 0.66), 0.38, spec=0.4),
-        'sensor': principled('sensor', (0.03, 0.03, 0.035), 0.12, coat=1.0),
+        'cover': cover_glass('cover_glass'),
+        'element': principled('lens_element', (1, 1, 1), 0.0, trans=1.0, ior=1.62, spec=0.5, film=180.0),
+        'aperture': principled('aperture', (0.004, 0.003, 0.006), 0.08, film=420.0),
+        'flash': grain(principled('flash', (0.86, 0.80, 0.62), 0.35, spec=0.4), 0.35, 0.08, 9000.0, 0.2),
+        'sensor': principled('sensor', (0.025, 0.025, 0.03), 0.1, coat=1.0),
         'hole': principled('hole', (0.0, 0.0, 0.0), 0.9),
-        'screen': principled('screen', (0.0, 0.0, 0.0), 0.02, coat=1.0, emit=(1, 1, 1), emit_strength=0.0),
+        'holdout': holdout('screen_holdout'),
     }
+
+def holdout(name):
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree
+    for n in list(nt.nodes): nt.nodes.remove(n)
+    h = nt.nodes.new('ShaderNodeHoldout'); o = nt.nodes.new('ShaderNodeOutputMaterial')
+    nt.links.new(h.outputs['Holdout'], o.inputs['Surface'])
+    return m
 
 # ---------------------------------------------------------------- geometry helpers
 def outline(w, h, r, p, n=40):
@@ -157,115 +208,149 @@ def vertex_normals_2d(pts):
         out.append(Vector((t.y, -t.x)))   # outward for counter-clockwise outline
     return out
 
-def lathe_body(profile, name, mat_for_ring):
-    """profile: list of (inset_mm, z_mm) from the front centre outward and up to the back centre."""
-    pts = outline(W, H, R_CORNER, P_CORNER)
-    nrm = vertex_normals_2d(pts)
-    bm = bmesh.new()
-    rings = []
-    for (inset, z) in profile:
-        ring = [bm.verts.new(((p - nr * inset).x * MM, (p - nr * inset).y * MM, z * MM)) for p, nr in zip(pts, nrm)]
-        rings.append(ring)
+def finish_mesh(me, sharp_deg=32.0):
+    me.shade_smooth()
+    try: me.set_sharp_from_angle(angle=math.radians(sharp_deg))
+    except Exception: pass
+
+SLOTS = ['back', 'back_logo', 'glass_front', 'seam', 'frame_pol', 'frame_sat']
+BACK, LOGO, GLASS, SEAM, POL, SAT = range(6)
+
+def body_profile():
+    """(inset, z, slot of the band from this point to the next), front glass (z=0) to back glass (z=T)"""
+    p = []
+    for i in range(7):                                        # front glass 2.5D edge
+        a = math.radians(90 * i / 6); p.append((0.55 + 0.40 * math.cos(a), 0.32 * math.sin(a), GLASS))
+    p[-1] = (p[-1][0], p[-1][1], SEAM)
+    p += [(0.66, 0.38, SEAM), (0.55, 0.44, POL), (0.12, 0.80, POL), (0.0, 1.0, SAT),     # seam, polished chamfer, satin side
+          (0.0, T - 1.0, POL), (0.12, T - 0.80, POL), (0.55, T - 0.44, SEAM), (0.66, T - 0.38, SEAM)]
+    for i in range(7):                                        # back glass edge
+        a = math.radians(90 - 90 * i / 6); p.append((0.55 + 0.40 * math.cos(a), T - 0.32 * math.sin(a), BACK))
+    return p
+
+def lathe_body(M):
+    pts = outline(W, H, R_CORNER, P_CORNER); nrm = vertex_normals_2d(pts)
+    bm = bmesh.new(); rings = []; prof = body_profile()
+    for (inset, z, _) in prof:
+        rings.append([bm.verts.new(((p - nr * inset).x * MM, (p - nr * inset).y * MM, z * MM)) for p, nr in zip(pts, nrm)])
     n = len(pts)
     for k in range(len(rings) - 1):
         for i in range(n):
             f = bm.faces.new((rings[k][i], rings[k][(i + 1) % n], rings[k + 1][(i + 1) % n], rings[k + 1][i]))
-            f.material_index = mat_for_ring(k)
-    front = bm.faces.new(list(reversed(rings[0]))); front.material_index = 1
-    back = bm.faces.new(rings[-1]); back.material_index = 0
+            f.material_index = prof[k][2]
+    front = bm.faces.new(list(reversed(rings[0]))); front.material_index = GLASS
+    back = bm.faces.new(rings[-1]); back.material_index = LOGO
     bmesh.ops.triangulate(bm, faces=[front, back])
+    me = bpy.data.meshes.new('body'); bm.to_mesh(me); bm.free()
+    for s in SLOTS: me.materials.append(M[s])
+    finish_mesh(me, 28.0)
+    return link(bpy.data.objects.new('body', me))
+
+def lathe_round(name, center, prof, mats, seg=192, sharp=32.0):
+    """circular lathe. prof: (radius, z, slot); slot None on the last point. Optional cap on the last ring when it is r>0."""
+    bm = bmesh.new(); rings = []
+    for (r, z, _) in prof:
+        rings.append([bm.verts.new(((center.x + r * math.cos(2 * math.pi * i / seg)) * MM,
+                                    (center.y + r * math.sin(2 * math.pi * i / seg)) * MM, z * MM)) for i in range(seg)])
+    for k in range(len(rings) - 1):
+        for i in range(seg):
+            f = bm.faces.new((rings[k][i], rings[k][(i + 1) % seg], rings[k + 1][(i + 1) % seg], rings[k + 1][i]))
+            f.material_index = prof[k][2]
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
-    for poly in me.polygons: poly.use_smooth = True
-    ob = bpy.data.objects.new(name, me); return link(ob)
+    for m in mats: me.materials.append(m)
+    finish_mesh(me, sharp)
+    me.transform(Matrix.Translation((-center.x * MM, -center.y * MM, 0)))
+    ob = link(bpy.data.objects.new(name, me)); ob.location = (center.x * MM, center.y * MM, 0)
+    return ob
 
-def body_profile():
-    prof = [(RF, 0.0)]
-    steps = 10
-    for i in range(1, steps + 1):                 # front round-over
-        a = math.radians(90.0 * i / steps)
-        prof.append((RF - RF * math.sin(a), RF - RF * math.cos(a)))
-    prof.append((0.0, T - RB))                    # straight side wall
-    steps = 18
-    for i in range(1, steps + 1):                 # back pebble round-over
-        a = math.radians(90.0 * i / steps)
-        prof.append((RB - RB * math.cos(a), T - RB + RB * math.sin(a)))
-    return prof
-
-def disc(name, center, r, z0, z1, top_round, mats, seg=160, ring_w=0.0):
-    """A raised disc with a rounded top edge. mats: (wall_and_ring_mat, top_mat). Optional flat metal ring on top."""
-    bm = bmesh.new(); prof = [(0.0, z0), (0.0, z1 - top_round)]
-    for i in range(1, 7):
-        a = math.radians(90 * i / 6)
-        prof.append((top_round - top_round * math.cos(a), z1 - top_round + top_round * math.sin(a)))
-    if ring_w: prof.append((top_round + ring_w, z1))
-    rings = []
-    for (inset, z) in prof:
-        rr = r - inset
+def disc(name, center, r, z0, z1, ch, mats, seg=192, top_slot=1):
+    """solid disc with a chamfer on its top edge and a flat cap. mats: (wall, top)"""
+    prof = [(r, z0, 0), (r, z1 - ch, 0)] + ([(r - ch, z1, top_slot)] if ch > 0 else [])
+    bm = bmesh.new(); rings = []
+    for (rr, z, _) in prof:
         rings.append([bm.verts.new(((center.x + rr * math.cos(2 * math.pi * i / seg)) * MM,
                                     (center.y + rr * math.sin(2 * math.pi * i / seg)) * MM, z * MM)) for i in range(seg)])
     for k in range(len(rings) - 1):
         for i in range(seg):
             f = bm.faces.new((rings[k][i], rings[k][(i + 1) % seg], rings[k + 1][(i + 1) % seg], rings[k + 1][i]))
-            f.material_index = 0
-    cap = bm.faces.new(rings[-1]); cap.material_index = 1
+            f.material_index = prof[k][2]
+    cap = bm.faces.new(rings[-1]); cap.material_index = top_slot
     bmesh.ops.triangulate(bm, faces=[cap])
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
-    for p in me.polygons: p.use_smooth = True
-    for p in me.polygons:
-        if p.material_index == 1: p.use_smooth = False
     me.materials.append(mats[0]); me.materials.append(mats[1])
-    return link(bpy.data.objects.new(name, me))
+    finish_mesh(me, 32.0)
+    me.transform(Matrix.Translation((-center.x * MM, -center.y * MM, 0)))
+    ob = link(bpy.data.objects.new(name, me)); ob.location = (center.x * MM, center.y * MM, 0)
+    return ob
 
-def lens(name, center, r, ztop, M):
-    """metal ring + black barrel + ring stack + domed glass. ztop = surface the lens sits in."""
-    disc(name + '_ring', center, r, ztop - 0.2, ztop + 0.15, 0.12, (M['ring'], M['ring']))
-    disc(name + '_barrel', center, r - 0.6, ztop - 0.2, ztop + 0.18, 0.04, (M['barrel'], M['barrel']))
-    disc(name + '_stack', center, r - 1.1, ztop - 0.2, ztop + 0.20, 0.02, (M['rings'], M['rings']))
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=96, ring_count=48, radius=(r - 0.9) * MM,
-                                         location=(center.x * MM, center.y * MM, (ztop + 0.2) * MM))
-    g = bpy.context.active_object; g.name = name + '_glass'
-    g.scale = (1, 1, 0.16); g.data.materials.append(M['lens_glass'])
+def annulus(name, center, r_out, r_in, z0, z1, ch, mats):
+    """ring with chamfered outer and inner top edges. mats: (walls and chamfers, flat top)"""
+    prof = [(r_out, z0, 0), (r_out, z1 - ch, 0), (r_out - ch, z1, 1), (r_in + ch, z1, 0), (r_in, z1 - ch, 0), (r_in, z0, None)]
+    return lathe_round(name, center, prof, mats)
+
+def element(name, center, r, zc, squash, mat):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=96, ring_count=48, radius=r * MM, location=(center.x * MM, center.y * MM, zc * MM))
+    g = bpy.context.active_object; g.name = name; g.scale = (1, 1, squash); g.data.materials.append(mat)
     for p in g.data.polygons: p.use_smooth = True
     return g
 
+def lens(name, center, R, zb, up, M, bezel, depth=1.0):
+    """bezel ring rising to zb+up, a recessed black barrel with fine grooves, flat cover glass with AR tint,
+    and under it a domed element, the ring stack and the aperture. depth scales how far the stack sinks."""
+    zt = zb + up; k = depth
+    annulus(name + '_bezel', center, R, R - 0.95, zb - 0.3, zt, 0.22, (M[bezel], M[bezel]))
+    annulus(name + '_barrel', center, R - 0.95, R - 1.75, zb - 0.3, zt - 0.5 * k, 0.05, (M['barrel'], M['rings']))
+    disc(name + '_cover', center, R - 0.95, zt - 0.42 * k, zt - 0.34 * k, 0.0, (M['cover'], M['cover']))
+    disc(name + '_stack', center, R - 1.75, zb - 0.3, zt - 1.45 * k, 0.0, (M['rings'], M['rings']))
+    element(name + '_el', center, R - 2.0, zt - 1.3 * k, 0.26, M['element'])
+    disc(name + '_ap', center, (R - 2.0) * 0.40, zb - 0.3, zt - 1.62 * k, 0.0, (M['aperture'], M['aperture']))
+
+def cut(ob, center, r):
+    """drill a clean round hole through a part (where a lens sits in it)"""
+    bpy.ops.mesh.primitive_cylinder_add(vertices=192, radius=r * MM, depth=0.02, location=(center.x * MM, center.y * MM, T * MM))
+    c = bpy.context.active_object
+    mod = ob.modifiers.new('cut', 'BOOLEAN'); mod.operation = 'DIFFERENCE'; mod.object = c
+    try: mod.solver = 'EXACT'
+    except Exception: pass
+    bpy.context.view_layer.objects.active = ob
+    bpy.ops.object.modifier_apply(modifier=mod.name)
+    bpy.data.objects.remove(c, do_unlink=True)
+
+def module(M):
+    z = T
+    ring = annulus('ring', MOD_C, RING_OUT, RING_IN - 0.3, z - 0.3, z + RING_UP, 0.2, (M['gold_pol'], M['gold_sun']))
+    moon = disc('moon', MOD_C, RING_IN, z - 0.3, z + MOON_UP, 0.28, (M['moon_wall'], M['moon_glass']))
+    cut(ring, DIA_C, DIA_R - 0.1); cut(moon, DIA_C, DIA_R - 0.1); cut(moon, WIDE_C, WIDE_R - 0.1)
+    lens('main', DIA_C, DIA_R, z, DIA_UP, M, 'gold_pol')
+    lens('wide', WIDE_C, WIDE_R, z + MOON_UP - 0.25, 0.27, M, 'gunmetal', depth=0.8)
+    disc('flash', FLASH_C, FLASH_R, z + MOON_UP - 0.2, z + MOON_UP + 0.03, 0.03, (M['gunmetal'], M['flash']))
+    disc('sensor', SENS_C, SENS_R, z + MOON_UP - 0.2, z + MOON_UP + 0.03, 0.03, (M['gunmetal'], M['sensor']))
+    disc('mic', MIC_C, 0.45, z - 0.2, z + 0.005, 0.0, (M['hole'], M['hole']), seg=32)
+
 def side_button(name, x_side, y, length, M, round_btn=False):
     sgn = 1 if x_side > 0 else -1
-    depth, height = 0.55, 2.6 if not round_btn else 5.8
+    depth, height = 0.6, 2.7 if not round_btn else 5.8
+    zc = T / 2
     if round_btn:
         bpy.ops.mesh.primitive_cylinder_add(vertices=96, radius=2.1 * MM, depth=depth * 2 * MM,
-                                            location=(sgn * (W / 2) * MM, y * MM, ((RF + T - RB) / 2) * MM), rotation=(0, math.pi / 2, 0))
+                                            location=(sgn * (W / 2) * MM, y * MM, zc * MM), rotation=(0, math.pi / 2, 0))
     else:
-        bpy.ops.mesh.primitive_cube_add(size=1, location=(sgn * (W / 2) * MM, y * MM, ((RF + T - RB) / 2) * MM))
+        bpy.ops.mesh.primitive_cube_add(size=1, location=(sgn * (W / 2) * MM, y * MM, zc * MM))
         bpy.context.active_object.scale = (depth * 2 * MM, length * MM, height * MM)
         bpy.ops.object.transform_apply(scale=True)
     ob = bpy.context.active_object; ob.name = name
-    bv = ob.modifiers.new('bevel', 'BEVEL'); bv.width = 0.45 * MM; bv.segments = 5; bv.limit_method = 'ANGLE'
-    ob.data.materials.append(M['body'])
+    bv = ob.modifiers.new('bevel', 'BEVEL'); bv.width = 0.35 * MM; bv.segments = 4; bv.limit_method = 'ANGLE'
+    ob.data.materials.append(M['button'])
     for p in ob.data.polygons: p.use_smooth = True
     return ob
 
 def build_phone(M):
-    prof = body_profile()
-    body = lathe_body(prof, 'body', lambda k: 0)
-    body.data.materials.append(M['body_logo']); body.data.materials.append(M['glass_front'])
-    # front glass seam: the flat front face is glass (material 1 set in lathe_body)
-    z = T
-    disc('sun', SUN_C, SUN_R, z - 0.3, z + SUN_UP, 0.32, (M['ring'], M['sun_metal']), ring_w=0.0)
-    disc('moon', MOON_C, MOON_R, z - 0.3, z + MOON_UP, 0.45, (M['moon_ring'], M['sun_glass']), ring_w=0.35)
-    lens('main', MAIN_C, MAIN_R, z + SUN_UP, M)
-    lens('wide', WIDE_C, WIDE_R, z + MOON_UP, M)
-    disc('flash', FLASH_C, FLASH_R, z + SUN_UP - 0.2, z + SUN_UP + 0.05, 0.05, (M['ring'], M['flash']))
-    disc('sensor', SENS_C, SENS_R, z + SUN_UP - 0.2, z + SUN_UP + 0.04, 0.04, (M['ring'], M['sensor']))
-    disc('mic', MIC_C, 0.45, z + SUN_UP - 0.2, z + SUN_UP + 0.01, 0.01, (M['hole'], M['hole']), seg=32)
+    body = lathe_body(M)
+    module(M)
     side_button('power', 1, 22.0, 17.0, M)
     side_button('shutter', 1, -30.0, 0, M, round_btn=True)
     side_button('vol_up', -1, 30.0, 10.0, M)
     side_button('vol_dn', -1, 17.0, 10.0, M)
-    # screen (inside the front glass, used only for the emissive / mask passes)
-    bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 0, -0.01 * MM))
-    scr = bpy.context.active_object; scr.name = 'screen'
-    scr.scale = ((W - 2 * BEZEL - 2 * RF) * MM, (H - 2 * BEZEL - 2 * RF) * MM, 1); scr.rotation_euler = (math.pi, 0, 0)
-    scr.data.materials.append(M['screen'])
     return body
 
 # ---------------------------------------------------------------- scene
@@ -281,7 +366,7 @@ def setup_render(res_x, res_y, transparent=True):
     sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = True
     try: sc.cycles.denoiser = 'OPTIX'
     except Exception: pass
-    sc.cycles.max_bounces = 12; sc.cycles.glossy_bounces = 6; sc.cycles.transmission_bounces = 8
+    sc.cycles.max_bounces = 12; sc.cycles.glossy_bounces = 8; sc.cycles.transmission_bounces = 10; sc.cycles.transparent_max_bounces = 16
     sc.render.resolution_x, sc.render.resolution_y = res_x, res_y; sc.render.resolution_percentage = 100
     sc.render.film_transparent = transparent
     sc.view_settings.view_transform = 'Standard'; sc.view_settings.look = 'None'
@@ -314,47 +399,21 @@ def ortho_top(scale_mm, x=0.0, y=0.0):
     bpy.context.scene.camera = ob
     return ob
 
+def area(name, loc, size, size_y, energy, target, col=(1, 0.96, 0.91), cam=False):
+    l = bpy.data.lights.new(name, 'AREA'); l.shape = 'RECTANGLE'; l.size = size; l.size_y = size_y; l.energy = energy; l.color = col
+    ob = link(bpy.data.objects.new(name, l)); ob.location = loc
+    ob.rotation_euler = (Vector(target) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); ob.visible_camera = cam
+    return ob
+
 def render(path):
     bpy.context.scene.render.filepath = path
     bpy.ops.render.render(write_still=True)
     print('WROTE', path)
 
 def phone_objects():
-    return [o for o in bpy.context.scene.objects if o.type == 'MESH' and o.name != 'ground' and o.name != 'sweep']
+    return [o for o in bpy.context.scene.objects if o.type == 'MESH' and o.name not in ('ground', 'sweep')]
 
-# ---------------------------------------------------------------- modes
-def mode_hero():
-    reset(); M = make_materials(FINISH); build_phone(M)
-    for o in phone_objects():
-        o.location.z += 0.0001
-        if o.name == 'screen': o.hide_render = True
-    g = ground()
-    ortho_top(178.0)
-    sc = setup_render(1120, 1800, transparent=True)
-    w = world(0.30); s = sun(1.6, tilt_deg=14.0)
-    # pass 1/2: phone only (ground invisible to camera but still bounces and occludes)
-    g.visible_camera = False
-    render(os.path.join(OUT, f'hero_{FINISH}_sun.png'))
-    s.hide_render = True
-    render(os.path.join(OUT, f'hero_{FINISH}_shade.png'))
-    # pass 3/4: ground shading only, phone invisible to camera but casting shadows
-    g.visible_camera = True
-    for o in phone_objects(): o.visible_camera = False
-    sc.render.film_transparent = False; sc.render.image_settings.color_mode = 'RGB'
-    w.node_tree.nodes['Background'].inputs['Strength'].default_value = 0.0; s.hide_render = False
-    render(os.path.join(OUT, f'hero_{FINISH}_gsun.png'))
-    w.node_tree.nodes['Background'].inputs['Strength'].default_value = 0.30; s.hide_render = True
-    render(os.path.join(OUT, f'hero_{FINISH}_gsky.png'))
-
-def mode_studio34():
-    reset(); M = make_materials(FINISH); build_phone(M)
-    # stand the phone on its bottom edge leaning back, back facing camera, rotated to show the module and the side
-    root = bpy.data.objects.new('root', None); link(root)
-    for o in phone_objects(): o.parent = root
-    bpy.data.objects['screen'].hide_render = True
-    root.rotation_euler = (math.radians(78), 0, math.radians(25))
-    root.location = (0, 0, (H / 2) * MM * 0.98)
-    # seamless sweep
+def sweep(color):
     bm = bmesh.new(); prof = [(-1.2, 0.0), (0.12, 0.0)]
     for i in range(1, 13):
         a = math.radians(90 * i / 12); prof.append((0.12 + 0.3 * math.sin(a), 0.3 - 0.3 * math.cos(a)))
@@ -363,24 +422,133 @@ def mode_studio34():
     for i in range(len(prof) - 1): bm.faces.new((rows[0][i], rows[0][i + 1], rows[1][i + 1], rows[1][i]))
     me = bpy.data.meshes.new('sweep'); bm.to_mesh(me); bm.free()
     for p in me.polygons: p.use_smooth = True
-    sw = link(bpy.data.objects.new('sweep', me))
-    sw.data.materials.append(principled('sweep', (0.50, 0.45, 0.39), 0.92, spec=0.1))
-    world(0.12, (1.0, 0.97, 0.93))
-    strip = bpy.data.lights.new('strip', 'AREA'); strip.shape = 'RECTANGLE'; strip.size = 0.04; strip.size_y = 0.9; strip.energy = 3.0
-    so = link(bpy.data.objects.new('strip', strip)); so.location = (-0.28, 0.25, 0.2); so.rotation_euler = (math.radians(70), 0, math.radians(-135))
-    for (loc, rot, size, en) in [((0.30, -0.10, 0.70), (math.radians(30), 0, math.radians(70)), 0.6, 5.0),
-                                 ((-0.45, -0.15, 0.30), (math.radians(65), 0, math.radians(-70)), 0.5, 1.6),
-                                 ((0.0, 0.45, 0.55), (math.radians(-40), 0, 0), 0.7, 2.4)]:
-        l = bpy.data.lights.new('soft', 'AREA'); l.size = size; l.energy = en; l.color = (1, 0.97, 0.93)
-        ob = link(bpy.data.objects.new('soft', l)); ob.location = loc; ob.rotation_euler = rot
+    sw = link(bpy.data.objects.new('sweep', me)); sw.data.materials.append(principled('sweep', color, 0.8, spec=0.15))
+    return sw
+
+# ---------------------------------------------------------------- modes
+HERO_FRAME = 178.0   # mm tall, 1120 x 1800
+
+def canopy_world(strength):
+    """open sky for light, but glossy rays see the canopy overhead: dark leaves with a few gaps, as under a real tree"""
+    w = world(strength); nt = w.node_tree; bg = nt.nodes['Background']
+    lp = nt.nodes.new('ShaderNodeLightPath')
+    mix = nt.nodes.new('ShaderNodeMixRGB'); mix.inputs['Color1'].default_value = (1.0, 0.96, 0.9, 1)
+    mix.inputs['Color2'].default_value = (0.11, 0.10, 0.07, 1)
+    nt.links.new(lp.outputs['Is Glossy Ray'], mix.inputs['Fac']); nt.links.new(mix.outputs['Color'], bg.inputs['Color'])
+    return w
+
+def hero_lights():
+    w = canopy_world(0.30); s = sun(1.6, tilt_deg=14.0)
+    return w, s
+
+def mode_hero():
+    reset(); M = make_materials(FINISH); build_phone(M)
+    for o in phone_objects(): o.location.z += 0.0001
+    g = ground()
+    ortho_top(HERO_FRAME)
+    sc = setup_render(1120, 1800, transparent=True)
+    w, s = hero_lights()
+    g.visible_camera = False
+    render(os.path.join(OUT, f'hero_{FINISH}_sun.png'))
+    s.hide_render = True
+    render(os.path.join(OUT, f'hero_{FINISH}_shade.png'))
+    g.visible_camera = True
+    for o in phone_objects(): o.visible_camera = False
+    sc.render.film_transparent = False; sc.render.image_settings.color_mode = 'RGB'
+    w.node_tree.nodes['Background'].inputs['Strength'].default_value = 0.0; s.hide_render = False
+    render(os.path.join(OUT, f'hero_{FINISH}_gsun.png'))
+    w.node_tree.nodes['Background'].inputs['Strength'].default_value = 0.30; s.hide_render = True
+    render(os.path.join(OUT, f'hero_{FINISH}_gsky.png'))
+
+CROP_FRAME = 48.0    # mm square around the module, 1440 x 1440 (30 px/mm)
+CROP_C = MOD_C + Vector((2.6, 2.4))
+
+def mode_crop():
+    reset(); M = make_materials(FINISH); build_phone(M)
+    g = ground(); g.visible_camera = False
+    ortho_top(CROP_FRAME, CROP_C.x, CROP_C.y)
+    setup_render(1440, 1440, transparent=True)
+    w, s = hero_lights()
+    render(os.path.join(OUT, f'crop_{FINISH}_sun.png'))
+    s.hide_render = True
+    render(os.path.join(OUT, f'crop_{FINISH}_shade.png'))
+
+def mode_dark34():
+    reset(); M = make_materials(FINISH); build_phone(M)
+    root = bpy.data.objects.new('root', None); link(root)
+    for o in phone_objects(): o.parent = root
+    root.rotation_euler = (math.radians(78), 0, math.radians(28))
+    root.location = (0, 0, (H / 2) * MM * 0.98)
+    sweep((0.006, 0.0045, 0.0035))
+    world(0.03, (1.0, 0.95, 0.9))
+    tgt = (0, 0, 0.075)
+    area('key', (-0.32, -0.22, 0.42), 0.55, 0.32, 5.5, tgt)
+    area('stripL', (-0.24, 0.10, 0.20), 0.04, 0.9, 2.4, tgt)            # two strips for the side rails
+    area('stripR', (0.30, 0.05, 0.16), 0.04, 0.9, 3.0, tgt)
+    area('fill', (0.05, -0.6, 0.05), 0.8, 0.2, 0.6, tgt)
     cam = bpy.data.cameras.new('cam'); cam.lens = 105; cam.sensor_width = 36
-    cam.dof.use_dof = True; cam.dof.aperture_fstop = 5.6
-    co = link(bpy.data.objects.new('cam', cam)); co.location = (0.10, -0.62, 0.16)
-    tgt = Vector((0, 0, 0.074)); d = tgt - co.location
+    cam.dof.use_dof = True; cam.dof.aperture_fstop = 8
+    co = link(bpy.data.objects.new('cam', cam)); co.location = (0.088, -0.55, 0.16)
+    d = Vector(tgt) - co.location
     co.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler(); cam.dof.focus_distance = d.length
     bpy.context.scene.camera = co
-    setup_render(1600, 1600, transparent=False)
-    render(os.path.join(OUT, f'studio34_{FINISH}.png'))
+    bpy.context.view_layer.update()
+    n = (root.matrix_world.to_3x3() @ Vector((0, 0, 1))).normalized(); v = d.normalized(); r = v - 2 * v.dot(n) * n
+    area('sheen', tuple(Vector(tgt) + r * 0.55 + Vector((0.16, 0, 0))), 0.22, 0.7, 3.0, tgt, (1, 0.95, 0.9))
+    setup_render(1600, 1800, transparent=False)
+    render(os.path.join(OUT, f'dark34_{FINISH}.png'))
+
+INSET = 0.95 + BEZEL                         # flat glass edge + black border
+SCREEN_W, SCREEN_H, SCREEN_R = W - 2 * INSET, H - 2 * INSET, R_CORNER - INSET
+FRONT_CAM, FRONT_CAM_R = Vector((0.0, H / 2 - INSET - 5.4)), 1.55
+FRONT_FRAME = 168.0   # mm, render height; width 84 mm at 1000 x 2000
+
+def flat_face(name, pts_mm, z_mm, mat, flip=False):
+    bm = bmesh.new(); vs = [bm.verts.new((p.x * MM, p.y * MM, z_mm * MM)) for p in pts_mm]
+    f = bm.faces.new(list(reversed(vs)) if flip else vs); bmesh.ops.triangulate(bm, faces=[f])
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); me.materials.append(mat)
+    return link(bpy.data.objects.new(name, me))
+
+def mode_front():
+    reset(); M = make_materials(FINISH); build_phone(M)
+    hold = flat_face('screen_hold', outline(SCREEN_W, SCREEN_H, SCREEN_R, P_CORNER), -0.004, M['holdout'], flip=True)
+    cam = disc('front_cam', FRONT_CAM, FRONT_CAM_R, 0.008, 0.02, 0.0, (M['sensor'], M['sensor']), seg=64); cam.scale.z = -1
+    flat_face('earpiece', [p + Vector((0, H / 2 - 0.95 - BEZEL * 0.5)) for p in outline(11.0, 0.55, 0.27, 2.0, n=8)],
+              -0.006, principled('earpiece', (0.035, 0.032, 0.03), 0.6), flip=True)
+    root = bpy.data.objects.new('root', None); link(root)
+    for o in phone_objects(): o.parent = root
+    root.rotation_euler = (0, math.pi, 0); root.location = (0, 0, T * MM)
+    ortho_top(FRONT_FRAME)
+    sc = setup_render(1000, 2000, transparent=True)
+    w = world(0.55, (1.0, 0.97, 0.93))
+    so = area('band', (-0.17, 0.0, 0.6), 0.30, 1.2, 0.9, (-0.17, 0.0, 0.0)); so.rotation_euler = (0, 0, math.radians(-30)); so.hide_render = True
+    ko = area('key', (-0.35, 0.3, 0.4), 0.5, 0.5, 8.0, (0, 0, 0))
+    area('rimR', (0.3, -0.1, 0.12), 0.05, 0.9, 2.0, (0, 0, 0))
+    render(os.path.join(OUT, f'front_{FINISH}_body.png'))
+    hold.hide_render = True; so.hide_render = False; ko.hide_render = True
+    for o in bpy.context.scene.objects:
+        if o.type == 'LIGHT' and o.name.startswith('rim'): o.hide_render = True
+    w.node_tree.nodes['Background'].inputs['Strength'].default_value = 0.0
+    sc.render.film_transparent = False; sc.render.image_settings.color_mode = 'RGB'
+    render(os.path.join(OUT, f'front_{FINISH}_glare.png'))
+
+def mode_module():
+    """Macro of the eclipse module in hard low sun: the phone lies on plaster, camera low and close."""
+    reset(); M = make_materials(FINISH); build_phone(M)
+    g = ground((0.62, 0.36, 0.12)); g.scale = (0.5, 0.5, 1)
+    world(0.20, (0.92, 0.9, 0.95))
+    s = sun(1.5, tilt_deg=58.0, az_deg=-150.0); s.data.color = (1.0, 0.93, 0.82)
+    tgt = Vector((MOD_C.x * MM + 0.002, MOD_C.y * MM, (T + 1.0) * MM))
+    el = math.radians(40); hd = Vector((0.42, -1.0, 0)).normalized(); dist = 0.15
+    cam = bpy.data.cameras.new('cam'); cam.lens = 100; cam.sensor_width = 36
+    cam.dof.use_dof = True; cam.dof.aperture_fstop = 11
+    co = link(bpy.data.objects.new('cam', cam)); co.location = tgt + (hd * math.cos(el) + Vector((0, 0, math.sin(el)))) * dist
+    d = tgt - co.location; co.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler(); cam.dof.focus_distance = d.length
+    rl = tgt + (Vector((-hd.x, -hd.y, 0)) * math.cos(el) + Vector((0, 0, math.sin(el)))) * 0.45
+    area('reflect', tuple(rl), 0.5, 0.2, 1.1, tuple(tgt), (1, 0.95, 0.88))
+    bpy.context.scene.camera = co
+    setup_render(1800, 1200, transparent=False)
+    render(os.path.join(OUT, f'module_{FINISH}.png'))
 
 if __name__ == '__main__':
-    {'hero': mode_hero, 'studio34': mode_studio34}[MODE]()
+    {'hero': mode_hero, 'crop': mode_crop, 'dark34': mode_dark34, 'front': mode_front, 'module': mode_module}[MODE]()
