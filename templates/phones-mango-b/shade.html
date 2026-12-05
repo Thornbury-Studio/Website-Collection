@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shade OS: Mango Umbra</title>
+<meta name="description" content="Shade OS, the software on Mango Umbra: translucent panels that let the light through like leaves. A fictional concept.">
+<meta name="theme-color" content="#120d08">
+<link rel="icon" href="img/mark.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/instrument-sans-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Shade OS: Mango Umbra">
+<meta property="og:description" content="Software you can see the light through. A fictional phone.">
+<meta property="og:image" content="img/og.jpg">
+</head>
+<body class="page nav-solid">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-nav" id="nav">
+  <a class="brand" href="index.html" aria-label="Mango, home">
+    <svg aria-hidden="true" viewBox="12.37 -0.57 185.13 185.13" fill="currentColor"><defs><mask id="mk-bite" maskUnits="userSpaceOnUse" x="12.37" y="-0.57" width="185.13" height="185.13"><rect x="12.37" y="-0.57" width="185.13" height="185.13" fill="#fff"/><g fill="#000"><circle cx="167.00" cy="49.00" r="21.00"/><circle cx="189.00" cy="75.00" r="18.50"/></g></mask></defs><g mask="url(#mk-bite)"><path d="M148.00 34.00 C186.00 54.00 192.00 112.00 158.00 146.00 C132.00 170.00 98.00 177.00 70.00 170.00 C54.00 166.00 42.00 170.00 31.00 181.00 C26.00 158.00 34.00 133.00 54.00 113.00 C72.00 95.00 78.00 60.00 100.00 42.00 C116.00 30.00 132.00 28.00 148.00 34.00 Z"/><path d="M110.00 41.00 L128.00 31.00 L121.00 9.00 A9.01 9.01 0 0 0 104.00 15.00 Z"/></g></svg>
+    <span>Mango</span>
+  </a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+  <nav aria-label="Pages"><ul id="nav-links">
+    <li><a href="index.html">Umbra</a></li>
+    <li><a href="design.html">Design</a></li>
+    <li><a href="camera.html">Camera</a></li>
+    <li><a href="shade.html" aria-current="page">Shade OS</a></li>
+  </ul></nav>
+  <button class="sound" type="button" aria-pressed="false" data-sound><i aria-hidden="true"><b></b><b></b><b></b></i><span>Sound</span></button>
+</header>
+
+<main id="main">
+  <section class="shade s-hero" aria-labelledby="s-title">
+    <div class="shade-copy">
+      <p class="eyebrow">Shade OS</p>
+      <h1 class="display" id="s-title">Light comes&nbsp;through.</h1>
+      <p class="body-l">Every panel in Shade OS works like a layer of leaves: it softens what is behind it and lets the warm light through. Move your pointer and the sun moves with it.</p>
+    </div>
+    <div class="handset big" aria-hidden="true">
+      <div class="screen" id="ls">
+        <span class="sun-layer"><span class="sd sd1"></span><span class="sd sd2"></span><span class="sd sd3"></span><span class="sd sd4"></span><span class="sd sd5"></span><span class="sd sd6"></span></span>
+        <p class="ls-date">Monday 2 August</p>
+        <p class="ls-time">12:04</p>
+        <div class="ls-card">
+          <p class="ls-k">Eclipse · Luxor</p>
+          <p class="ls-v">Totality in <b>0:41</b></p>
+          <span class="ls-bar"><i></i></span>
+        </div>
+        <div class="ls-card ls-small"><p class="ls-k">Shade</p><p class="ls-v">31° under the tree</p></div>
+      </div>
+      <img class="body" src="img/front-umbra.webp" width="1000" height="2000" alt="" fetchpriority="high">
+      <img class="glare" src="img/front-umbra-glare.webp" width="1000" height="2000" alt="">
+    </div>
+  </section>
+
+  <section class="layers" aria-labelledby="ly-title">
+    <div class="layers-head" data-reveal>
+      <p class="eyebrow">Three layers</p>
+      <h2 class="display" id="ly-title">Leaf, Canopy and&nbsp;Shade.</h2>
+      <p class="body-l">Thin where you only glance, deep where you read. Text always sits on at least 7 to 1, however bright the light behind it.</p>
+    </div>
+    <div class="ly-band">
+      <span class="ly-light" aria-hidden="true"><span class="sd sd1"></span><span class="sd sd2"></span><span class="sd sd3"></span><span class="sd sd4"></span><span class="sd sd5"></span><span class="sd sd6"></span></span>
+      <article class="ly ly-leaf"><h3>Leaf</h3><p>For what you glance at: the time, a timer, the next song.</p></article>
+      <article class="ly ly-canopy"><h3>Canopy</h3><p>For controls. Sliders and switches you can find without reading.</p></article>
+      <article class="ly ly-shade"><h3>Shade</h3><p>For reading. Messages, maps, anything longer than a line.</p></article>
+    </div>
+  </section>
+
+  <section class="contacts" aria-labelledby="ct-title">
+    <div data-reveal>
+      <p class="eyebrow">Eclipse, live</p>
+      <h2 class="display" id="ct-title">Four contacts, one tap each.</h2>
+      <p class="body-l">Shade OS works out the four moments of an eclipse for where you stand, and taps once at each, so you can watch the sky instead of a clock.</p>
+    </div>
+    <ol class="ct-list">
+      <li data-reveal><span class="ct-ico c1" aria-hidden="true"></span><b>First contact</b><span>The moon touches the sun. The spots under the trees start to bite.</span></li>
+      <li data-reveal><span class="ct-ico c2" aria-hidden="true"></span><b>Second contact</b><span>Totality. Corona mode unlocks; the screen drops to its darkest.</span></li>
+      <li data-reveal><span class="ct-ico c3" aria-hidden="true"></span><b>Third contact</b><span>The diamond ring. Corona mode locks again: filters back on.</span></li>
+      <li data-reveal><span class="ct-ico c4" aria-hidden="true"></span><b>Fourth contact</b><span>The last bite leaves the sun. The crescents round off.</span></li>
+    </ol>
+  </section>
+
+  <section class="dark-mode" aria-labelledby="dm-title">
+    <div data-reveal>
+      <p class="eyebrow">During totality</p>
+      <h2 class="display" id="dm-title">When the sky goes dark, so does the phone.</h2>
+      <p class="body-l">Notifications wait, the screen falls to a dim warm glow, and nothing on it is bright enough to undo the four minutes your eyes spent adjusting to the dark.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <p class="fiction">Mango is a fictional concept. There is no Mango Umbra, no Shade OS, no Mango company, and nothing here is for sale.</p>
+  <span>&copy; 2026 Mango concept</span>
+</footer>
+<script src="js/site.js" defer></script>
+<script src="js/shade.js" defer></script>
+</body>
+</html>

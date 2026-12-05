@@ -51,6 +51,18 @@
     });
   }
 
+  // Design: the module comes apart in layers (once by itself when it first comes into view, then on the button).
+  const ex = document.querySelector('.explode'), xt = ex && ex.querySelector('.x-toggle');
+  if (ex && xt) {
+    let touched = false;
+    const set = (o) => { ex.classList.toggle('is-open', o); xt.setAttribute('aria-pressed', String(o)); };
+    xt.addEventListener('click', () => { touched = true; set(!ex.classList.contains('is-open')); });
+    if (!reduce.matches && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver((es) => { if (es[0].isIntersecting) { io.disconnect(); setTimeout(() => { if (!touched) set(true); }, 700); } }, { threshold: 0.55 });
+      io.observe(ex.querySelector('.x-stage'));
+    }
+  }
+
   // Days to the next total eclipse (2 August 2027).
   const days = document.getElementById('days');
   if (days) {

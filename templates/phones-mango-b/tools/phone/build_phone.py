@@ -554,5 +554,32 @@ def mode_module():
     setup_render(1800, 1200, transparent=False)
     render(os.path.join(OUT, f'module_{FINISH}.png'))
 
+def mode_trio():
+    """All three finishes standing on the warm black sweep, for the design page."""
+    reset()
+    for fin, (x, y), rz in (('noon', (-0.092, 0.05), 14), ('umbra', (0.0, 0.0), 26), ('dusk', (0.094, 0.055), 38)):
+        before = set(bpy.data.objects)
+        build_phone(make_materials(fin))
+        root = bpy.data.objects.new('root_' + fin, None); link(root)
+        for o in bpy.data.objects:
+            if o not in before and o.type == 'MESH': o.parent = root
+        root.rotation_euler = (math.radians(78), 0, math.radians(rz)); root.location = (x, y, (H / 2) * MM * 0.98)
+    sweep((0.006, 0.0045, 0.0035))
+    world(0.03, (1.0, 0.95, 0.9))
+    tgt = (0, 0.02, 0.075)
+    area('key', (-0.42, -0.3, 0.5), 0.8, 0.4, 9.0, tgt)
+    area('stripL', (-0.34, 0.12, 0.2), 0.05, 1.0, 3.0, tgt)
+    area('stripR', (0.40, 0.08, 0.18), 0.05, 1.0, 3.6, tgt)
+    area('fill', (0.05, -0.8, 0.06), 1.0, 0.25, 0.9, tgt)
+    area('sheen', (0.32, -0.55, 0.26), 0.3, 0.9, 1.6, tgt, (1, 0.95, 0.9))
+    cam = bpy.data.cameras.new('cam'); cam.lens = 70; cam.sensor_width = 36
+    cam.dof.use_dof = True; cam.dof.aperture_fstop = 11
+    co = link(bpy.data.objects.new('cam', cam)); co.location = (0.06, -0.62, 0.17)
+    d = Vector(tgt) - co.location
+    co.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler(); cam.dof.focus_distance = d.length
+    bpy.context.scene.camera = co
+    setup_render(2400, 1500, transparent=False)
+    render(os.path.join(OUT, 'trio.png'))
+
 if __name__ == '__main__':
-    {'hero': mode_hero, 'crop': mode_crop, 'dark34': mode_dark34, 'front': mode_front, 'module': mode_module}[MODE]()
+    {'hero': mode_hero, 'crop': mode_crop, 'dark34': mode_dark34, 'front': mode_front, 'module': mode_module, 'trio': mode_trio}[MODE]()

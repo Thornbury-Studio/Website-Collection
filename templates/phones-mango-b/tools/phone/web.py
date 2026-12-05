@@ -22,3 +22,5 @@ for f in ('noon', 'dusk', 'umbra'):
     save(curve(im, 1.22) if f == 'umbra' else im, f'finish-{f}')
 save(Image.open(os.path.join(src, 'front_umbra_body.png')).convert('RGBA'), 'front-umbra', q=88)
 save(Image.open(os.path.join(src, 'front_umbra_glare.png')).convert('RGB'), 'front-umbra-glare', q=80)
+
+save(Image.open(os.path.join(src, 'trio.png')).convert('RGB'), 'trio')

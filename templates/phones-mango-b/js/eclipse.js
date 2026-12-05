@@ -88,7 +88,7 @@
   uniform vec2 uBoxMin, uBoxSize, uRot, uFrameMm, uStrips, uMoonVec, uBeadPx;
   uniform vec4 uCopy;
   uniform vec3 uAlbedo, uSkyCol;
-  uniform float uSun, uSky, uCorona, uChromo, uBands, uExposure, uMotion, uGlint, uMoonR, uHasCrop;
+  uniform float uSun, uSky, uCorona, uChromo, uBands, uExposure, uMotion, uGlint, uBloom, uMoonR, uHasCrop;
   out vec4 o;
   const vec2 MOD = vec2(0.0, -48.7), DIA = vec2(10.265, -57.313), WIDE = vec2(-4.2, -45.3), CROPC = vec2(2.6, -51.1);
   const vec2 SUNDIR = vec2(0.7071, -0.7071);
@@ -148,7 +148,11 @@
     // the phone: shade pass under the sky and the bounce, plus the direct pass where crisp light lands on glass
     vec3 direct = max(ps.rgb - sh.rgb, 0.0);
     vec3 warm = mix(vec3(1.0), uAlbedo * 1.6, 0.22);
-    vec3 phone = sh.rgb * uSkyCol * warm * (uSky + bounce * 0.55 * uSun) + direct * sunCol * uSun * dSharp;
+    // sunlight on the glass is warm, and where a spot is brightest it goes hot
+    vec3 phone = sh.rgb * uSkyCol * warm * (uSky + bounce * 0.55 * uSun) + direct * vec3(1.0, 0.84, 0.62) * uSun * (1.3 * dSharp + 0.9 * dSharp * dSharp);
+    // the frame's edge catches the light on the side facing the sun
+    float behind = texture(uSunTex, (L + SUNDIR * 0.8) / uFrameMm + 0.5).a, rim = a * (1.0 - behind);
+    phone += vec3(1.0, 0.86, 0.66) * rim * (dSharp * 2.2 + uSky * 0.5) * uSun;
     vec3 col = mix(ground, phone, a);
     col += sunCol * halo * 0.07 * uSun;
     // a tiny image of the sun in each lens, only where light reaches it
@@ -162,23 +166,25 @@
     // totality: the gold ring is the inner corona, and the streamers run out over the black glass
     if (uCorona > 0.001) {
       vec2 v = L - MOD; float rr = length(v); vec2 dir = v / max(rr, 1e-3);
-      float ang = atan(v.y, v.x), x = rr / RING_IN;
+      float ang = atan(v.y, v.x), x = rr / RING_OUT;                        // the glow starts where the gold ends
       float wing = pow(abs(cos(ang - 0.45)), 2.5);                         // two long equatorial streamers
       float plume = 0.5 + 0.5 * fbm(vec2(ang * 16.0, log(rr) * 2.0 - uT * 0.015 * uMotion));
       float fine = 0.82 + 0.36 * vnoise(vec2(ang * 70.0, log(rr) * 0.8));
       float reach = mix(0.4, 1.8, wing), s = (0.32 + 0.85 * wing) * plume * fine;
       float kk = exp(-(x - 1.0) * 10.0) + s * (0.55 * exp(-(x - 1.0) / (0.18 * reach)) + 0.06 * exp(-(x - 1.0) / (0.7 * reach)));
-      float outside = smoothstep(RING_IN - 0.05, RING_IN + 0.1, rr);
-      float onRing = outside * (1.0 - smoothstep(RING_OUT - 0.15, RING_OUT + 0.15, rr));
+      float outside = smoothstep(RING_OUT - 0.05, RING_OUT + 0.3, rr);
+      float onRing = smoothstep(RING_IN - 0.08, RING_IN + 0.08, rr) * (1.0 - smoothstep(RING_OUT - 0.08, RING_OUT + 0.08, rr));
       vec2 dl = L - DIA; float dlen = length(dl);
-      float glass = smoothstep(6.0, 6.5, dlen);                              // the main lens is not lit by it...
+      float glass = smoothstep(6.1, 6.5, dlen), lensM = 1.0 - glass;
+      // the moon is black: the flash and the ultra-wide go out with the sun
+      col *= 1.0 - 0.97 * (1.0 - smoothstep(RING_IN - 0.12, RING_IN + 0.04, rr)) * glass * uCorona;
       vec3 pearl = mix(vec3(1.0, 0.96, 0.9), vec3(0.93, 0.93, 0.92), smoothstep(1.2, 2.5, x));
-      col += (pearl * kk * (outside - onRing) + vec3(1.0, 0.86, 0.62) * kk * 1.15 * onRing) * glass * uCorona;
-      // ...but its bezel catches the ring, and the coated elements inside glint violet and amber
-      float la = atan(dl.y, dl.x);
-      float rim = exp(-pow((dlen - 6.15) / 0.2, 2.0)) * (0.55 + 0.45 * sin(la * 2.0 + 1.2));
-      float coat = exp(-pow((dlen - 3.9) / 0.14, 2.0)) * (0.6 + 0.4 * sin(la * 3.0)) + exp(-pow((dlen - 2.3) / 0.11, 2.0)) * 0.5;
-      col += (vec3(1.0, 0.88, 0.7) * rim * 0.5 + mix(vec3(0.7, 0.5, 1.0), vec3(1.0, 0.7, 0.35), 0.5 + 0.5 * sin(la)) * coat * 0.16) * uCorona;
+      col += pearl * kk * outside * glass * uCorona;
+      // the ring stays gold: the render's own brushed ring, lit by the corona around it, with a bright limb at its inner edge
+      float limbLine = exp(-pow((rr - RING_IN - 0.12) / 0.1, 2.0));
+      col += (sh.rgb * (7.0 + 3.0 * plume) + vec3(1.0, 0.9, 0.72) * limbLine * 0.9) * onRing * glass * uCorona;
+      // the main lens: the real lens from the render, its bezel and glass picking up the ring's light
+      col += sh.rgb * 5.0 * lensM * uCorona;
       // the chromosphere: a thin pink edge on the moon, strongest where the light will come back
       float edge = exp(-pow((rr - RING_IN + 0.14) / 0.12, 2.0));
       float toward = smoothstep(0.5, 0.97, dot(dir, normalize(DIA - MOD)));
@@ -197,6 +203,7 @@
         float across = dot(b, vec2(-n.y, n.x));
         spikes += exp(-abs(dot(b, n)) / 75.0) * exp(-across * across / 2.5);
       }
+      bead += exp(-r2 / 26000.0) * 2.4 * uBloom;                          // for a moment the bead outshines the corona
       col += vec3(1.0, 0.96, 0.9) * (bead + spikes * 0.32) * uGlint;
     }
     col = aces(col * uExposure);
@@ -268,14 +275,15 @@
     const r = rng(7);
     const [fx0, fy0, fx1, fy1] = footprint(camAt(0), fr.w, fr.h, 18);
     const R0 = 8.4, cell = fr.mobile ? 9.5 : 8.2, out = [];
+    const layer = (x, y) => 0.5 + 0.5 * Math.sin(x * 0.013 + 0.7) * Math.cos(y * 0.017 + 1.9);   // how high the gaps are: higher leaves, bigger suns
     for (let y = fy0; y < fy1; y += cell) for (let x = fx0; x < fx1; x += cell) {
       const jx = x + r() * cell, jy = y + r() * cell;
       const z = zone(jx, jy) + (Math.hypot(jx, jy * 0.8) < 70 ? 0.08 : 0);   // a little more light over the phone
       if (r() > Math.min(1, Math.max(0, (z - 0.40) * 2.3))) continue;
-      const big = r() < 0.12;
-      const rad = R0 * (big ? 1.2 + r() * 0.6 : 0.76 + r() * 0.5);
-      const soft = big ? rad * (0.3 + r() * 0.4) : rad * (0.02 + 0.22 * Math.pow(r(), 3));
-      const inten = big ? 0.2 + r() * 0.22 : 0.26 + r() * 0.5;
+      const big = r() < 0.07, hgt = layer(jx, jy);
+      const rad = R0 * (0.5 + hgt) * (big ? 1.5 + r() * 0.4 : 0.9 + r() * 0.2);
+      const soft = big ? rad * (0.25 + r() * 0.3) : rad * (0.012 + 0.07 * Math.pow(r(), 2));
+      const inten = big ? 0.22 + r() * 0.2 : (r() < 0.16 ? 1.1 + r() * 0.7 : 0.35 + r() * 0.45);
       out.push(jx, jy, rad, soft, inten, r() * 6.283, 0.25 + r() * 1.3, r());
     }
     spriteCount = out.length / 8;
@@ -296,7 +304,7 @@
     W = Math.max(2, Math.round(r.width * dpr)); H = Math.max(2, Math.round(r.height * dpr));
     canvas.width = W; canvas.height = H;
     fr = framing(); measureCopy();
-    const fw = Math.max(1, Math.round(W / dpr)), fh = Math.max(1, Math.round(H / dpr));   // one light texel per css px
+    const fs = Math.min(1, 2048 / Math.max(W, H)), fw = Math.max(1, Math.round(W * fs)), fh = Math.max(1, Math.round(H * fs));   // light at device pixels
     if (fbo) { gl.deleteFramebuffer(fbo.fb); gl.deleteTexture(fbo.tex); }
     const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
     const half = gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float');
@@ -446,7 +454,7 @@
     gl.uniform1f(C.u.uSky, 0.46 * (0.03 + 0.97 * Math.pow(f, 0.8)));
     gl.uniform1f(C.u.uCorona, cor * (0.35 + 0.65 * zoom)); gl.uniform1f(C.u.uChromo, state === 'total' ? 0.6 : g);
     gl.uniform1f(C.u.uBands, smooth(0.925, 0.975, p) * (1 - smooth(0.990, 0.997, p)));
-    gl.uniform1f(C.u.uExposure, 1.35 * (1 + 1.1 * (1 - f)) * (1 + 0.25 * flash));
+    gl.uniform1f(C.u.uExposure, 1.35 * (1 + 1.1 * (1 - f)) * (1 + 0.45 * flash * flash)); gl.uniform1f(C.u.uBloom, Math.pow(flash, 5));
     gl.uniform1f(C.u.uMotion, motion); gl.uniform1f(C.u.uHasCrop, hasCrop);
     gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     // readout and one polite announcement per state change

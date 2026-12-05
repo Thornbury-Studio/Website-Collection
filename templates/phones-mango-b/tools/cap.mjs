@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const [kind = 'page', url, mode = 'desktop', name = 'page'] = process.argv.slice(2);
-const vp = mode === 'mobile' ? { width: 390, height: 844, mobile: true, deviceScaleFactor: 2 } : { width: 1440, height: 900, mobile: false, deviceScaleFactor: 1 };
+const vp = kind === 'poster' ? { width: 1600, height: 1000, mobile: false, deviceScaleFactor: 1 } : kind === 'og' ? { width: 1200, height: 630, mobile: false, deviceScaleFactor: 1 } : mode === 'mobile' ? { width: 390, height: 844, mobile: true, deviceScaleFactor: 2 } : { width: 1440, height: 900, mobile: false, deviceScaleFactor: 1 };
 const port = 9300 + Math.floor(Math.random() * 600);
 const chrome = spawn('C:/Program Files/Google/Chrome/Application/chrome.exe', [
   '--headless=new', '--hide-scrollbars', '--no-first-run', '--no-default-browser-check', '--autoplay-policy=no-user-gesture-required',
@@ -50,7 +50,16 @@ const shot = async (suffix) => {
 };
 const out = { url, mode };
 
-if (kind === 'hero') {
+if (kind === 'poster' || kind === 'og') {
+  await waitFor('document.querySelector(".hero.gl-ready")');
+  await evaluate(`(() => { const s = document.createElement('style'); s.textContent = '.hero-copy,.hero-readout,.hero-hint,.hero-total,.hold,.site-nav,.skip{display:none!important}.hero::after{display:none}'; document.head.appendChild(s); return true; })()`);
+  if (kind === 'og') {
+    await evaluate('MangoEclipse.press(), true'); await waitFor('MangoEclipse.zoom > 0.985', 15000); await sleep(400);
+    await evaluate(`(() => { const d = document.createElement('div'); d.innerHTML = '<p style="margin:0;font-size:22px;font-weight:560;color:#f2a51c">Mango Umbra</p><p style="margin:.5rem 0 0;font-size:64px;line-height:.92;font-weight:600;font-stretch:80%;letter-spacing:-.035em;color:#f6ecdc">The sun has<br>a bite in it.</p>'; d.style.cssText = 'position:fixed;left:56px;bottom:56px;z-index:99;font-family:var(--f)'; document.body.appendChild(d); return true; })()`);
+  } else await sleep(5000);
+  const { result } = await send('Page.captureScreenshot', { format: 'jpeg', quality: 82 });
+  await writeFile(name, Buffer.from(result.data, 'base64')); out.wrote = name;
+} else if (kind === 'hero') {
   await waitFor('document.querySelector(".hero.gl-ready")');
   await sleep(6500); await shot('1-rest');
   await evaluate('MangoEclipse.press(), true');
