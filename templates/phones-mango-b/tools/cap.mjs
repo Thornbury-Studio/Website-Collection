@@ -61,7 +61,11 @@ if (kind === 'poster' || kind === 'og') {
   } else await sleep(5000);
   const { result } = await send('Page.captureScreenshot', { format: 'jpeg', quality: 82 });
   await writeFile(name, Buffer.from(result.data, 'base64')); out.wrote = name;
-} else if (kind === 'shade') {
+} else if (kind === 'el') {
+  const sel = process.argv[6] || 'main';
+  await sleep(1500);
+  await evaluate(`document.querySelector('${sel}').scrollIntoView({ block: 'center', behavior: 'instant' }), true`);
+  await sleep(3000); await shot('a');} else if (kind === 'shade') {
   const sel = process.argv[6] || '#shade';
   await sleep(1500);
   await evaluate(`document.querySelector('${sel}').scrollIntoView({ block: 'center', behavior: 'instant' }), true`);

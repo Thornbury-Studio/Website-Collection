@@ -30,6 +30,7 @@
   let p = 0.62, holding = false, latched = false, wasTotal = false, side = 1, glint = 0, flash = 0, zoom = 0;
   let totalAt = -1e9, flashAt = -1e9, zoomHoldUntil = 0, sunNow = 1, state = 'rest', copyRect = [0, 0, 0, 0], seenAfter = false, cor = 0;
   let t0 = performance.now(), last = t0, announced = '', lastDark = -1;
+  let ema = 16.7, nFrames = 0, lastLoop = 0, qScale = 1;          // adaptive resolution, see loop()
 
   function norm(v) { const l = Math.hypot(v[0], v[1]); return [v[0] / l, v[1] / l]; }
   const rot = (v, a) => [v[0] * Math.cos(a) - v[1] * Math.sin(a), v[0] * Math.sin(a) + v[1] * Math.cos(a)];
@@ -300,7 +301,7 @@
   function resize() {
     const r = hero.getBoundingClientRect();
     const cap = r.width < 760 ? 1.5 : 1.75;
-    dpr = Math.min(window.devicePixelRatio || 1, cap);
+    dpr = Math.max(0.6, Math.min(window.devicePixelRatio || 1, cap) * qScale);
     W = Math.max(2, Math.round(r.width * dpr)); H = Math.max(2, Math.round(r.height * dpr));
     canvas.width = W; canvas.height = H;
     fr = framing(); measureCopy();
@@ -468,12 +469,16 @@
     if (dk !== lastDark) { lastDark = dk; hero.style.setProperty('--dark', dk); hero.style.setProperty('--dim', Math.max(0, (dk - 0.8) / 0.2).toFixed(2)); }
   }
 
+  // a slow GPU gets fewer pixels: if frames stay slower than ~50 fps for a second or so, drop the resolution a step
   function loop(now) {
     if (!running) return;
+    if (lastLoop) { const d = now - lastLoop; if (d < 100) { ema += (d - ema) * 0.05; nFrames++; } }
+    lastLoop = now;
+    if (nFrames > 60 && ema > 20 && qScale > 0.55) { qScale *= 0.8; nFrames = 0; ema = 16.7; resize(); }
     render(now);
     requestAnimationFrame(loop);
   }
-  function start() { if (!ready || running || !visible || document.hidden) return; running = true; last = performance.now(); requestAnimationFrame(loop); }
+  function start() { if (!ready || running || !visible || document.hidden) return; running = true; last = performance.now(); lastLoop = 0; requestAnimationFrame(loop); }
   function stop() { running = false; }
 
   // ------------------------------------------------------------------ input

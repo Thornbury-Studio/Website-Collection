@@ -50,17 +50,48 @@
     g.fillStyle = '#1a1015'; g.beginPath(); g.moveTo(0, hy + 1);
     for (let x = 0; x <= SW; x += 4) g.lineTo(x, hy - U * (1.6 + wave(x, [[3, 1.1, 0.4], [7, 0.7, 2.1], [19, 0.35, 1.0], [41, 0.18, 4.0]])));
     g.lineTo(SW, hy + 1); g.closePath(); g.fill();
-    // ground
+    // Luxor: the Theban hills on the west bank, a long flat ridge with el-Qurn rising to a natural pyramid
+    const th0 = 0.6 * SW, th1 = 0.9 * SW, qx = 0.745 * SW;
+    g.fillStyle = '#1d1017'; g.beginPath(); g.moveTo(th0, hy + 1);
+    for (let x = th0; x <= th1; x += 3) {
+      const t = (x - th0) / (th1 - th0), ends = Math.min(1, t * 7, (1 - t) * 7);
+      const ridge = U * (5.6 + 0.5 * Math.sin(x / (U * 21)) + 0.25 * Math.sin(x / (U * 5.3))) * ends;
+      g.lineTo(x, hy - ridge - U * 6.2 * Math.max(0, 1 - Math.abs(x - qx) / (U * 12)));
+    }
+    g.lineTo(th1, hy + 1); g.closePath(); g.fill();    // a distant tree line in the haze, lower across the river: lighter than the near silhouettes, so the horizon has depth
+    const bump = (x, k, ph) => Math.abs(Math.sin(Math.PI * k * x / SW + ph));          // periodic for whole k, so it wraps
+    g.fillStyle = '#22111a'; g.beginPath(); g.moveTo(0, hy + 1);
+    for (let x = 0; x <= SW; x += 2) {
+      const river = x > 0.6 * SW && x < 0.9 * SW ? 0.55 : 1;
+      g.lineTo(x, hy - U * river * (0.9 + 0.7 * bump(x, 233, 0) * bump(x, 61, 1.3) + 0.5 * bump(x, 97, 0.4) + 0.35 * Math.sin(2 * Math.PI * 9 * x / SW + 0.7)));
+    }
+    g.lineTo(SW, hy + 1); g.closePath(); g.fill();    // ground
     const gd = g.createLinearGradient(0, hy, 0, SH); gd.addColorStop(0, '#0b0709'); gd.addColorStop(1, '#030203');
     g.fillStyle = gd; g.fillRect(0, hy, SW, SH - hy);
 
-    // silhouettes on their own layer, so the trees can have light through their gaps
+    // the Nile, to the west: it holds the bright band upside down, broken by ripples
+    const n0 = 0.62 * SW, n1 = 0.88 * SW, wTop = hy + U * 1.3, wBot = hy + U * 12;
+    const sky2 = document.createElement('canvas'); sky2.width = Math.ceil(n1 - n0); sky2.height = Math.ceil(wBot - wTop);
+    sky2.getContext('2d').drawImage(strip, n0, wTop - (wBot - wTop), n1 - n0, wBot - wTop, 0, 0, n1 - n0, wBot - wTop);
+    g.save();
+    g.beginPath(); g.moveTo(n0, wTop); g.lineTo(n1, wTop); g.lineTo(n1 - U * 9, wBot); g.lineTo(n0 + U * 7, wBot); g.closePath(); g.clip();
+    g.setTransform(1, 0, 0, -1, 0, wTop * 2 + 0.5); g.globalAlpha = 0.62; g.drawImage(sky2, n0, wTop - (wBot - wTop));
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
+    const wd = g.createLinearGradient(0, wTop, 0, wBot); wd.addColorStop(0, 'rgba(12, 6, 9, 0.15)'); wd.addColorStop(1, 'rgba(6, 3, 5, 0.85)');
+    g.fillStyle = wd; g.fillRect(n0, wTop, n1 - n0, wBot - wTop);
+    const r3 = rng(5);
+    for (let i = 0; i < 260; i++) {
+      const y = wTop + Math.pow(r3(), 1.6) * (wBot - wTop), len = U * (0.6 + r3() * 4) * (1 + (y - wTop) / U * 0.12), x = n0 + r3() * (n1 - n0);
+      g.fillStyle = r3() < 0.22 ? `rgba(255, 196, 128, ${0.1 + r3() * 0.2})` : `rgba(6, 3, 5, ${0.35 + r3() * 0.4})`;
+      g.fillRect(x, y, len, Math.max(1, U * (0.08 + (y - wTop) / U * 0.012)));
+    }
+    g.restore();    // silhouettes on their own layer, so the trees can have light through their gaps
     const M = Math.round(40 * U), s = document.createElement('canvas'); s.width = SW + 2 * M; s.height = SH; const c = s.getContext('2d'); c.translate(M, 0);
     const base = hy + U * 1.2;
     // roofs, a water tank or two, one mast with its light
     c.fillStyle = '#0a0609';
     for (let x = r() * 60 * U; x < SW; x += U * (6 + r() * 22)) {
-      if (r() < 0.35) continue;
+      if (r() < 0.35 || (x > n0 - U * 4 && x < n1)) continue;           // open water to the west: nothing built across it
       const wd = U * (6 + r() * 10), ht = U * (3 + r() * 5), kind = r();
       ((X) => {
         c.fillRect(X, base - ht, wd, ht + U);
@@ -71,7 +102,19 @@
     const mastX = SW * 0.43;
     c.fillRect(mastX, base - U * 17, U * 0.35, U * 17);
     for (let i = 1; i < 6; i++) { c.fillRect(mastX - U * 0.9 * (1 - i / 7), base - U * 17 * i / 6, U * 1.8 * (1 - i / 7) + U * 0.35, U * 0.2); }
-    // mango trees: a dense dome of leaf clumps on a short trunk
+    // Karnak, east-north-east: a pylon gate, an obelisk in front of it, and a row of papyrus columns
+    c.fillStyle = '#060305';
+    const py0 = 0.2 * SW;
+    for (const side of [-1, 1]) {
+      const cx0 = py0 + side * U * 5.2;
+      c.beginPath(); c.moveTo(cx0 - U * 3.8, base); c.lineTo(cx0 - U * 2.9, base - U * 14); c.lineTo(cx0 + U * 2.9, base - U * 14); c.lineTo(cx0 + U * 3.8, base); c.fill();
+      c.fillRect(cx0 - U * 3.2, base - U * 14.6, U * 6.4, U * 0.7);
+    }
+    c.fillRect(py0 - U * 1.5, base - U * 6.2, U * 3, U * 6.2);
+    const ob = 0.186 * SW;
+    c.beginPath(); c.moveTo(ob - U * 0.75, base); c.lineTo(ob - U * 0.5, base - U * 21); c.lineTo(ob, base - U * 22.2); c.lineTo(ob + U * 0.5, base - U * 21); c.lineTo(ob + U * 0.75, base); c.fill();
+    for (let i = 0; i < 5; i++) { const cx0 = 0.218 * SW + i * U * 2.6; c.fillRect(cx0 - U * 0.65, base - U * 7, U * 1.3, U * 7); c.beginPath(); c.ellipse(cx0, base - U * 7.2, U * 1.15, U * 0.55, 0, 0, TAU); c.fill(); }
+    c.fillRect(0.218 * SW - U * 1.2, base - U * 7.9, U * 2.6 * 4 + U * 2.4, U * 0.6);    // mango trees: a dense dome of leaf clumps on a short trunk
     const crowns = [];
     const mango = (X, R) => {
       c.fillStyle = '#040203';
@@ -116,6 +159,7 @@
     let x = r() * 20 * U;
     while (x < SW) {
       const k = r();
+      if ((x > 0.165 * SW && x < 0.262 * SW) || (x > n0 + U * 6 && x < n1 - U * 6)) { x += U * 6; continue; }   // the temple and the river stand clear
       if (k < 0.5) mango(x, U * (9 + r() * 8));
       else if (k < 0.8) palm(x, U * (26 + r() * 16));
       x += U * (k < 0.5 ? 16 + r() * 38 : 9 + r() * 30);
@@ -136,7 +180,7 @@
       if (pose === 2) { c.save(); c.translate(X + hh * 0.17, top - hh * 0.07); c.rotate(-0.35); c.fillRect(-hh * 0.05, -hh * 0.09, hh * 0.1, hh * 0.18); c.restore(); screens.push([X + hh * 0.17, top - hh * 0.07, hh]); }
     };
     const screens = [];
-    [[0.115, 10.5, 1], [0.135, 9.6, 0], [0.555, 10.2, 2], [0.57, 7.0, 0], [0.812, 10.8, 1]].forEach(([px, hh, pose]) => person(SW * px, U * hh, pose));    // light through the gaps in the leaves: little holes punched in each crown
+    [[0.115, 10.5, 1], [0.135, 9.6, 0], [0.555, 10.2, 2], [0.57, 7.0, 0], [0.935, 10.8, 1]].forEach(([px, hh, pose]) => person(SW * px, U * hh, pose));    // light through the gaps in the leaves: little holes punched in each crown
     c.globalCompositeOperation = 'destination-out';
     for (const [X, cy, R] of crowns) for (let i = 0; i < 16; i++) {
       const a = r() * TAU, d = 0.25 + r() * 0.6;
@@ -144,17 +188,40 @@
     }
     c.globalCompositeOperation = 'source-over';
     // poles and sagging wires
-    const poles = []; for (let px = U * 9; px < SW - U * 5; px += U * (24 + r() * 14)) poles.push(px);
+    const poles = []; for (let px = U * 9; px < SW - U * 5; px += U * (24 + r() * 14)) if (px < n0 - U * 4 || px > n1 + U * 4) poles.push(px);
     c.fillStyle = '#060305'; c.strokeStyle = 'rgba(6, 3, 5, 0.9)'; c.lineWidth = Math.max(1, dpr);
     for (const px of poles) { c.fillRect(px, base - U * 13, U * 0.45, U * 13); c.fillRect(px - U * 1.6, base - U * 12.2, U * 3.6, U * 0.35); }
     for (let i = 0; i < poles.length; i++) {
       const a = poles[i], b = i + 1 < poles.length ? poles[i + 1] : poles[0] + SW;
+      if (a < n0 && b > n1) continue;                     // no wires over the Nile
       for (const dy of [-12.0, -11.0]) for (const dx of [-1.4, 1.6]) {
         c.beginPath(); c.moveTo(a + dx * U, base + dy * U); c.quadraticCurveTo((a + b) / 2 + dx * U, base + (dy + 2.6) * U, b + dx * U, base + dy * U); c.stroke();
       }
     }
     g.drawImage(s, -M, 0); g.drawImage(s, -M - SW, 0); g.drawImage(s, SW - M, 0);      // the margins wrap round to the other end
-    // the mast keeps its red light on
+    // the bright band bleeds into everything near the horizon: air between us and the trees
+    g.globalCompositeOperation = 'screen';
+    const haze = g.createLinearGradient(0, hy - U * 16, 0, hy + U * 4);
+    haze.addColorStop(0, 'rgba(255, 150, 90, 0)'); haze.addColorStop(0.78, 'rgba(255, 160, 96, 0.13)'); haze.addColorStop(1, 'rgba(255, 150, 90, 0)');
+    g.fillStyle = haze; g.fillRect(0, hy - U * 16, SW, U * 20);
+    g.globalCompositeOperation = 'source-over';
+    // the far bank lies upside down in the water, and two feluccas are out on it
+    const water = () => { g.beginPath(); g.moveTo(n0, wTop); g.lineTo(n1, wTop); g.lineTo(n1 - U * 9, wBot); g.lineTo(n0 + U * 7, wBot); g.closePath(); };
+    g.save(); water(); g.clip();
+    g.globalAlpha = 0.45; g.setTransform(1, 0, 0, -1, 0, wTop * 2); g.drawImage(s, -M, 0); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
+    const felucca = (X, Y, k, flip) => {
+      g.save(); if (flip) { g.setTransform(1, 0, 0, -0.9, 0, Y * 1.9); g.globalAlpha = 0.32; }
+      g.fillStyle = '#050304'; g.strokeStyle = '#050304'; g.lineWidth = Math.max(1, U * 0.16 * k);
+      g.beginPath(); g.moveTo(X - U * 2.7 * k, Y - U * 0.7 * k); g.lineTo(X + U * 2.9 * k, Y - U * 0.9 * k); g.lineTo(X + U * 2.2 * k, Y); g.lineTo(X - U * 2.1 * k, Y); g.closePath(); g.fill();
+      g.beginPath(); g.moveTo(X - U * 0.3 * k, Y - U * 0.7 * k); g.lineTo(X - U * 0.3 * k, Y - U * 6.8 * k); g.stroke();
+      g.beginPath(); g.moveTo(X + U * 2.7 * k, Y - U * 1.4 * k); g.lineTo(X - U * 3.1 * k, Y - U * 9.6 * k); g.lineTo(X - U * 0.2 * k, Y - U * 1.1 * k); g.closePath(); g.fill();
+      g.restore();
+    };
+    for (const [fx, fy, fk] of [[0.69, 4.4, 0.95], [0.815, 7.0, 1.3]]) { felucca(fx * SW, wTop + U * fy, fk, true); }
+    const r4 = rng(9);
+    for (let i = 0; i < 120; i++) { const y = wTop + r4() * (wBot - wTop), x = n0 + r4() * (n1 - n0); g.fillStyle = `rgba(6, 3, 5, ${0.3 + r4() * 0.4})`; g.fillRect(x, y, U * (0.8 + r4() * 3), Math.max(1, U * 0.1)); }
+    g.restore();
+    for (const [fx, fy, fk] of [[0.69, 4.4, 0.95], [0.815, 7.0, 1.3]]) felucca(fx * SW, wTop + U * fy, fk, false);    // the mast keeps its red light on
     const lg = g.createRadialGradient(mastX + U * 0.17, base - U * 17.4, 0, mastX + U * 0.17, base - U * 17.4, U * 1.1);
     lg.addColorStop(0, 'rgba(255, 70, 50, 0.95)'); lg.addColorStop(1, 'rgba(255, 70, 50, 0)'); g.fillStyle = lg; g.fillRect(mastX - U, base - U * 18.6, U * 2.4, U * 2.4);
     for (const [sx2, sy2, hh] of screens) {          // the phone screen faces the person; a little of its light spills on them
@@ -182,7 +249,10 @@
     const nw = Math.round(b.width), nh = Math.round(b.height);
     if (nw === w && nh === h && built) return;
     w = nw; h = nh; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
-    build(); draw();
+    const first = !built;
+    build();
+    if (first) off = ((262 / 360 - (w / 2) / (SW / dpr)) % 1 + 1) % 1;     // open facing west: the Nile and el-Qurn
+    draw();
   }
 
   function frame(now) {
