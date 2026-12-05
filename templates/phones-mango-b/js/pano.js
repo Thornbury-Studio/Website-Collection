@@ -1,8 +1,10 @@
 /* Mango Umbra: the horizon at totality.
    For a few minutes the sky is dark overhead and a band of sunset light runs all the way round, because the
-   edge of the moon's shadow is out past the horizon in every direction. The 360 degree strip is drawn once into
-   an offscreen canvas (sky, far hills, roofs, mango trees with light through the gaps, palms, wires), then
-   dragged around. Drag, arrow keys, or let it turn slowly by itself. */
+   edge of the moon's shadow is out past the horizon in every direction. The 360 degree strip is painted once into
+   an offscreen canvas, far to near, each layer lighter and softer the farther away it is: the sky and its clouds,
+   low hills all round, the Theban hills over the river, the far bank and Karnak, the Nile holding the glow upside
+   down, then the near trees, roofs, reeds and people. Last, what the photograph itself adds: halation round the
+   bright band and the grain of a three-second exposure. Drag, arrow keys, or let it turn slowly by itself. */
 (() => {
   'use strict';
   const view = document.getElementById('pano');
@@ -16,160 +18,199 @@
   function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
   function build() {
-    const r = rng(23);
+    const TAU = Math.PI * 2, r = rng(23);
     SH = Math.round(h * dpr); SW = Math.max(Math.round(SH * 6.6), Math.round(w * dpr * 2));
+    const hy = Math.round(SH * 0.74), U = SH / 100, M = Math.ceil(U * 34), px = dpr;   // horizon line; U = 1% of the strip height
     strip = document.createElement('canvas'); strip.width = SW; strip.height = SH;
     const g = strip.getContext('2d');
-    const hy = Math.round(SH * 0.77), U = SH / 100;                // horizon line; U = 1% of the strip height
-    const TAU = Math.PI * 2;
-    const wave = (x, parts) => parts.reduce((s, [k, a, ph]) => s + a * Math.sin(TAU * k * x / SW + ph), 0);   // periodic: wraps at 360 degrees
-    const twice = (x, span, fn) => { fn(x); if (x - span < 0) fn(x + SW); if (x + span > SW) fn(x - SW); };
-
-    // sky: near black overhead, plum, rust, then the bright band on the horizon
-    const sky = g.createLinearGradient(0, 0, 0, hy);
-    [[0, '#08060a'], [0.3, '#130d16'], [0.52, '#2a1622'], [0.68, '#5a2530'], [0.8, '#a3473c'], [0.9, '#e2844e'], [0.96, '#f8b46e'], [1, '#ffd394']].forEach(([s, c]) => sky.addColorStop(s, c));
-    g.fillStyle = sky; g.fillRect(0, 0, SW, hy + 1);
-    // the band is brighter where the shadow's edge is farther away
-    for (let i = 0; i < 4; i++) {
-      const rad = SW * (0.1 + r() * 0.08);
-      twice(r() * SW, rad, (cx) => {
-        g.save(); g.translate(cx, hy); g.scale(1, 0.32);
-        const gr = g.createRadialGradient(0, 0, 0, 0, 0, rad); gr.addColorStop(0, 'rgba(255, 196, 120, 0.30)'); gr.addColorStop(1, 'rgba(255, 196, 120, 0)');
-        g.fillStyle = gr; g.fillRect(-rad, -rad, rad * 2, rad); g.restore();
-      });
-    }
-    // stars and two planets come out
-    for (let i = 0; i < 90; i++) { const x = r() * SW, y = r() * hy * 0.55, a = 0.15 + r() * 0.5; g.fillStyle = `rgba(255, 244, 228, ${a})`; g.fillRect(x, y, Math.max(1, dpr * 0.9), Math.max(1, dpr * 0.9)); }
-    for (const [x, y] of [[0.18, 0.22], [0.64, 0.16]]) { const gr = g.createRadialGradient(x * SW, y * SH, 0, x * SW, y * SH, U * 0.9); gr.addColorStop(0, 'rgba(255, 250, 238, 0.95)'); gr.addColorStop(1, 'rgba(255, 250, 238, 0)'); g.fillStyle = gr; g.fillRect(x * SW - U, y * SH - U, 2 * U, 2 * U); }
-    // thin cloud bars across the bright band
-    for (let i = 0; i < 9; i++) {
-      const len = SW * (0.03 + r() * 0.07), y = hy - U * (3 + r() * 10), th = U * (0.25 + r() * 0.5), al = 0.25 + r() * 0.35;
-      twice(r() * SW, len / 2, (cx) => { g.fillStyle = `rgba(40, 18, 22, ${al})`; g.beginPath(); g.ellipse(cx, y, len / 2, th, 0, 0, TAU); g.fill(); });
-    }
-    // far hills, a little lighter than the near black
-    g.fillStyle = '#1a1015'; g.beginPath(); g.moveTo(0, hy + 1);
-    for (let x = 0; x <= SW; x += 4) g.lineTo(x, hy - U * (1.6 + wave(x, [[3, 1.1, 0.4], [7, 0.7, 2.1], [19, 0.35, 1.0], [41, 0.18, 4.0]])));
-    g.lineTo(SW, hy + 1); g.closePath(); g.fill();
-    // Luxor: the Theban hills on the west bank, a long flat ridge with el-Qurn rising to a natural pyramid
-    const th0 = 0.6 * SW, th1 = 0.9 * SW, qx = 0.745 * SW;
-    g.fillStyle = '#1d1017'; g.beginPath(); g.moveTo(th0, hy + 1);
-    for (let x = th0; x <= th1; x += 3) {
-      const t = (x - th0) / (th1 - th0), ends = Math.min(1, t * 7, (1 - t) * 7);
-      const ridge = U * (5.6 + 0.5 * Math.sin(x / (U * 21)) + 0.25 * Math.sin(x / (U * 5.3))) * ends;
-      g.lineTo(x, hy - ridge - U * 6.2 * Math.max(0, 1 - Math.abs(x - qx) / (U * 12)));
-    }
-    g.lineTo(th1, hy + 1); g.closePath(); g.fill();    // a distant tree line in the haze, lower across the river: lighter than the near silhouettes, so the horizon has depth
-    const bump = (x, k, ph) => Math.abs(Math.sin(Math.PI * k * x / SW + ph));          // periodic for whole k, so it wraps
-    g.fillStyle = '#22111a'; g.beginPath(); g.moveTo(0, hy + 1);
-    for (let x = 0; x <= SW; x += 2) {
-      const river = x > 0.6 * SW && x < 0.9 * SW ? 0.55 : 1;
-      g.lineTo(x, hy - U * river * (0.9 + 0.7 * bump(x, 233, 0) * bump(x, 61, 1.3) + 0.5 * bump(x, 97, 0.4) + 0.35 * Math.sin(2 * Math.PI * 9 * x / SW + 0.7)));
-    }
-    g.lineTo(SW, hy + 1); g.closePath(); g.fill();    // ground
-    const gd = g.createLinearGradient(0, hy, 0, SH); gd.addColorStop(0, '#0b0709'); gd.addColorStop(1, '#030203');
-    g.fillStyle = gd; g.fillRect(0, hy, SW, SH - hy);
-
-    // the Nile, to the west: it holds the bright band upside down, broken by ripples
-    const n0 = 0.62 * SW, n1 = 0.88 * SW, wTop = hy + U * 1.3, wBot = hy + U * 12;
-    const sky2 = document.createElement('canvas'); sky2.width = Math.ceil(n1 - n0); sky2.height = Math.ceil(wBot - wTop);
-    sky2.getContext('2d').drawImage(strip, n0, wTop - (wBot - wTop), n1 - n0, wBot - wTop, 0, 0, n1 - n0, wBot - wTop);
-    g.save();
-    g.beginPath(); g.moveTo(n0, wTop); g.lineTo(n1, wTop); g.lineTo(n1 - U * 9, wBot); g.lineTo(n0 + U * 7, wBot); g.closePath(); g.clip();
-    g.setTransform(1, 0, 0, -1, 0, wTop * 2 + 0.5); g.globalAlpha = 0.62; g.drawImage(sky2, n0, wTop - (wBot - wTop));
-    g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
-    const wd = g.createLinearGradient(0, wTop, 0, wBot); wd.addColorStop(0, 'rgba(12, 6, 9, 0.15)'); wd.addColorStop(1, 'rgba(6, 3, 5, 0.85)');
-    g.fillStyle = wd; g.fillRect(n0, wTop, n1 - n0, wBot - wTop);
-    const r3 = rng(5);
-    for (let i = 0; i < 260; i++) {
-      const y = wTop + Math.pow(r3(), 1.6) * (wBot - wTop), len = U * (0.6 + r3() * 4) * (1 + (y - wTop) / U * 0.12), x = n0 + r3() * (n1 - n0);
-      g.fillStyle = r3() < 0.22 ? `rgba(255, 196, 128, ${0.1 + r3() * 0.2})` : `rgba(6, 3, 5, ${0.35 + r3() * 0.4})`;
-      g.fillRect(x, y, len, Math.max(1, U * (0.08 + (y - wTop) / U * 0.012)));
-    }
-    g.restore();    // silhouettes on their own layer, so the trees can have light through their gaps
-    const M = Math.round(40 * U), s = document.createElement('canvas'); s.width = SW + 2 * M; s.height = SH; const c = s.getContext('2d'); c.translate(M, 0);
-    const base = hy + U * 1.2;
-    // roofs, a water tank or two, one mast with its light
-    c.fillStyle = '#0a0609';
-    for (let x = r() * 60 * U; x < SW; x += U * (6 + r() * 22)) {
-      if (r() < 0.35 || (x > n0 - U * 4 && x < n1)) continue;           // open water to the west: nothing built across it
-      const wd = U * (6 + r() * 10), ht = U * (3 + r() * 5), kind = r();
-      ((X) => {
-        c.fillRect(X, base - ht, wd, ht + U);
-        if (kind < 0.45) { c.beginPath(); c.moveTo(X - U * 0.5, base - ht); c.lineTo(X + wd * 0.5, base - ht - wd * 0.28); c.lineTo(X + wd + U * 0.5, base - ht); c.fill(); }
-        else if (kind < 0.7) { c.fillRect(X + wd * 0.6, base - ht - U * 1.9, U * 1.6, U * 1.9); c.fillRect(X + wd * 0.6 - U * 0.2, base - ht - U * 2.1, U * 2, U * 0.4); }
-      })(x);
-    }
-    const mastX = SW * 0.43;
-    c.fillRect(mastX, base - U * 17, U * 0.35, U * 17);
-    for (let i = 1; i < 6; i++) { c.fillRect(mastX - U * 0.9 * (1 - i / 7), base - U * 17 * i / 6, U * 1.8 * (1 - i / 7) + U * 0.35, U * 0.2); }
-    // Karnak, east-north-east: a pylon gate, an obelisk in front of it, and a row of papyrus columns
-    c.fillStyle = '#060305';
-    const py0 = 0.2 * SW;
-    for (const side of [-1, 1]) {
-      const cx0 = py0 + side * U * 5.2;
-      c.beginPath(); c.moveTo(cx0 - U * 3.8, base); c.lineTo(cx0 - U * 2.9, base - U * 14); c.lineTo(cx0 + U * 2.9, base - U * 14); c.lineTo(cx0 + U * 3.8, base); c.fill();
-      c.fillRect(cx0 - U * 3.2, base - U * 14.6, U * 6.4, U * 0.7);
-    }
-    c.fillRect(py0 - U * 1.5, base - U * 6.2, U * 3, U * 6.2);
-    const ob = 0.186 * SW;
-    c.beginPath(); c.moveTo(ob - U * 0.75, base); c.lineTo(ob - U * 0.5, base - U * 21); c.lineTo(ob, base - U * 22.2); c.lineTo(ob + U * 0.5, base - U * 21); c.lineTo(ob + U * 0.75, base); c.fill();
-    for (let i = 0; i < 5; i++) { const cx0 = 0.218 * SW + i * U * 2.6; c.fillRect(cx0 - U * 0.65, base - U * 7, U * 1.3, U * 7); c.beginPath(); c.ellipse(cx0, base - U * 7.2, U * 1.15, U * 0.55, 0, 0, TAU); c.fill(); }
-    c.fillRect(0.218 * SW - U * 1.2, base - U * 7.9, U * 2.6 * 4 + U * 2.4, U * 0.6);    // mango trees: a dense dome of leaf clumps on a short trunk
-    const crowns = [];
-    const mango = (X, R) => {
-      c.fillStyle = '#040203';
-      c.beginPath(); c.moveTo(X - R * 0.09, base); c.lineTo(X - R * 0.05, base - R * 0.6); c.lineTo(X + R * 0.06, base - R * 0.6); c.lineTo(X + R * 0.1, base); c.fill();
-      c.lineWidth = R * 0.05; c.strokeStyle = '#040203';
-      c.beginPath(); c.moveTo(X, base - R * 0.5); c.lineTo(X - R * 0.4, base - R * 0.85); c.moveTo(X, base - R * 0.55); c.lineTo(X + R * 0.35, base - R * 0.9); c.stroke();
-      const cy = base - R * 1.0;
-      for (let i = 0; i < 70; i++) {
-        const a = r() * TAU, d = Math.sqrt(r());
-        const px = X + Math.cos(a) * d * R * 1.08, py = cy + Math.sin(a) * d * R * (Math.sin(a) < 0 ? 0.66 : 0.42);
-        c.beginPath(); c.arc(px, py, R * (0.12 + r() * 0.18) * (1.15 - 0.5 * d), 0, TAU); c.fill();
-      }
-      for (let i = 0; i < 46; i++) {                       // the leafy edge
-        const a = Math.PI + r() * Math.PI, px = X + Math.cos(a) * R * (1.02 + r() * 0.1), py = cy + Math.sin(a) * R * (0.68 + r() * 0.08);
-        c.beginPath(); c.arc(px, py, R * (0.05 + r() * 0.07), 0, TAU); c.fill();
-      }
-      crowns.push([X, cy, R]);
+    // each layer is drawn on a work canvas whose margins carry the wrap, then laid on the strip, softened by its distance
+    const work = document.createElement('canvas'); work.width = SW + 2 * M; work.height = SH;
+    const c = work.getContext('2d'); c.translate(M, 0);
+    const put = (blur, op) => {
+      g.save(); if (op) g.globalCompositeOperation = op;
+      if (blur) g.filter = `blur(${(blur * px).toFixed(2)}px)`;
+      g.drawImage(work, -M, 0); g.restore();
+      c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, work.width, SH); c.restore();
     };
-    // coconut palms: a leaning trunk and a ragged crown of fronds
-    const palm = (X, Ht) => {
-      const lean = (r() - 0.5) * 0.5 * Ht, tx = X + lean, ty = base - Ht;
-      c.fillStyle = '#040203'; c.strokeStyle = '#040203';
+    const each = (x, fn) => { fn(x); if (x < M) fn(x + SW); if (x > SW - M) fn(x - SW); };       // near either end: drawn in both margins
+    const thrice = (x, fn) => { fn(x - SW); fn(x); fn(x + SW); };
+    // periodic fractal noise: whole cycles per 360 degrees, so every profile meets itself
+    const fbm = (seed, k0, oct, H) => {
+      const rr = rng(seed), T = []; let k = k0, a = 1, n = 0;
+      for (let i = 0; i < oct; i++) { T.push(Math.max(1, Math.round(k)), a, rr() * TAU); n += a; k *= 2.03; a *= Math.pow(2.03, -H); }
+      return (x) => { let s = 0; for (let i = 0; i < T.length; i += 3) s += T[i + 1] * Math.sin(TAU * T[i] * x / SW + T[i + 2]); return s / n; };
+    };
+    const skyline = (fn, x0 = -M, x1 = SW + M) => {
+      c.beginPath(); c.moveTo(x0, SH);
+      for (let x = x0; x <= x1; x += 2) c.lineTo(x, fn(x));
+      c.lineTo(x1, SH); c.closePath();
+    };
+    const vgrad = (y0, y1, c0, c1) => { const gr = c.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, c0); gr.addColorStop(1, c1); return gr; };
+
+    // ---- the sky: near black overhead, plum, rust, then the bright band on the horizon
+    const sky = g.createLinearGradient(0, 0, 0, hy);
+    [[0, '#07050a'], [0.3, '#110b14'], [0.5, '#22121c'], [0.65, '#43202a'], [0.77, '#83383a'], [0.87, '#c96a45'], [0.94, '#eea062'], [0.985, '#ffca88'], [1, '#ffd79a']]
+      .forEach(([s, col]) => sky.addColorStop(s, col));
+    g.fillStyle = sky; g.fillRect(0, 0, SW, SH);
+    // the band is brighter where the shadow's edge is farther away, dimmer where it is near
+    const rb = rng(4), patch = (cx, rad, rgba) => thrice(cx, (X) => {
+      c.save(); c.translate(X, hy); c.scale(1, 0.28);
+      const gr = c.createRadialGradient(0, 0, 0, 0, 0, rad); gr.addColorStop(0, rgba(1)); gr.addColorStop(1, rgba(0));
+      c.fillStyle = gr; c.fillRect(-rad, -rad, rad * 2, rad); c.restore();
+    });
+    for (let i = 0; i < 5; i++) { const a = 0.14 + rb() * 0.16; patch(rb() * SW, SW * (0.05 + rb() * 0.08), (k) => `rgba(255, 196, 124, ${a * k})`); }
+    put(0, 'screen');
+    for (let i = 0; i < 4; i++) { const a = 0.22 + rb() * 0.22; patch(rb() * SW, SW * (0.04 + rb() * 0.06), (k) => `rgba(22, 9, 16, ${a * k})`); }
+    put(0, 'multiply');
+    // thin cloud bars across the band, dark on top and lit from underneath
+    const rc = rng(12), clouds = [];
+    for (let i = 0; i < 12; i++) {
+      const cx = rc() * SW, len = SW * (0.012 + rc() * 0.04), y = hy - U * (5 + rc() * 15), th = U * (0.18 + rc() * 0.4), a = 0.3 + rc() * 0.35, parts = [];
+      for (let j = 0; j < 5; j++) parts.push([(rc() - 0.5) * len * 0.7, (rc() - 0.5) * th * 1.2, len * (0.22 + rc() * 0.3), th * (0.5 + rc() * 0.6)]);
+      clouds.push([cx, y, a, parts]);
+    }
+    for (const lit of [0, 1]) for (const [cx, y, a, parts] of clouds) thrice(cx, (X) => {
+      c.fillStyle = lit ? `rgba(255, 170, 110, ${a * 0.32})` : `rgba(40, 17, 25, ${a})`;
+      for (const [dx, dy, lx, ly] of parts) { c.beginPath(); c.ellipse(X + dx + (lit ? lx * 0.05 : 0), y + dy + (lit ? ly * 0.6 : 0), lit ? lx * 0.8 : lx, lit ? ly * 0.4 : ly, 0, 0, TAU); c.fill(); }
+    });
+    put(3);
+    // a few stars, and two planets
+    for (let i = 0; i < 26; i++) { const x = r() * SW, y = r() * hy * 0.5, s = Math.max(1, px * (0.7 + r() * 0.6)); g.fillStyle = `rgba(255, 244, 228, ${0.12 + r() * 0.4})`; g.fillRect(x, y, s, s); }
+    for (const [x, y] of [[0.18, 0.22], [0.64, 0.16]]) { const gr = g.createRadialGradient(x * SW, y * SH, 0, x * SW, y * SH, U * 0.7); gr.addColorStop(0, 'rgba(255, 250, 238, 0.95)'); gr.addColorStop(1, 'rgba(255, 250, 238, 0)'); g.fillStyle = gr; g.fillRect(x * SW - U, y * SH - U, 2 * U, 2 * U); }
+
+    // ---- low hills all round, far off in the haze: lightest and softest
+    const fA = fbm(31, 3, 9, 0.72);
+    skyline((x) => hy + U * 0.3 - U * (0.6 + 1.2 * (0.5 + 0.5 * fA(x))));
+    c.fillStyle = vgrad(hy - U * 2.2, hy + U * 0.3, '#5a292e', '#7c3b34'); c.fill();
+    put(2.4);
+    // ---- the Theban hills over the west bank: a long cliff-topped ridge, with el-Qurn rising to a natural pyramid
+    const t0 = 0.56 * SW, t1 = 0.95 * SW, qx = 0.745 * SW, fT = fbm(57, 20, 10, 0.6), fT2 = fbm(58, 3, 3, 1);
+    const hills = (x) => {
+      const t = (x - t0) / (t1 - t0); if (t <= 0 || t >= 1) return 0;
+      const ends = Math.pow(Math.min(1, t / 0.13, (1 - t) / 0.1), 0.7), q = Math.max(0, 1 - Math.abs(x - qx) / (U * 15));
+      return U * (4.6 + 1.4 * fT2(x) + 0.9 * fT(x) + 6.2 * Math.pow(q, 1.3)) * ends;
+    };
+    skyline((x) => hy + U * 0.4 - hills(x), t0 - U * 2, t1 + U * 2);
+    c.fillStyle = vgrad(hy - U * 12, hy + U * 0.4, '#31161e', '#4c2228'); c.fill();
+    put(1.7);
+
+    // ---- palms: a leaning trunk and a ragged crown of fronds (used near and far)
+    const palm = (X, base, Ht, col, rr) => {
+      const lean = (rr() - 0.5) * 0.5 * Ht, tx = X + lean, ty = base - Ht, fine = Ht > U * 9;
+      c.fillStyle = col; c.strokeStyle = col; c.lineCap = 'round';
       c.beginPath(); c.moveTo(X - Ht * 0.024, base); c.quadraticCurveTo(X + lean * 0.2, base - Ht * 0.5, tx - Ht * 0.011, ty);
       c.lineTo(tx + Ht * 0.011, ty); c.quadraticCurveTo(X + lean * 0.2 + Ht * 0.03, base - Ht * 0.5, X + Ht * 0.024, base); c.fill();
-      for (let i = 0; i < 10; i++) {
-        const a = -Math.PI / 2 + (i - 4.5) * 0.36 + (r() - 0.5) * 0.25, L = Ht * (0.28 + r() * 0.12);
-        const ex = tx + Math.cos(a) * L, ey = ty + Math.abs(Math.cos(a)) * L * 0.5 - Math.max(0, -Math.sin(a)) * L * 0.25;
-        const mx = tx + Math.cos(a) * L * 0.55, my = ty - L * 0.22 * (1 - Math.abs(Math.cos(a)) * 0.4);
-        c.lineWidth = Ht * 0.009; c.beginPath(); c.moveTo(tx, ty); c.quadraticCurveTo(mx, my, ex, ey); c.stroke();
-        c.lineWidth = Math.max(1, Ht * 0.0035);
-        for (let t = 0.12; t < 1; t += 0.05) {
-          const qx = (1 - t) * (1 - t) * tx + 2 * (1 - t) * t * mx + t * t * ex, qy = (1 - t) * (1 - t) * ty + 2 * (1 - t) * t * my + t * t * ey;
+      for (let i = 0; i < 11; i++) {
+        const a = -Math.PI / 2 + (i - 5) * 0.33 + (rr() - 0.5) * 0.25, L = Ht * (0.26 + rr() * 0.12);
+        const ex = tx + Math.cos(a) * L, ey = ty + Math.abs(Math.cos(a)) * L * 0.55 - Math.max(0, -Math.sin(a)) * L * 0.2;
+        const mx = tx + Math.cos(a) * L * 0.55, my = ty - L * 0.24 * (1 - Math.abs(Math.cos(a)) * 0.4);
+        c.lineWidth = Math.max(px * 0.6, Ht * 0.008); c.beginPath(); c.moveTo(tx, ty); c.quadraticCurveTo(mx, my, ex, ey); c.stroke();
+        c.lineWidth = Math.max(px * 0.5, Ht * 0.0032); c.beginPath();
+        for (let t = 0.1; t < 1; t += fine ? 0.045 : 0.09) {
+          const qx2 = (1 - t) * (1 - t) * tx + 2 * (1 - t) * t * mx + t * t * ex, qy2 = (1 - t) * (1 - t) * ty + 2 * (1 - t) * t * my + t * t * ey;
           const dx = 2 * (1 - t) * (mx - tx) + 2 * t * (ex - mx), dy = 2 * (1 - t) * (my - ty) + 2 * t * (ey - my), dl = Math.hypot(dx, dy) || 1;
-          const nx = -dy / dl, ny = dx / dl, ll = L * 0.17 * (1 - t * 0.55);
-          c.beginPath();
-          c.moveTo(qx, qy); c.lineTo(qx + (nx * 0.7 + dx / dl * 0.5) * ll, qy + (ny * 0.7 + dy / dl * 0.5) * ll + ll * 0.35);
-          c.moveTo(qx, qy); c.lineTo(qx + (-nx * 0.7 + dx / dl * 0.5) * ll, qy + (-ny * 0.7 + dy / dl * 0.5) * ll + ll * 0.35);
-          c.stroke();
+          const nx = -dy / dl, ny = dx / dl, ll = L * 0.17 * (1 - t * 0.55) * (0.75 + rr() * 0.5);
+          c.moveTo(qx2, qy2); c.lineTo(qx2 + (nx * 0.7 + dx / dl * 0.5) * ll, qy2 + (ny * 0.7 + dy / dl * 0.5) * ll + ll * 0.35);
+          c.moveTo(qx2, qy2); c.lineTo(qx2 + (-nx * 0.7 + dx / dl * 0.5) * ll, qy2 + (-ny * 0.7 + dy / dl * 0.5) * ll + ll * 0.35);
         }
+        c.stroke();
       }
     };
-    let x = r() * 20 * U;
-    while (x < SW) {
-      const k = r();
-      if ((x > 0.165 * SW && x < 0.262 * SW) || (x > n0 + U * 6 && x < n1 - U * 6)) { x += U * 6; continue; }   // the temple and the river stand clear
-      if (k < 0.5) mango(x, U * (9 + r() * 8));
-      else if (k < 0.8) palm(x, U * (26 + r() * 16));
-      x += U * (k < 0.5 ? 16 + r() * 38 : 9 + r() * 30);
+
+    // ---- the far bank: a tree line with palms standing out of it, lower across the river; Karnak to the east-north-east
+    const n0 = 0.585 * SW, n1 = 0.915 * SW;                          // the Nile, to the west
+    const across = (x) => { const t = (x - n0) / (n1 - n0); return t > 0 && t < 1 ? Math.pow(Math.sin(Math.PI * t), 0.6) : 0; };
+    const fM = fbm(77, 60, 8, 0.5), fM2 = fbm(78, 7, 5, 0.8);
+    skyline((x) => hy + U * 0.45 - U * (1.2 + 0.6 * fM2(x) + 1.6 * Math.abs(fM(x))) * (1 - 0.5 * across(x)));
+    c.fillStyle = vgrad(hy - U * 4, hy + U * 0.5, '#200e16', '#2c141c'); c.fill();
+    for (let i = 0; i < 46; i++) {
+      const x = r() * SW, s = 1 - 0.5 * across(x), ht = U * (3.2 + r() * 3) * s, seed = 100 + i;
+      each(x, (X) => palm(X, hy + U * 0.3, ht, '#200e16', rng(seed)));
     }
-    // a few people stop and look up; one holds a phone up to it, its screen the only warm light on the ground
-    const person = (X, hh, pose) => {
+    const kx = 0.205 * SW, kb = hy + U * 0.3, kr = rng(33);
+    c.fillStyle = '#1c0b13';
+    for (const sd of [-1, 1]) {                                        // the first pylon: two towers, the top never finished
+      const cx0 = kx + sd * U * 3.4, hh = U * (6.8 + (sd > 0 ? 0.6 : 0));
+      c.beginPath(); c.moveTo(cx0 - U * 2.6, kb); c.lineTo(cx0 - U * 1.95, kb - hh);
+      for (let t = 0; t <= 1.001; t += 0.05) c.lineTo(cx0 - U * 1.95 + t * U * 3.9, kb - hh - U * (0.25 * Math.sin(t * 7 + sd) + kr() * 0.2));
+      c.lineTo(cx0 + U * 2.6, kb); c.closePath(); c.fill();
+    }
+    c.fillRect(kx - U * 1.0, kb - U * 4.4, U * 2.0, U * 4.4);
+    const ob = kx - U * 8.5;                                           // an obelisk in front of it
+    c.beginPath(); c.moveTo(ob - U * 0.5, kb); c.lineTo(ob - U * 0.34, kb - U * 9.2); c.lineTo(ob, kb - U * 10.1); c.lineTo(ob + U * 0.34, kb - U * 9.2); c.lineTo(ob + U * 0.5, kb); c.fill();
+    put(1.1);
+    // ---- the ground, near black, a little lifted by the glow in the distance
+    c.fillStyle = vgrad(hy, SH, '#140a0d', '#020102'); c.fillRect(-M, hy + U * 0.4, SW + 2 * M, SH);
+    put(0.8);
+
+    // ---- the Nile holds everything above it upside down, broken into slivers by the ripples
+    const wTop = hy + U * 0.5, fW = fbm(91, 40, 6, 0.6);
+    const wBot = (x) => wTop + U * (8.5 * across(x) + 0.7 * fW(x) * across(x));
+    const Hr = Math.ceil(U * 12), rx0 = Math.floor(n0), rw0 = Math.ceil(n1 - n0);
+    const ref = document.createElement('canvas'); ref.width = rw0; ref.height = Hr;
+    const rf = ref.getContext('2d'); rf.translate(0, Hr); rf.scale(1, -1); rf.drawImage(strip, rx0, wTop - Hr, rw0, Hr, 0, 0, rw0, Hr);
+    c.save(); c.beginPath(); c.moveTo(n0, wTop);
+    for (let x = n0; x <= n1; x += 2) c.lineTo(x, Math.max(wTop, wBot(x)));
+    c.lineTo(n1, wTop); c.closePath(); c.clip();
+    const rw = rng(8);
+    for (let y = wTop; y < wTop + U * 10;) {
+      const d = (y - wTop) / U, hh = Math.max(1, U * (0.1 + d * 0.06)), dx = (rw() - 0.5) * U * (0.2 + d * 0.3);
+      c.globalAlpha = Math.max(0.3, 0.85 - d * 0.05);
+      c.drawImage(ref, 0, Math.min(Hr - 1, y - wTop), rw0, hh, rx0 + dx, y, rw0, hh);
+      y += hh;
+    }
+    c.globalAlpha = 1;
+    c.fillStyle = vgrad(wTop, wTop + U * 9, 'rgba(16, 8, 11, 0.15)', 'rgba(6, 3, 5, 0.8)'); c.fillRect(n0, wTop, n1 - n0, U * 10);
+    for (let i = 0; i < 240; i++) {
+      const d = Math.pow(rw(), 1.4) * 9, y = wTop + d * U, x = n0 + rw() * (n1 - n0), len = U * (0.6 + rw() * 3.5) * (1 + d * 0.15);
+      c.fillStyle = rw() < 0.25 ? `rgba(255, 200, 140, ${0.08 + rw() * 0.16})` : `rgba(6, 3, 5, ${0.3 + rw() * 0.45})`;
+      c.fillRect(x, y, len, Math.max(1, U * (0.05 + d * 0.012)));
+    }
+    c.restore();
+    put(0.5);
+
+    // ---- near: mango trees, palms, flat roofs, reeds and people, all but black
+    const near = '#070405', screens = [];
+    const mango = (X, base, R, rr) => {          // a dense dome of leaves on a short trunk, with light through the gaps
+      c.fillStyle = near; c.strokeStyle = near; c.lineCap = 'round';
+      c.lineWidth = R * 0.075;
+      c.beginPath(); c.moveTo(X - R * 0.02, base + U * 0.2); c.quadraticCurveTo(X + R * 0.05, base - R * 0.3, X - R * 0.01, base - R * 0.58); c.stroke();
+      for (let i = 0; i < 4; i++) {
+        const a = -Math.PI / 2 + (i - 1.5) * 0.55 + (rr() - 0.5) * 0.3, L = R * (0.45 + rr() * 0.25);
+        c.lineWidth = R * (0.03 + rr() * 0.02);
+        c.beginPath(); c.moveTo(X, base - R * 0.5); c.quadraticCurveTo(X + Math.cos(a) * L * 0.4, base - R * 0.5 + Math.sin(a) * L * 0.6, X + Math.cos(a) * L, base - R * 0.55 + Math.sin(a) * L * 0.75); c.stroke();
+      }
+      const cy = base - R, K = [];
+      for (let j = 2; j < 34; j++) K.push(j, (0.6 + rr() * 0.8) / Math.pow(j, 1.05), rr() * TAU);
+      const rad = (a) => { let s = 1; for (let k = 0; k < K.length; k += 3) s += 0.16 * K[k + 1] * Math.sin(K[k] * a + K[k + 2]); return s; };
+      const at = (a, d) => [X + Math.cos(a) * R * 1.05 * d, cy + Math.sin(a) * R * (Math.sin(a) < 0 ? 0.72 : 0.36) * d];
+      c.beginPath();
+      for (let i = 0; i <= 160; i++) { const a = i / 160 * TAU, [sx, sy] = at(a, rad(a)); i ? c.lineTo(sx, sy) : c.moveTo(sx, sy); }
+      c.fill();
+      for (let i = 0; i < 320; i++) {             // leaves standing proud of the outline, thickest along the top
+        const a = Math.PI + (rr() * 1.2 - 0.1) * Math.PI, [sx, sy] = at(a, rad(a) * (0.94 + rr() * 0.12)), s = R * (0.018 + rr() * 0.03);
+        c.beginPath(); c.ellipse(sx, sy, s * 1.8, s, rr() * TAU, 0, TAU); c.fill();
+      }
+      c.globalCompositeOperation = 'destination-out';
+      for (let i = 0; i < 18; i++) { const [sx, sy] = at(rr() * TAU, 0.2 + rr() * 0.6); c.beginPath(); c.ellipse(sx, sy, U * (0.1 + rr() * 0.2), U * (0.07 + rr() * 0.12), rr() * TAU, 0, TAU); c.fill(); }
+      c.globalCompositeOperation = 'source-over';
+    };
+    const house = (X, base, wd, ht, rr) => {    // flat roofs, a water tank, the steel left standing for the next floor
+      c.fillStyle = near; c.strokeStyle = near;
+      c.fillRect(X, base - ht, wd, ht + U * 3); c.fillRect(X - U * 0.12, base - ht - U * 0.3, wd + U * 0.24, U * 0.34);
+      if (rr() < 0.45) { const tx = X + wd * (0.15 + rr() * 0.55); c.fillRect(tx, base - ht - U * 1.6, U * 1.3, U * 1.3); c.fillRect(tx + U * 0.1, base - ht - U * 0.4, U * 0.15, U * 0.4); c.fillRect(tx + U * 1.05, base - ht - U * 0.4, U * 0.15, U * 0.4); }
+      if (rr() < 0.6) {
+        const n = 2 + Math.floor(rr() * 3); c.lineWidth = Math.max(px * 0.6, U * 0.07); c.beginPath();
+        for (let i = 0; i < n; i++) { const sx = X + U * 0.3 + (wd - U * 0.6) * i / (n - 1); c.moveTo(sx, base - ht); c.lineTo(sx + (rr() - 0.5) * U * 0.25, base - ht - U * (0.8 + rr() * 0.9)); }
+        c.stroke();
+      }
+      if (rr() < 0.25) { const dx = X + wd * (0.2 + rr() * 0.6); c.beginPath(); c.ellipse(dx, base - ht - U * 1.0, U * 0.6, U * 0.32, -0.6, 0, TAU); c.fill(); c.fillRect(dx - U * 0.05, base - ht - U * 1.0, U * 0.1, U * 1.0); }
+    };
+    const person = (X, base, hh, pose) => {     // people stop and look up; one holds a phone up to it
       const top = base - hh, hr = hh * 0.075;
-      c.fillStyle = '#030203'; c.strokeStyle = '#030203'; c.lineCap = 'round';
+      c.fillStyle = near; c.strokeStyle = near; c.lineCap = 'round';
       c.beginPath(); c.arc(X, top + hr, hr, 0, TAU); c.fill();
-      c.beginPath(); c.moveTo(X - hh * 0.11, top + hh * 0.2); c.lineTo(X + hh * 0.11, top + hh * 0.2); c.lineTo(X + hh * 0.09, top + hh * 0.56);
+      c.beginPath(); c.moveTo(X - hh * 0.11, top + hh * 0.2); c.quadraticCurveTo(X, top + hh * 0.16, X + hh * 0.11, top + hh * 0.2); c.lineTo(X + hh * 0.09, top + hh * 0.56);
       c.lineTo(X + hh * 0.085, base); c.lineTo(X + hh * 0.02, base); c.lineTo(X, top + hh * 0.62); c.lineTo(X - hh * 0.02, base);
       c.lineTo(X - hh * 0.085, base); c.lineTo(X - hh * 0.09, top + hh * 0.56); c.closePath(); c.fill();
       c.lineWidth = hh * 0.055; c.beginPath();
@@ -179,56 +220,49 @@
       c.stroke();
       if (pose === 2) { c.save(); c.translate(X + hh * 0.17, top - hh * 0.07); c.rotate(-0.35); c.fillRect(-hh * 0.05, -hh * 0.09, hh * 0.1, hh * 0.18); c.restore(); screens.push([X + hh * 0.17, top - hh * 0.07, hh]); }
     };
-    const screens = [];
-    [[0.115, 10.5, 1], [0.135, 9.6, 0], [0.555, 10.2, 2], [0.57, 7.0, 0], [0.935, 10.8, 1]].forEach(([px, hh, pose]) => person(SW * px, U * hh, pose));    // light through the gaps in the leaves: little holes punched in each crown
-    c.globalCompositeOperation = 'destination-out';
-    for (const [X, cy, R] of crowns) for (let i = 0; i < 16; i++) {
-      const a = r() * TAU, d = 0.25 + r() * 0.6;
-      c.beginPath(); c.arc(X + Math.cos(a) * d * R * 0.95, cy + Math.sin(a) * d * R * 0.5, U * (0.12 + r() * 0.22), 0, TAU); c.fill();
+    // the near bank of the river: reeds against the bright water, and three palms leaning over it
+    const rd = rng(61); c.strokeStyle = near; c.fillStyle = near; c.lineCap = 'round';
+    for (let x = n0 + U; x < n1 - U; x += U * (0.12 + rd() * 0.3)) {
+      const b = Math.max(wTop, wBot(x)) + U * 0.25, hgt = U * (0.5 + rd() * 1.8) * (0.4 + 0.6 * across(x)), bend = (rd() - 0.5) * hgt * 0.35;
+      c.lineWidth = Math.max(px * 0.6, U * 0.05); c.beginPath(); c.moveTo(x, b); c.quadraticCurveTo(x + bend * 0.3, b - hgt * 0.6, x + bend, b - hgt); c.stroke();
+      if (rd() < 0.15) { c.beginPath(); c.ellipse(x + bend, b - hgt, U * 0.12, U * 0.35, bend / hgt, 0, TAU); c.fill(); }
     }
-    c.globalCompositeOperation = 'source-over';
-    // poles and sagging wires
-    const poles = []; for (let px = U * 9; px < SW - U * 5; px += U * (24 + r() * 14)) if (px < n0 - U * 4 || px > n1 + U * 4) poles.push(px);
-    c.fillStyle = '#060305'; c.strokeStyle = 'rgba(6, 3, 5, 0.9)'; c.lineWidth = Math.max(1, dpr);
-    for (const px of poles) { c.fillRect(px, base - U * 13, U * 0.45, U * 13); c.fillRect(px - U * 1.6, base - U * 12.2, U * 3.6, U * 0.35); }
-    for (let i = 0; i < poles.length; i++) {
-      const a = poles[i], b = i + 1 < poles.length ? poles[i + 1] : poles[0] + SW;
-      if (a < n0 && b > n1) continue;                     // no wires over the Nile
-      for (const dy of [-12.0, -11.0]) for (const dx of [-1.4, 1.6]) {
-        c.beginPath(); c.moveTo(a + dx * U, base + dy * U); c.quadraticCurveTo((a + b) / 2 + dx * U, base + (dy + 2.6) * U, b + dx * U, base + dy * U); c.stroke();
-      }
+    for (const [t, ht, seed] of [[0.07, 34, 401], [0.34, 29, 402], [0.94, 37, 403]]) { const x = n0 + t * (n1 - n0); palm(x, Math.max(wTop, wBot(x)) + U * 0.6, U * ht, near, rng(seed)); }
+    // the land: groves, palms and flat roofs; the temple and the river stand clear
+    let x = r() * 20 * U;
+    while (x < SW) {
+      const k = r(), z = r(), base = hy + U * (1.0 + 2.2 * z), s = 0.75 + 0.55 * z, seed = 1000 + Math.floor(x);
+      if ((x > n0 - U * 3 && x < n1 + U * 3) || (x > 0.17 * SW && x < 0.245 * SW)) { x += U * 5; continue; }
+      const town = 0.5 + 0.5 * Math.sin(TAU * x / SW * 2 + 1.1);                 // the town thickens to the south and north-east
+      if (k < 0.3 + 0.25 * town) { const wd = U * (5 + r() * 9) * s, ht = U * (2.6 + r() * 4) * s; each(x, (X) => house(X, base, wd, ht, rng(seed))); x += wd + U * r() * 5; }
+      else if (k < 0.75 + 0.1 * town) { const R = U * (7.5 + r() * 7) * s; each(x, (X) => mango(X, base, R, rng(seed))); x += U * (10 + r() * 24); }
+      else { const ht = U * (22 + r() * 14) * s; each(x, (X) => palm(X, base, ht, near, rng(seed))); x += U * (6 + r() * 20); }
     }
-    g.drawImage(s, -M, 0); g.drawImage(s, -M - SW, 0); g.drawImage(s, SW - M, 0);      // the margins wrap round to the other end
-    // the bright band bleeds into everything near the horizon: air between us and the trees
-    g.globalCompositeOperation = 'screen';
+    [[0.115, 10.5, 1], [0.135, 9.6, 0], [0.555, 10.2, 2], [0.57, 7.0, 0], [0.935, 10.8, 1]].forEach(([p, hh, pose]) => person(SW * p, hy + U * 3.6, U * hh, pose));
+    put(0.6);
+
+    // ---- what the photograph adds: air between us and the trees, halation round the bright band, grain
+    g.save(); g.globalCompositeOperation = 'screen';
     const haze = g.createLinearGradient(0, hy - U * 16, 0, hy + U * 4);
-    haze.addColorStop(0, 'rgba(255, 150, 90, 0)'); haze.addColorStop(0.78, 'rgba(255, 160, 96, 0.13)'); haze.addColorStop(1, 'rgba(255, 150, 90, 0)');
+    haze.addColorStop(0, 'rgba(255, 150, 90, 0)'); haze.addColorStop(0.78, 'rgba(255, 160, 96, 0.12)'); haze.addColorStop(1, 'rgba(255, 150, 90, 0)');
     g.fillStyle = haze; g.fillRect(0, hy - U * 16, SW, U * 20);
-    g.globalCompositeOperation = 'source-over';
-    // the far bank lies upside down in the water, and two feluccas are out on it
-    const water = () => { g.beginPath(); g.moveTo(n0, wTop); g.lineTo(n1, wTop); g.lineTo(n1 - U * 9, wBot); g.lineTo(n0 + U * 7, wBot); g.closePath(); };
-    g.save(); water(); g.clip();
-    g.globalAlpha = 0.45; g.setTransform(1, 0, 0, -1, 0, wTop * 2); g.drawImage(s, -M, 0); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
-    const felucca = (X, Y, k, flip) => {
-      g.save(); if (flip) { g.setTransform(1, 0, 0, -0.9, 0, Y * 1.9); g.globalAlpha = 0.32; }
-      g.fillStyle = '#050304'; g.strokeStyle = '#050304'; g.lineWidth = Math.max(1, U * 0.16 * k);
-      g.beginPath(); g.moveTo(X - U * 2.7 * k, Y - U * 0.7 * k); g.lineTo(X + U * 2.9 * k, Y - U * 0.9 * k); g.lineTo(X + U * 2.2 * k, Y); g.lineTo(X - U * 2.1 * k, Y); g.closePath(); g.fill();
-      g.beginPath(); g.moveTo(X - U * 0.3 * k, Y - U * 0.7 * k); g.lineTo(X - U * 0.3 * k, Y - U * 6.8 * k); g.stroke();
-      g.beginPath(); g.moveTo(X + U * 2.7 * k, Y - U * 1.4 * k); g.lineTo(X - U * 3.1 * k, Y - U * 9.6 * k); g.lineTo(X - U * 0.2 * k, Y - U * 1.1 * k); g.closePath(); g.fill();
-      g.restore();
-    };
-    for (const [fx, fy, fk] of [[0.69, 4.4, 0.95], [0.815, 7.0, 1.3]]) { felucca(fx * SW, wTop + U * fy, fk, true); }
-    const r4 = rng(9);
-    for (let i = 0; i < 120; i++) { const y = wTop + r4() * (wBot - wTop), x = n0 + r4() * (n1 - n0); g.fillStyle = `rgba(6, 3, 5, ${0.3 + r4() * 0.4})`; g.fillRect(x, y, U * (0.8 + r4() * 3), Math.max(1, U * 0.1)); }
-    g.restore();
-    for (const [fx, fy, fk] of [[0.69, 4.4, 0.95], [0.815, 7.0, 1.3]]) felucca(fx * SW, wTop + U * fy, fk, false);    // the mast keeps its red light on
-    const lg = g.createRadialGradient(mastX + U * 0.17, base - U * 17.4, 0, mastX + U * 0.17, base - U * 17.4, U * 1.1);
-    lg.addColorStop(0, 'rgba(255, 70, 50, 0.95)'); lg.addColorStop(1, 'rgba(255, 70, 50, 0)'); g.fillStyle = lg; g.fillRect(mastX - U, base - U * 18.6, U * 2.4, U * 2.4);
-    for (const [sx2, sy2, hh] of screens) {          // the phone screen faces the person; a little of its light spills on them
-      const sg = g.createRadialGradient(sx2, sy2, 0, sx2, sy2, hh * 0.5); sg.addColorStop(0, 'rgba(255, 190, 120, 0.35)'); sg.addColorStop(1, 'rgba(255, 190, 120, 0)');
+    for (const [sx2, sy2, hh] of screens) {      // the phone screen, the only warm light on the ground
+      const sg = g.createRadialGradient(sx2, sy2, 0, sx2, sy2, hh * 0.5); sg.addColorStop(0, 'rgba(255, 190, 120, 0.4)'); sg.addColorStop(1, 'rgba(255, 190, 120, 0)');
       g.fillStyle = sg; g.fillRect(sx2 - hh * 0.5, sy2 - hh * 0.5, hh, hh);
     }
-    built = true;  }
+    g.restore();
+    const hs = 6, hm = Math.ceil(M / hs), small = document.createElement('canvas'), hal = document.createElement('canvas');
+    small.width = hal.width = Math.ceil(SW / hs) + 2 * hm; small.height = hal.height = Math.ceil(SH / hs);
+    for (const dx of [-SW, 0, SW]) small.getContext('2d').drawImage(strip, hm + dx / hs, 0, SW / hs, SH / hs);       // wrapped first, then blurred: no seam
+    const hg = hal.getContext('2d'); hg.filter = 'blur(2.4px)'; hg.drawImage(small, 0, 0);
+    g.save(); g.globalCompositeOperation = 'screen'; g.globalAlpha = 0.3; g.drawImage(hal, -hm * hs, 0, hal.width * hs, hal.height * hs); g.restore();
+    const T = 512, tile = document.createElement('canvas'); tile.width = tile.height = T;
+    const tg = tile.getContext('2d'), id = tg.createImageData(T, T), rn = rng(3);
+    for (let i = 0; i < id.data.length; i += 4) { const v = rn() * rn() * 21; id.data[i] = v; id.data[i + 1] = v * 0.88; id.data[i + 2] = v * 0.92; id.data[i + 3] = 255; }
+    tg.putImageData(id, 0, 0);
+    g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = g.createPattern(tile, 'repeat'); g.fillRect(0, 0, SW, SH); g.restore();
+    built = true;
+  }
 
   const DIRS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
   let lastDir = '';
@@ -245,10 +279,11 @@
 
   function resize() {
     const b = view.getBoundingClientRect();
-    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const nw = Math.round(b.width), nh = Math.round(b.height);
     if (nw === w && nh === h && built) return;
-    w = nw; h = nh; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    w = nw; h = nh;
+    dpr = Math.min(window.devicePixelRatio || 1, 1.25, 1150 / Math.max(1, h));      // the strip stays under about 9 megapixels
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
     const first = !built;
     build();
     if (first) off = ((262 / 360 - (w / 2) / (SW / dpr)) % 1 + 1) % 1;     // open facing west: the Nile and el-Qurn
@@ -294,11 +329,12 @@
     quietUntil = performance.now() + 2500; view.classList.add('was-dragged');
   });
 
+  // painted a little before it scrolls into view, so the cost lands between frames that matter less
   new IntersectionObserver((es) => {
     visible = es[0].isIntersecting;
     if (visible && !built) resize();
     visible ? start() : (running = false);
-  }, { rootMargin: '200px 0px' }).observe(view);
+  }, { rootMargin: '600px 0px' }).observe(view);
   document.addEventListener('visibilitychange', () => (document.hidden ? (running = false) : start()));
   let rz = 0; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (built) resize(); }, 150); });
 })();

@@ -28,7 +28,7 @@
   let gl = null, progs = {}, tex = {}, fbo = null, quad = null, spriteVao = null, spriteBuf = null, hasCrop = 0;
   let spriteCount = 0, W = 0, H = 0, dpr = 1, fr = null, ready = false, running = false, visible = true;
   let p = 0.62, holding = false, latched = false, wasTotal = false, side = 1, glint = 0, flash = 0, zoom = 0;
-  let totalAt = -1e9, flashAt = -1e9, zoomHoldUntil = 0, sunNow = 1, state = 'rest', copyRect = [0, 0, 0, 0], seenAfter = false, cor = 0;
+  let totalAt = -1e9, flashAt = -1e9, zoomHoldUntil = 0, sunNow = 1, state = 'rest', copyRect = [0, 0, 0, 0], seenAfter = false, cor = 0, isFull = false;
   let t0 = performance.now(), last = t0, announced = '', lastDark = -1;
   let ema = 16.7, nFrames = 0, lastLoop = 0, qScale = 1;          // adaptive resolution, see loop()
 
@@ -143,7 +143,13 @@
     float pool = (1.0 - smoothstep(0.97, 1.03, pd)) - (1.0 - smoothstep(uMoonR - 0.03, uMoonR + 0.03, length(qp - uMoonVec)));
     pool = max(pool, 0.0) * (0.4 + 0.6 * sqrt(max(0.0, 1.0 - min(pd * pd, 1.0)))) * keep * uPool.w;
     dSharp += pool; dSoft += pool;
-    float halo = textureLod(uDapple, duv, 3.0).r * keep, bounce = textureLod(uDapple, duv, 6.0).r * keep;
+    // the bounce light comes from a 1/64 mip: read it on a rotated four-tap grid, or its texels show as soft crosses on glossy glass
+    vec2 t6 = 1.0 / vec2(textureSize(uDapple, 6));
+    float bounce = (textureLod(uDapple, duv + t6 * vec2(0.5, 0.25), 6.0).r + textureLod(uDapple, duv + t6 * vec2(-0.25, 0.5), 6.0).r
+                  + textureLod(uDapple, duv + t6 * vec2(-0.5, -0.25), 6.0).r + textureLod(uDapple, duv + t6 * vec2(0.25, -0.5), 6.0).r) * 0.25 * keep;
+    vec2 t3 = 1.0 / vec2(textureSize(uDapple, 3));
+    float halo = (textureLod(uDapple, duv + t3 * vec2(0.5, 0.25), 3.0).r + textureLod(uDapple, duv + t3 * vec2(-0.25, 0.5), 3.0).r
+                + textureLod(uDapple, duv + t3 * vec2(-0.5, -0.25), 3.0).r + textureLod(uDapple, duv + t3 * vec2(0.25, -0.5), 3.0).r) * 0.25 * keep;
     vec3 sunCol = vec3(1.0, 0.95, 0.86);
     // limewashed plaster: slow mottling, and a sand grain that only shows where the sun strikes it
     float ao = gr.g * gr.g;
@@ -163,7 +169,7 @@
     float hb = texture(uSunTex, (L + vec2(0.5, -0.85) * 1.1) / uFrameMm + 0.5).a;
     phone += vec3(1.0, 0.48, 0.17) * a * (1.0 - hb) * (0.35 + 0.65 * smoothstep(-30.0, 30.0, L.x)) * 0.014 * uCorona;
     vec3 col = mix(ground, phone, a);
-    col += sunCol * halo * 0.07 * uSun;
+    col += sunCol * halo * 0.07 * uSun * (1.0 - 0.8 * a);              // light scatters in the plaster, not in the glass
     // a tiny image of the sun in each lens, only where light reaches it
     for (int i = 0; i < 2; i++) {
       vec2 c = i == 0 ? DIA + SUNDIR * 0.95 : WIDE + SUNDIR * 0.55;
@@ -213,7 +219,12 @@
       float chamfer = exp(-pow((rt - 0.05) / 0.045, 2.0)) * (0.08 + 0.7 * exp(-sd * sd / 0.12) + 0.35 * exp(-sd2 * sd2 / 0.2));
       // the render's own brushed metal, pulled toward clean gold so it never reads olive
       vec3 metal = mix(sh.rgb, gold * dot(sh.rgb, vec3(0.3, 0.55, 0.15)) * 1.5, 0.82) * 0.95 + gold * 0.04;
-      vec3 ring = metal * body + mix(gold, vec3(1.0, 0.86, 0.66), 0.35) * streak + vec3(1.0, 0.86, 0.66) * chamfer;
+      float near = 0.7 + 0.6 * clamp(strm * 0.6, 0.0, 1.0);                  // the brushed body mirrors the streamers beside it
+      vec3 ring = metal * body * near + mix(gold, vec3(1.0, 0.86, 0.66), 0.35) * streak + vec3(1.0, 0.86, 0.66) * chamfer;
+      // polished edges mirror the corona itself: a hard near-white line on the inner bevel, a fainter one on the outer lip
+      float hard = exp(-pow((rt - 0.035) / 0.02, 2.0)) * (0.3 + 1.7 * exp(-sd * sd / 0.05) + 0.7 * exp(-sd2 * sd2 / 0.09));
+      float lip = exp(-pow((rt - 0.965) / 0.022, 2.0)) * (0.12 + 0.55 * exp(-sd2 * sd2 / 0.25)) * (0.6 + 0.4 * fine);
+      ring += vec3(1.0, 0.97, 0.92) * (hard + lip);
       col += ring * onRing * glass * uCorona;
       // the main lens: gold bezel, black barrel, and near-black glass that catches the corona in a thin arc at its edge
       float outward = dot(dn, normalize(DIA - MOD));
@@ -319,9 +330,10 @@
       const jx = x + r() * cell, jy = y + r() * cell;
       const z = zone(jx, jy) + (Math.hypot(jx, jy * 0.8) < 70 ? 0.08 : 0);   // a little more light over the phone
       if (r() > Math.min(1, Math.max(0, (z - 0.40) * 2.3))) continue;
-      const big = r() < 0.07, hgt = layer(jx, jy);
-      const rad = R0 * (0.5 + hgt) * (big ? 1.5 + r() * 0.4 : 0.9 + r() * 0.2);
-      const soft = big ? rad * (0.25 + r() * 0.3) : rad * (0.012 + 0.07 * Math.pow(r(), 2));
+      // size follows the height of the gap, softness its width: a wide gap draws a blurred sun, a pinprick a sharp one
+      const big = r() < 0.07, hgt = layer(jx, jy), wide = r() < 0.3;
+      const rad = R0 * (0.5 + hgt) * (big ? 1.5 + r() * 0.4 : 0.72 + r() * 0.56);
+      const soft = big ? rad * (0.25 + r() * 0.3) : wide ? rad * (0.1 + 0.22 * r()) : rad * (0.012 + 0.06 * Math.pow(r(), 2));
       const inten = big ? 0.22 + r() * 0.2 : (r() < 0.16 ? 1.1 + r() * 0.7 : 0.35 + r() * 0.45);
       out.push(jx, jy, rad, soft, inten, r() * 6.283, 0.25 + r() * 1.3, r());
     }
@@ -417,7 +429,7 @@
   function setState(s) {
     if (s === state) return;
     state = s; hero.dataset.state = s;
-    if (holdLabel) holdLabel.textContent = s === 'after' ? 'Hold again' : (s === 'total' ? 'Let go' : 'Hold to finish the bite');
+    if (holdLabel) holdLabel.textContent = s === 'after' ? 'Hold again' : (s === 'total' ? (isFull ? 'Let go' : 'Keep holding') : 'Hold to finish the bite');
     requestAnimationFrame(measureCopy);
   }
 
@@ -444,7 +456,13 @@
     wasTotal = total;
     glint = Math.max(0, glint - dt / (motion ? 1.6 : 2.4)); flash = Math.max(0, flash - dt / 0.9);
     const zt = motion && (total && now - totalAt > 250 || now < zoomHoldUntil) ? 1 : 0;
-    zoom += (zt - zoom) * (1 - Math.exp(-dt * (zt ? 0.95 : 0.7)));
+    zoom += (zt - zoom) * (1 - Math.exp(-dt * (zt ? 1.2 : 0.7)));
+    // ask people to let go only once the push-in has arrived, so the steady corona is what everyone sees
+    const full = state === 'total' && (zoom > 0.88 || !motion);
+    if (full !== isFull) {
+      isFull = full; hero.classList.toggle('is-full', full);
+      if (holdLabel && state === 'total') holdLabel.textContent = full ? 'Let go' : 'Keep holding';
+    }
     cor = Math.max(smooth(0.965, 0.999, p), cor - dt / 1.3);            // the ring keeps its light a moment after third contact
     sunNow = sunLeft(p);
     return { motion, f: sunNow };
@@ -503,7 +521,7 @@
     // readout and one polite announcement per state change
     const pct = Math.round((1 - f) * 100);
     if (readout && readout.textContent !== String(pct)) readout.textContent = pct;
-    const say = state === 'total' ? 'Totality. Let go to bring the sun back.'
+    const say = state === 'total' ? (isFull ? 'Totality. Let go to bring the sun back.' : 'Totality. Keep holding.')
       : state === 'after' ? 'The diamond ring: the first light back lands on the main camera.'
       : (holding ? '' : `${pct}% of the sun covered.`);
     if (live && say && say !== announced && (state !== 'rest' || now - t0 > 2500)) { announced = say; live.textContent = say; }
