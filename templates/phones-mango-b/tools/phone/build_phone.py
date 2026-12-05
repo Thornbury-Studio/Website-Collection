@@ -494,7 +494,7 @@ def mode_dark34():
     bpy.context.scene.camera = co
     bpy.context.view_layer.update()
     n = (root.matrix_world.to_3x3() @ Vector((0, 0, 1))).normalized(); v = d.normalized(); r = v - 2 * v.dot(n) * n
-    area('sheen', tuple(Vector(tgt) + r * 0.55 + Vector((0.16, 0, 0))), 0.22, 0.7, 3.0, tgt, (1, 0.95, 0.9))
+    area('sheen', tuple(Vector(tgt) + r * 0.55 + Vector((0.16, 0, 0))), 0.22, 0.7, 1.1 if FINISH == 'umbra' else 3.0, tgt, (1, 0.95, 0.9))
     setup_render(1600, 1800, transparent=False)
     render(os.path.join(OUT, f'dark34_{FINISH}.png'))
 
@@ -533,19 +533,23 @@ def mode_front():
     render(os.path.join(OUT, f'front_{FINISH}_glare.png'))
 
 def mode_module():
-    """Macro of the eclipse module in hard low sun: the phone lies on plaster, camera low and close."""
+    """Macro of the eclipse module in the dark: the phone lies on a warm black surface, one low warm key raking
+    across the ring, a strip behind for the rim of the ring and the lens bezel, the glass kept dark."""
     reset(); M = make_materials(FINISH); build_phone(M)
-    g = ground((0.62, 0.36, 0.12)); g.scale = (0.5, 0.5, 1)
-    world(0.20, (0.92, 0.9, 0.95))
-    s = sun(1.5, tilt_deg=58.0, az_deg=-150.0); s.data.color = (1.0, 0.93, 0.82)
-    tgt = Vector((MOD_C.x * MM + 0.002, MOD_C.y * MM, (T + 1.0) * MM))
-    el = math.radians(40); hd = Vector((0.42, -1.0, 0)).normalized(); dist = 0.15
-    cam = bpy.data.cameras.new('cam'); cam.lens = 100; cam.sensor_width = 36
-    cam.dof.use_dof = True; cam.dof.aperture_fstop = 11
+    g = ground((0.012, 0.009, 0.007)); g.scale = (0.6, 0.6, 1)
+    world(0.012, (1.0, 0.94, 0.86))
+    env = lambda k, v: float(os.environ.get(k, v))
+    tgt = Vector((MOD_C.x * MM + 0.003, MOD_C.y * MM - 0.002, (T + 1.0) * MM))
+    el = math.radians(env('MANGO_EL', 30)); hd = Vector((0.55, -1.0, 0)).normalized(); dist = env('MANGO_DIST', 0.125)
+    cam = bpy.data.cameras.new('cam'); cam.lens = env('MANGO_LENS', 105); cam.sensor_width = 36
+    cam.dof.use_dof = True; cam.dof.aperture_fstop = env('MANGO_FSTOP', 8)
     co = link(bpy.data.objects.new('cam', cam)); co.location = tgt + (hd * math.cos(el) + Vector((0, 0, math.sin(el)))) * dist
     d = tgt - co.location; co.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler(); cam.dof.focus_distance = d.length
-    rl = tgt + (Vector((-hd.x, -hd.y, 0)) * math.cos(el) + Vector((0, 0, math.sin(el)))) * 0.45
-    area('reflect', tuple(rl), 0.5, 0.2, 1.1, tuple(tgt), (1, 0.95, 0.88))
+    side = Vector((-hd.y, hd.x, 0))
+    area('key', tuple(tgt + side * -0.32 + hd * 0.05 + Vector((0, 0, 0.11))), 0.16, 0.5, env('MANGO_KEY', 2.6), tuple(tgt), (1.0, 0.86, 0.68))
+    area('rim', tuple(tgt - hd * 0.30 + side * 0.08 + Vector((0, 0, 0.07))), 0.5, 0.025, env('MANGO_RIM', 2.2), tuple(tgt), (1.0, 0.93, 0.84))
+    rl = tgt + (Vector((-hd.x, -hd.y, 0)) * math.cos(el) + Vector((0, 0, math.sin(el)))) * 0.5   # mirror of the camera: a dim card for the glass
+    area('card', tuple(rl + side * 0.12), 0.6, 0.12, env('MANGO_CARD', 0.35), tuple(tgt), (1, 0.95, 0.9))
     bpy.context.scene.camera = co
     setup_render(1800, 1200, transparent=False)
     render(os.path.join(OUT, f'module_{FINISH}.png'))
