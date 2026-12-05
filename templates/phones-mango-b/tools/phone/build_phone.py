@@ -38,9 +38,9 @@ LOGO_C, LOGO_SIZE = Vector((0.0, -50.0)), 12.0   # the mark, polished into the s
 BEZEL = 1.55                                 # black border around the display
 
 FIN = {   # back glass, frame metal, antenna resin (linear)
-    'noon':  dict(back=(0.80, 0.765, 0.69), frame=(0.80, 0.72, 0.58), ant=(0.60, 0.57, 0.52)),
+    'noon':  dict(back=(0.70, 0.668, 0.60), frame=(0.80, 0.72, 0.58), ant=(0.60, 0.57, 0.52)),
     'dusk':  dict(back=(0.80, 0.33, 0.035), frame=(0.86, 0.55, 0.30), ant=(0.46, 0.22, 0.05)),
-    'umbra': dict(back=(0.021, 0.018, 0.016), frame=(0.17, 0.125, 0.09), ant=(0.034, 0.030, 0.027)),
+    'umbra': dict(back=(0.0105, 0.0092, 0.0082), frame=(0.17, 0.125, 0.09), ant=(0.034, 0.030, 0.027)),
 }
 GOLD = (0.88, 0.64, 0.34)
 
@@ -82,9 +82,9 @@ def grain(m, rough, amount=0.05, scale=2400.0, bump=0.035):
     nt.links.new(nz.outputs['Fac'], bp.inputs['Height']); nt.links.new(bp.outputs['Normal'], b.inputs['Normal'])
     return m
 
-def satin_glass(name, color):
-    # etched glass: a rough satin base under a soft clear layer, so reflections are broad sheens, never mirror-sharp
-    return grain(principled(name, color, 0.42, coat=0.4, coat_rough=0.2, spec=0.5), 0.42, 0.05)
+def satin_glass(name, color, rough=0.42):
+    # etched glass: a satin base under a soft clear layer, so reflections are broad sheens, never mirror-sharp
+    return grain(principled(name, color, rough, coat=0.4, coat_rough=0.2, spec=0.5), rough, 0.05)
 
 def mathn(nt, op, a, b=None):
     n = nt.nodes.new('ShaderNodeMath'); n.operation = op
@@ -156,11 +156,12 @@ def add_logo(m):
     return m
 
 def make_materials(finish):
-    f = FIN[finish]
+    f = FIN[finish]; sr = 0.3 if finish == 'umbra' else 0.36
     gold_sun = principled('gold_sunray', GOLD, 0.24, metal=1.0, coat=0.3, coat_rough=0.02, aniso=0.85)
     return {
-        'back': satin_glass('back_' + finish, f['back']),
-        'back_logo': add_logo(satin_glass('back_logo_' + finish, f['back'])),
+        'back': satin_glass('back_' + finish, f['back'], sr),
+        # no mark on the back: the eclipse ring is the face of the phone
+        'back_logo': add_logo(satin_glass('back_logo_' + finish, f['back'], sr)) if os.environ.get('MANGO_LOGO') else satin_glass('back_plain_' + finish, f['back'], sr),
         'glass_front': principled('front_glass', (0.004, 0.004, 0.005), 0.02, coat=1.0, coat_rough=0.01),
         'seam': principled('seam', (0.006, 0.005, 0.005), 0.7),
         'frame_pol': with_antenna(principled('frame_polish_' + finish, f['frame'], 0.07, metal=1.0), f['ant']),
@@ -354,7 +355,7 @@ def build_phone(M):
     return body
 
 # ---------------------------------------------------------------- scene
-def setup_render(res_x, res_y, transparent=True):
+def setup_render(res_x, res_y, transparent=True, view='Standard'):
     sc = bpy.context.scene
     sc.render.engine = 'CYCLES'
     prefs = bpy.context.preferences.addons['cycles'].preferences
@@ -367,9 +368,12 @@ def setup_render(res_x, res_y, transparent=True):
     try: sc.cycles.denoiser = 'OPTIX'
     except Exception: pass
     sc.cycles.max_bounces = 12; sc.cycles.glossy_bounces = 8; sc.cycles.transmission_bounces = 10; sc.cycles.transparent_max_bounces = 16
-    sc.render.resolution_x, sc.render.resolution_y = res_x, res_y; sc.render.resolution_percentage = 100
+    sc.render.resolution_x, sc.render.resolution_y = res_x, res_y
     sc.render.film_transparent = transparent
-    sc.view_settings.view_transform = 'Standard'; sc.view_settings.look = 'None'
+    try: sc.view_settings.view_transform = view
+    except Exception: sc.view_settings.view_transform = 'AgX'
+    sc.view_settings.look = 'None'; sc.view_settings.exposure = float(os.environ.get('MANGO_EXP', '0')) if view != 'Standard' else 0.0
+    sc.render.resolution_percentage = int(os.environ.get('MANGO_PCT', '100'))
     sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA' if transparent else 'RGB'
     sc.render.image_settings.color_depth = '8'
     return sc
@@ -413,7 +417,7 @@ def render(path):
 def phone_objects():
     return [o for o in bpy.context.scene.objects if o.type == 'MESH' and o.name not in ('ground', 'sweep')]
 
-def sweep(color):
+def sweep(color, rough=0.8):
     bm = bmesh.new(); prof = [(-1.2, 0.0), (0.12, 0.0)]
     for i in range(1, 13):
         a = math.radians(90 * i / 12); prof.append((0.12 + 0.3 * math.sin(a), 0.3 - 0.3 * math.cos(a)))
@@ -422,7 +426,7 @@ def sweep(color):
     for i in range(len(prof) - 1): bm.faces.new((rows[0][i], rows[0][i + 1], rows[1][i + 1], rows[1][i]))
     me = bpy.data.meshes.new('sweep'); bm.to_mesh(me); bm.free()
     for p in me.polygons: p.use_smooth = True
-    sw = link(bpy.data.objects.new('sweep', me)); sw.data.materials.append(principled('sweep', color, 0.8, spec=0.15))
+    sw = link(bpy.data.objects.new('sweep', me)); sw.data.materials.append(principled('sweep', color, rough, spec=0.15 if rough > 0.5 else 0.3))
     return sw
 
 # ---------------------------------------------------------------- modes
@@ -473,19 +477,28 @@ def mode_crop():
     s.hide_render = True
     render(os.path.join(OUT, f'crop_{FINISH}_shade.png'))
 
+BEAUTY = 'Khronos PBR Neutral'   # product view transform: keeps the finish colours, rolls off only the highlights
+
+def studio(tgt, cam_loc, n, up, k=1.0):
+    """product light: an overhead strip and a strip grazing the long edge for the rails, a close soft key to one side
+    so the back falls from bright to dark, and a panel high in the mirror direction that lays a graded sheen down it"""
+    tgt = Vector(tgt); v = (tgt - Vector(cam_loc)).normalized(); r = v - 2 * v.dot(n) * n
+    e = lambda key, d: float(os.environ.get(key, d)) * k
+    area('top', tuple(tgt + Vector((0.0, 0.10, 0.45))), 0.8, 0.12, e('MANGO_TOP', 4.5), tuple(tgt))
+    area('edge', tuple(tgt + Vector((-0.36, 0.32, 0.05))), 0.06, 1.2, e('MANGO_EDGE', 4.0), tuple(tgt))
+    area('kick', tuple(tgt + Vector((0.42, 0.14, 0.12))), 0.05, 1.0, e('MANGO_KICK', 2.4), tuple(tgt))
+    area('key', tuple(tgt + Vector((-0.22, -0.18, 0.24))), 0.2, 0.2, e('MANGO_KEY', 2.2), tuple(tgt))
+    area('panel', tuple(tgt + r * 0.6 + up * float(os.environ.get('MANGO_PANEL_UP', -0.07))), 1.0, 0.11, e('MANGO_PANEL', 4.0), tuple(tgt))
+
 def mode_dark34():
     reset(); M = make_materials(FINISH); build_phone(M)
     root = bpy.data.objects.new('root', None); link(root)
     for o in phone_objects(): o.parent = root
     root.rotation_euler = (math.radians(78), 0, math.radians(28))
     root.location = (0, 0, (H / 2) * MM * 0.98)
-    sweep((0.006, 0.0045, 0.0035))
-    world(0.03, (1.0, 0.95, 0.9))
+    sweep((0.006, 0.0045, 0.0035), 0.32)
+    world(0.02, (1.0, 0.95, 0.9))
     tgt = (0, 0, 0.075)
-    area('key', (-0.32, -0.22, 0.42), 0.55, 0.32, 5.5, tgt)
-    area('stripL', (-0.24, 0.10, 0.20), 0.04, 0.9, 2.4, tgt)            # two strips for the side rails
-    area('stripR', (0.30, 0.05, 0.16), 0.04, 0.9, 3.0, tgt)
-    area('fill', (0.05, -0.6, 0.05), 0.8, 0.2, 0.6, tgt)
     cam = bpy.data.cameras.new('cam'); cam.lens = 105; cam.sensor_width = 36
     cam.dof.use_dof = True; cam.dof.aperture_fstop = 8
     co = link(bpy.data.objects.new('cam', cam)); co.location = (0.088, -0.55, 0.16)
@@ -493,11 +506,10 @@ def mode_dark34():
     co.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler(); cam.dof.focus_distance = d.length
     bpy.context.scene.camera = co
     bpy.context.view_layer.update()
-    n = (root.matrix_world.to_3x3() @ Vector((0, 0, 1))).normalized(); v = d.normalized(); r = v - 2 * v.dot(n) * n
-    area('sheen', tuple(Vector(tgt) + r * 0.55 + Vector((0.16, 0, 0))), 0.22, 0.7, 1.1 if FINISH == 'umbra' else 3.0, tgt, (1, 0.95, 0.9))
-    setup_render(1600, 1800, transparent=False)
+    R = root.matrix_world.to_3x3()
+    studio(tgt, co.location, (R @ Vector((0, 0, 1))).normalized(), (R @ Vector((0, 1, 0))).normalized(), 0.75 if FINISH == 'umbra' else 1.0)
+    setup_render(1600, 1800, transparent=False, view=BEAUTY)
     render(os.path.join(OUT, f'dark34_{FINISH}.png'))
-
 INSET = 0.95 + BEZEL                         # flat glass edge + black border
 SCREEN_W, SCREEN_H, SCREEN_R = W - 2 * INSET, H - 2 * INSET, R_CORNER - INSET
 FRONT_CAM, FRONT_CAM_R = Vector((0.0, H / 2 - INSET - 5.4)), 1.55
@@ -564,21 +576,19 @@ def mode_trio():
         for o in bpy.data.objects:
             if o not in before and o.type == 'MESH': o.parent = root
         root.rotation_euler = (math.radians(78), 0, math.radians(rz)); root.location = (x, y, (H / 2) * MM * 0.98)
-    sweep((0.006, 0.0045, 0.0035))
-    world(0.03, (1.0, 0.95, 0.9))
+    sweep((0.006, 0.0045, 0.0035), 0.32)
+    world(0.02, (1.0, 0.95, 0.9))
     tgt = (0, 0.02, 0.075)
-    area('key', (-0.42, -0.3, 0.5), 0.8, 0.4, 9.0, tgt)
-    area('stripL', (-0.34, 0.12, 0.2), 0.05, 1.0, 3.0, tgt)
-    area('stripR', (0.40, 0.08, 0.18), 0.05, 1.0, 3.6, tgt)
-    area('fill', (0.05, -0.8, 0.06), 1.0, 0.25, 0.9, tgt)
-    area('sheen', (0.32, -0.55, 0.26), 0.3, 0.9, 1.6, tgt, (1, 0.95, 0.9))
     cam = bpy.data.cameras.new('cam'); cam.lens = 70; cam.sensor_width = 36
     cam.dof.use_dof = True; cam.dof.aperture_fstop = 11
     co = link(bpy.data.objects.new('cam', cam)); co.location = (0.06, -0.62, 0.17)
     d = Vector(tgt) - co.location
     co.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler(); cam.dof.focus_distance = d.length
     bpy.context.scene.camera = co
-    setup_render(2400, 1500, transparent=False)
+    bpy.context.view_layer.update()
+    R = bpy.data.objects['root_umbra'].matrix_world.to_3x3()
+    studio(tgt, co.location, (R @ Vector((0, 0, 1))).normalized(), (R @ Vector((0, 1, 0))).normalized(), 1.4)
+    setup_render(2400, 1500, transparent=False, view=BEAUTY)
     render(os.path.join(OUT, 'trio.png'))
 
 if __name__ == '__main__':

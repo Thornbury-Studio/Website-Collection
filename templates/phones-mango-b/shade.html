@@ -32,7 +32,8 @@
 </header>
 
 <main id="main">
-  <section class="shade s-hero" aria-labelledby="s-title">
+  <section class="shade s-hero" aria-labelledby="s-title" data-light="right">
+    <canvas class="dapple" aria-hidden="true"></canvas>
     <div class="shade-copy">
       <p class="eyebrow">Shade OS</p>
       <h1 class="display" id="s-title">Light comes&nbsp;through.</h1>
@@ -41,14 +42,15 @@
     <div class="handset big" aria-hidden="true">
       <div class="screen" id="ls">
         <span class="sun-layer"><span class="sd sd1"></span><span class="sd sd2"></span><span class="sd sd3"></span><span class="sd sd4"></span><span class="sd sd5"></span><span class="sd sd6"></span></span>
-        <p class="ls-date">Monday 2 August</p>
-        <p class="ls-time">12:04</p>
-        <div class="ls-card">
+        <div class="ls-card ls-ecl">
+          <span class="ls-sun"><i></i></span>
           <p class="ls-k">Eclipse · Luxor</p>
           <p class="ls-v">Totality in <b>0:41</b></p>
-          <span class="ls-bar"><i></i></span>
         </div>
-        <div class="ls-card ls-small"><p class="ls-k">Shade</p><p class="ls-v">31° under the tree</p></div>
+        <div class="ls-clock">
+          <p class="ls-date">Monday 2 August · 31° in the shade</p>
+          <p class="ls-time">12:04</p>
+        </div>
       </div>
       <img class="body" src="img/front-umbra.webp" width="1000" height="2000" alt="" fetchpriority="high">
       <img class="glare" src="img/front-umbra-glare.webp" width="1000" height="2000" alt="">
@@ -98,5 +100,6 @@
 </footer>
 <script src="js/site.js" defer></script>
 <script src="js/shade.js" defer></script>
+<script src="js/dapple.js" defer></script>
 </body>
 </html>

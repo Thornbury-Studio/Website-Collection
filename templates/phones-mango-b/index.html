@@ -110,6 +110,7 @@
   </section>
 
   <section class="shade" id="shade" aria-labelledby="shade-title">
+    <canvas class="dapple" aria-hidden="true"></canvas>
     <div class="shade-copy" data-reveal>
       <p class="eyebrow">Shade OS</p>
       <h2 class="display" id="shade-title">Software you can see the light&nbsp;through.</h2>
@@ -118,15 +119,16 @@
     </div>
     <div class="handset" aria-hidden="true">
       <div class="screen">
-        <span class="sd sd1"></span><span class="sd sd2"></span><span class="sd sd3"></span><span class="sd sd4"></span>
-        <p class="ls-date">Monday 2 August</p>
-        <p class="ls-time">12:04</p>
-        <div class="ls-card">
+        <span class="sd sd1"></span><span class="sd sd2"></span><span class="sd sd3"></span><span class="sd sd4"></span><span class="sd sd5"></span><span class="sd sd6"></span>
+        <div class="ls-card ls-ecl">
+          <span class="ls-sun"><i></i></span>
           <p class="ls-k">Eclipse · Luxor</p>
           <p class="ls-v">Totality in <b>0:41</b></p>
-          <span class="ls-bar"><i></i></span>
         </div>
-        <div class="ls-card ls-small"><p class="ls-k">Shade</p><p class="ls-v">31° under the tree</p></div>
+        <div class="ls-clock">
+          <p class="ls-date">Monday 2 August · 31° in the shade</p>
+          <p class="ls-time">12:04</p>
+        </div>
       </div>
       <img class="body" src="img/front-umbra.webp" width="1000" height="2000" alt="" loading="lazy" decoding="async">
       <img class="glare" src="img/front-umbra-glare.webp" width="1000" height="2000" alt="" loading="lazy" decoding="async">
@@ -149,5 +151,6 @@
 <script src="js/site.js" defer></script>
 <script src="js/eclipse.js" defer></script>
 <script src="js/pano.js" defer></script>
+<script src="js/dapple.js" defer></script>
 </body>
 </html>

@@ -72,23 +72,27 @@
     if (n <= 0) days.parentElement.textContent = n === 0 ? 'It is today.' : 'It has been and gone. The next one is 22 July 2028, over Australia.';
   }
 
-  // The lock screen's eclipse card counts down, holds totality, and starts again (still when motion is reduced).
-  const card = document.querySelector('.shade .ls-card');
-  if (card && !reduce.matches) {
-    const v = card.querySelector('.ls-v'), bar = card.querySelector('.ls-bar');
-    let s = 41, total = 0, on = false;
+  // Shade OS lock screens count down to totality, hold it six seconds and start again; the section's light follows:
+  // the crescents thin as the bite grows, then go out and the ground darkens. Still when motion is reduced.
+  document.querySelectorAll('.shade').forEach((sec) => {
+    const v = sec.querySelector('.ls-ecl .ls-v');
+    if (!v) return;
+    const S0 = 41; let s = S0, total = 0, on = false;
+    const set = (p, light) => { sec.style.setProperty('--p', p.toFixed(3)); sec.dispatchEvent(new CustomEvent('shade:phase', { detail: { p, light } })); };
+    set(0.7, 1);
+    if (reduce.matches) return;
     const tick = () => {
       if (!on) return;
-      if (total > 0) { total--; if (!total) s = 41; }
+      if (total > 0) { total--; if (!total) s = S0; }
       else if (s > 0) s--;
       else total = 6;
+      sec.classList.toggle('is-total', total > 0);
       v.innerHTML = total ? 'Totality <b>now</b>' : `Totality in <b>0:${String(s).padStart(2, '0')}</b>`;
-      bar.style.setProperty('--fill', total ? '100%' : `${Math.round(100 - s / 41 * 38)}%`);
+      set(total ? 1 : 0.7 + 0.28 * Math.pow(1 - s / S0, 1.6), total ? 0 : 1);
     };
-    new IntersectionObserver((es) => { on = es[0].isIntersecting; }).observe(card);
+    new IntersectionObserver((es) => { on = es[0].isIntersecting; }).observe(sec);
     setInterval(tick, 1000);
-  }
-
+  });
   // Sound: the AudioContext is made inside the click so every browser lets it start; the synth loads after.
   const btn = document.querySelector('[data-sound]');
   if (!btn) return;

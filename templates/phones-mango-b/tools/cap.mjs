@@ -18,6 +18,7 @@ const chrome = spawn('C:/Program Files/Google/Chrome/Application/chrome.exe', [
   '--remote-debugging-port=' + port, '--user-data-dir=' + join(tmpdir(), 'mango-cap-' + port),
   '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', 'about:blank'], { stdio: 'ignore' });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+setTimeout(() => { console.log(JSON.stringify({ error: 'watchdog: no finish in 150 s' })); chrome.kill(); process.exit(2); }, 150000).unref();   // watchdog
 let target;
 for (let i = 0; i < 40; i++) { try { target = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })).json(); break; } catch { await sleep(250); } }
 if (!target) { chrome.kill(); throw new Error('chrome did not start'); }
@@ -55,11 +56,18 @@ if (kind === 'poster' || kind === 'og') {
   await evaluate(`(() => { const s = document.createElement('style'); s.textContent = '.hero-copy,.hero-readout,.hero-hint,.hero-total,.hold,.site-nav,.skip{display:none!important}.hero::after{display:none}'; document.head.appendChild(s); return true; })()`);
   if (kind === 'og') {
     await evaluate('MangoEclipse.press(), true'); await waitFor('MangoEclipse.zoom > 0.985', 15000); await sleep(400);
+    { const { result } = await send('Page.captureScreenshot', { format: 'jpeg', quality: 90 }); await writeFile(name.replace(/\.jpg$/, '-clean.jpg'), Buffer.from(result.data, 'base64')); }
     await evaluate(`(() => { const d = document.createElement('div'); d.innerHTML = '<p style="margin:0;font-size:22px;font-weight:560;color:#f2a51c">Mango Umbra</p><p style="margin:.5rem 0 0;font-size:64px;line-height:.92;font-weight:600;font-stretch:80%;letter-spacing:-.035em;color:#f6ecdc">The sun has<br>a bite in it.</p>'; d.style.cssText = 'position:fixed;left:56px;bottom:56px;z-index:99;font-family:var(--f)'; document.body.appendChild(d); return true; })()`);
   } else await sleep(5000);
   const { result } = await send('Page.captureScreenshot', { format: 'jpeg', quality: 82 });
   await writeFile(name, Buffer.from(result.data, 'base64')); out.wrote = name;
-} else if (kind === 'hero') {
+} else if (kind === 'shade') {
+  const sel = process.argv[6] || '#shade';
+  await sleep(1500);
+  await evaluate(`document.querySelector('${sel}').scrollIntoView({ block: 'center', behavior: 'instant' }), true`);
+  await sleep(3500); await shot('a');
+  out.total = await waitFor(`document.querySelector('${sel}').classList.contains('is-total')`, 60000);
+  await sleep(2600); await shot('b');} else if (kind === 'hero') {
   await waitFor('document.querySelector(".hero.gl-ready")');
   await sleep(6500); await shot('1-rest');
   await evaluate('MangoEclipse.press(), true');
