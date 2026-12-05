@@ -66,7 +66,7 @@
     s.fillStyle = limb; s.beginPath(); s.arc(S / 2, S / 2, R, 0, Math.PI * 2); s.fill();
     if (E > 0) {
       const off = moonOffset(E) * R, dir = [-0.62, 0.78];        // the moon arrives from the upper right; the picture shows it lower left
-      s.globalCompositeOperation = 'destination-out';
+      s.globalCompositeOperation = 'destination-out'; s.fillStyle = '#000';        // opaque, or a ghost of the covered rim stays
       s.beginPath(); s.arc(S / 2 + dir[0] * off, S / 2 + dir[1] * off, R * MOON_R, 0, Math.PI * 2); s.fill();
       s.globalCompositeOperation = 'source-over';
     }

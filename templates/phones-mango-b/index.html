@@ -12,7 +12,12 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Mango Umbra: the sun has a bite in it">
 <meta property="og:description" content="Under a tree, every spot of light is a picture of the sun. Hold, and bite it. A fictional phone launch.">
-<meta property="og:image" content="img/og.jpg">
+<meta property="og:url" content="https://templates.thornburystudio.com/templates/phones-mango-b/index.html">
+<meta property="og:image" content="https://templates.thornburystudio.com/templates/phones-mango-b/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://templates.thornburystudio.com/templates/phones-mango-b/img/og.jpg">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -49,13 +54,13 @@
           <p class="hero-links"><a href="camera.html">See the camera</a><a href="design.html">See the design</a></p>
         </div>
       </div>
-      <button class="hold" id="hold" type="button" aria-pressed="false" aria-describedby="hold-help">
+      <button class="hold" id="hold" type="button" aria-describedby="hold-help">
         <span class="orb" aria-hidden="true"></span><span class="hold-label">Hold to finish the bite</span>
       </button>
       <p class="sr-only" id="hold-help">Press and hold, or tap once to keep holding, to move the moon over the sun until totality. Let go and the sun comes back.</p>
     </div>
-    <p class="hero-total" aria-hidden="true"><b>Totality.</b> Let go.</p>
-    <p class="hero-readout" aria-hidden="true"><span>Sun covered <b id="covered">80</b>%</span><span>Under a mango tree, 12:04</span></p>
+    <p class="hero-total" aria-hidden="true"><b>Totality.</b></p>
+    <p class="hero-readout" aria-hidden="true"><span>Sun covered <b id="covered">77</b>%</span><span>Under a mango tree, <span id="clock">12:48</span></span></p>
     <p class="hero-hint" aria-hidden="true">Hold anywhere, or <kbd>Space</kbd> on the button</p>
     <p class="sr-only" aria-live="polite" id="eclipse-live"></p>
   </section>
@@ -88,7 +93,8 @@
       <p class="body-l">The sky goes dark overhead and a band of orange runs all the way round. Umbra holds a three-second exposure by hand, and keeps the bright rim and the black above it in one frame.</p>
     </div>
     <div class="pano-view" id="pano" tabindex="0" role="img" aria-roledescription="panorama" aria-label="A 360 degree view over Luxor at totality: dark sky overhead and an orange glow along the whole horizon. West, the Nile holds the glow upside down under the Theban hills and the peak of el-Qurn, with reeds and palms on the near bank; east, the pylon and obelisk of Karnak stand in the haze beyond mango trees, palms and flat roofs. Drag or use the arrow keys to look around.">
-      <canvas aria-hidden="true"></canvas>
+      <div class="pano-track" aria-hidden="true"></div>
+      <canvas class="pano-grain" aria-hidden="true"></canvas>
       <div class="vf" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <p class="pano-meta" aria-hidden="true"><span>3.2 s</span><span>f/1.6</span><span>ISO 1600</span><span class="pano-deg">Facing <b id="pano-deg">N</b></span></p>
       <p class="pano-hint" aria-hidden="true">Drag to look around</p>
@@ -131,7 +137,7 @@
         </div>
         <div class="ls-clock">
           <p class="ls-date">Monday 2 August · 31° in the shade</p>
-          <p class="ls-time">12:04</p>
+          <p class="ls-time">13:02</p>
         </div>
       </div>
       <img class="body" src="img/front-umbra.webp" width="1000" height="2000" alt="" loading="lazy" decoding="async">

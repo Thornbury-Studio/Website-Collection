@@ -77,7 +77,7 @@ a { color: inherit; }
 .hc-stack { display: grid; }
 .hc { grid-area: 1 / 1; transition: opacity 0.9s var(--ease), transform 1.1s var(--ease), visibility 0s linear 0s; }
 .hc-after { opacity: 0; visibility: hidden; transform: translateY(14px); transition: opacity 0.9s var(--ease), transform 1.1s var(--ease), visibility 0s linear 0.9s; }
-.hero[data-state="after"] .hc-rest { opacity: 0; visibility: hidden; transform: translateY(-10px); transition: opacity 0.6s var(--ease), transform 0.8s var(--ease), visibility 0s linear 0.6s; }
+.hero[data-state="after"] .hc-rest { opacity: 0; pointer-events: none; transform: translateY(-10px); transition: opacity 0.6s var(--ease), transform 0.8s var(--ease); }   /* faded, not hidden: the h1 stays for screen readers */
 .hero[data-state="after"] .hc-after { opacity: 1; visibility: visible; transform: none; transition-delay: 0.9s, 0.9s, 0s; }
 .hero[data-state="total"] .hc { opacity: 0; transition-duration: 1.4s; }
 .hero-name { margin: 0 0 1.1rem; font-size: 0.95rem; font-weight: 560; letter-spacing: 0.01em; color: var(--sun); }
@@ -108,10 +108,11 @@ a { color: inherit; }
 }
 .hero-total {
   position: absolute; z-index: 2; left: var(--pad); bottom: clamp(5rem, 16vh, 9rem); margin: 0; font-size: clamp(1.4rem, 2.2vw, 2rem);
-  color: var(--ink-2); opacity: 0; transform: translateY(8px); transition: opacity 0.8s var(--ease), transform 0.8s var(--ease); pointer-events: none;
+  color: var(--ink-2); opacity: 0; transform: translateY(8px); transition: opacity 0.25s, transform 0.25s; pointer-events: none;
 }
 .hero-total b { color: var(--ink); font-weight: 600; }
-.hero[data-state="total"].is-full .hero-total { opacity: 1; transform: none; transition-delay: 0.15s; }
+/* only while it is held: the word goes the moment you let go */
+.hero.is-holding[data-state="total"].is-full .hero-total { opacity: 1; transform: none; transition: opacity 0.8s var(--ease) 0.15s, transform 0.8s var(--ease) 0.15s; }
 .hero-readout { position: absolute; z-index: 2; left: var(--pad); bottom: clamp(1.2rem, 4vh, 2.6rem); margin: 0; display: flex; gap: 1.6rem; font-size: 0.82rem; color: var(--ink-2); letter-spacing: 0.02em; }
 .hero-readout b { color: var(--ink); font-weight: 560; font-variant-numeric: tabular-nums; }
 .hero-hint { position: absolute; z-index: 2; right: var(--pad); bottom: clamp(1.2rem, 4vh, 2.6rem); margin: 0; font-size: 0.82rem; color: var(--ink-2); }
@@ -184,10 +185,14 @@ html.js-reveal [data-reveal].is-in { opacity: 1; transform: none; }
 .pano { position: relative; background: #07050a; }
 /* the words sit in the dark sky of the picture itself; drags pass through them to the view */
 .pano-copy { position: absolute; z-index: 2; left: 0; top: 0; padding: clamp(5.5rem, 10vw, 9rem) var(--pad) 0; max-width: 56rem; pointer-events: none; text-shadow: 0 1px 28px rgba(7, 5, 10, 0.7); }
-.pano-view { position: relative; height: clamp(600px, 100svh, 1000px); cursor: grab; touch-action: pan-y; outline-offset: -4px; overflow: hidden; }
+.pano-view { position: relative; isolation: isolate; height: clamp(600px, 100svh, 1000px); cursor: grab; touch-action: pan-y; outline-offset: -4px; overflow: hidden; }
 .pano-view::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(130% 100% at 50% 62%, rgba(4, 2, 4, 0) 52%, rgba(4, 2, 4, 0.6)); }
 .pano-view.is-drag { cursor: grabbing; }
-.pano-view canvas { width: 100%; height: 100%; }
+/* the picture turns on the compositor: two copies of the strip side by side, moved as one */
+.pano-track { position: absolute; z-index: -1; left: 0; top: 0; height: 100%; display: flex; will-change: transform; opacity: 0; transition: opacity 0.5s; }
+.pano-track img { height: 100%; width: auto; max-width: none; flex: none; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+.pano-grain { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; mix-blend-mode: screen; pointer-events: none; opacity: 0; transition: opacity 0.5s; }
+.pano-view.is-built .pano-track, .pano-view.is-built .pano-grain { opacity: 1; }
 .vf { position: absolute; inset: clamp(1rem, 3vw, 2.2rem); pointer-events: none; }
 .vf i { position: absolute; width: 22px; height: 22px; border: 0 solid rgba(246, 236, 220, 0.55); }
 .vf i:nth-child(1) { left: 0; top: 0; border-width: 1.5px 0 0 1.5px; } .vf i:nth-child(2) { right: 0; top: 0; border-width: 1.5px 1.5px 0 0; }
@@ -212,8 +217,7 @@ html.js-reveal [data-reveal].is-in { opacity: 1; transform: none; }
 .fin-tabs [data-f="dusk"] i { background: radial-gradient(circle at 35% 30%, #ffb45a, #c45f08); }
 .fin-tabs [data-f="umbra"] i { background: radial-gradient(circle at 50% 50%, #141110 52%, #d6a65a 56%, #b98436 64%, #1b1714 68%); }
 .fin-note { margin: 1.4rem 0 0; min-height: 3.2em; max-width: 26rem; color: var(--ink-2); }
-.fin-stage { position: relative; aspect-ratio: 1600 / 1800; width: min(100%, 72vh); justify-self: center;
-  -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent 100%); mask-image: radial-gradient(closest-side, #000 72%, transparent 100%); }
+.fin-stage { position: relative; aspect-ratio: 1600 / 1800; width: min(100%, 72vh); justify-self: center; }
 .fin-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(0.985); transition: opacity 0.7s var(--ease), transform 1.1s var(--ease); }
 .fin-stage img.is-on { opacity: 1; transform: none; }
 
@@ -248,11 +252,14 @@ html.js-reveal [data-reveal].is-in { opacity: 1; transform: none; }
 .sd3 { --s: 14cqw; left: 40%; top: 74%; animation-delay: -9s; } .sd4 { --s: 8cqw; left: 76%; top: 34%; animation-delay: -2s; }
 .sd5 { --s: 21cqw; left: 22%; top: 24%; animation-delay: -7s; } .sd6 { --s: 10cqw; left: 58%; top: 44%; animation-delay: -12s; }
 @keyframes drift { to { transform: translate(2.5cqw, -1.6cqw) rotate(6deg); } }
+/* the pointer line only where there is a pointer to move, and motion to show */
+.if-pointer { display: none; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) { .if-pointer { display: inline; } }
 .ls-card { position: relative; margin: 0 5cqw; padding: 4cqw 4.4cqw; border-radius: 6cqw; background: rgba(255, 246, 232, 0.14);
   border: 1px solid rgba(255, 246, 232, 0.26); -webkit-backdrop-filter: blur(5cqw) saturate(1.35); backdrop-filter: blur(5cqw) saturate(1.35); }
 .ls-ecl { display: grid; grid-template-columns: auto 1fr; column-gap: 3.6cqw; align-items: center; }
 .ls-ecl .ls-sun { grid-row: 1 / span 2; }
-.ls-k { margin: 0; font-size: 3.4cqw; opacity: 0.85; } .ls-v { margin: 0.4cqw 0 0; font-size: 5.4cqw; font-weight: 560; }
+.ls-k { margin: 0; font-size: 4.2cqw; opacity: 0.92; } .ls-v { margin: 0.4cqw 0 0; font-size: 5.4cqw; font-weight: 560; }
 .ls-v b { font-variant-numeric: tabular-nums; }
 .ls-sun { position: relative; width: 12cqw; aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: radial-gradient(#fff6e2, #ffd98e 70%, #f3b04a);
   box-shadow: 0 0 3.5cqw rgba(255, 206, 120, 0.6); transition: box-shadow 1.4s var(--ease); }
@@ -294,7 +301,7 @@ html.js-reveal [data-reveal].is-in { opacity: 1; transform: none; }
 .x-copy { grid-column: 1; grid-row: 1; align-self: end; }
 .x-toggle { margin-top: 2.2rem; display: inline-flex; align-items: center; min-height: 50px; padding: 0 1.4rem; border-radius: 999px; border: 1px solid rgba(242, 165, 28, 0.6); background: rgba(242, 165, 28, 0.06); color: var(--ink); font: inherit; font-weight: 520; cursor: pointer; transition: background 0.3s, border-color 0.3s; }
 .x-toggle:hover { background: rgba(242, 165, 28, 0.14); border-color: var(--sun); }
-.x-close, .x-toggle[aria-pressed="true"] .x-open { display: none; } .x-toggle[aria-pressed="true"] .x-close { display: inline; }
+.x-close, .explode.is-open .x-open { display: none; } .explode.is-open .x-close { display: inline; }
 .x-stage { grid-column: 2; grid-row: 1 / span 2; position: relative; width: min(100%, 640px); aspect-ratio: 1; justify-self: center; perspective: 1600px; container-type: inline-size; margin-block: clamp(1rem, 4vw, 3rem); }
 .x-tilt { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 1.4s var(--ease); }
 .explode.is-open .x-tilt { transform: translateY(14cqi) rotateX(58deg) rotateZ(-32deg) scale(0.86); }

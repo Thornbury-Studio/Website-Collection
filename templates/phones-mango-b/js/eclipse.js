@@ -11,7 +11,7 @@
   if (!canvas) return;
   const hero = canvas.closest('.hero');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const readout = document.getElementById('covered');
+  const readout = document.getElementById('covered'), clock = document.getElementById('clock');
   const live = document.getElementById('eclipse-live');
   const holdBtn = document.getElementById('hold');
   const holdLabel = holdBtn && holdBtn.querySelector('.hold-label');
@@ -30,7 +30,7 @@
   let p = 0.62, holding = false, latched = false, wasTotal = false, side = 1, glint = 0, flash = 0, zoom = 0;
   let totalAt = -1e9, flashAt = -1e9, zoomHoldUntil = 0, sunNow = 1, state = 'rest', copyRect = [0, 0, 0, 0], seenAfter = false, cor = 0, isFull = false;
   let t0 = performance.now(), last = t0, announced = '', lastDark = -1;
-  let ema = 16.7, nFrames = 0, lastLoop = 0, qScale = 1;          // adaptive resolution, see loop()
+  let ema = 16.7, nFrames = 0, lastLoop = 0, qScale = 1, dropFrom = 0, capped = false, ups = 0;          // adaptive resolution, see loop()
 
   function norm(v) { const l = Math.hypot(v[0], v[1]); return [v[0] / l, v[1] / l]; }
   const rot = (v, a) => [v[0] * Math.cos(a) - v[1] * Math.sin(a), v[0] * Math.sin(a) + v[1] * Math.cos(a)];
@@ -109,6 +109,17 @@
     vec3 dir = uCamF * uFocal + vec3(d.x, 0.0, 0.0) + uCamU * d.y;
     return uCamPos.xy + dir.xy * (-uCamPos.z / dir.z);
   }
+  // the corona without its fine rays, for what the black glass and the gold mirror back
+  float coronaSoft(float x, float a2) {
+    float lx = log(x), wa = a2 + 0.3 * sin(2.0 * a2) * lx;
+    float k = (1.25 * pow(x, -9.0) + 0.22 * pow(x, -3.2)) * (0.5 + 0.5 * cos(a2) * cos(a2));
+    for (int i = 0; i < 4; i++) {
+      vec3 S = i == 0 ? vec3(0.32, 0.25, 1.0) : i == 1 ? vec3(-0.55, 0.21, 0.75) : i == 2 ? vec3(2.95, 0.28, 0.9) : vec3(-2.5, 0.18, 0.6);
+      float d = abs(mod(wa - S.x + 3.14159, 6.28318) - 3.14159), w = S.y * (0.28 + 0.72 * exp(-(x - 1.0) * 1.4));
+      k += 0.36 * S.z * exp(-d * d / (w * w)) * pow(x, -2.6);
+    }
+    return k;
+  }
   // the sun right now, as a curved mirror shows it: upright, so the bite is on the sky's side
   float sunImage(vec2 q) {
     float disc = 1.0 - smoothstep(0.9, 1.1, length(q));
@@ -161,7 +172,16 @@
     vec3 direct = max(ps.rgb - sh.rgb, 0.0);
     vec3 warm = mix(vec3(1.0), uAlbedo * 1.6, 0.22);
     // sunlight on the glass is warm, and where a spot is brightest it goes hot
-    vec3 phone = sh.rgb * uSkyCol * warm * (uSky + bounce * 0.55 * uSun) * (1.0 - 0.85 * uCorona) + direct * vec3(1.0, 0.84, 0.62) * uSun * (1.3 * dSharp + 0.9 * dSharp * dSharp);
+    // black glass takes most of the sun in: a spot on the back is a dim warm patch, and only the gold ring and the
+    // lens give the light back at full strength
+    float hw = max(1.0 - smoothstep(RING_OUT + 0.3, RING_OUT + 1.2, length(L - MOD)), 1.0 - smoothstep(6.6, 7.4, length(L - DIA)));
+    vec3 onGlass = mix(vec3(1.0, 0.6, 0.28) * 0.3, vec3(1.0, 0.84, 0.62), hw);
+    vec3 phone = sh.rgb * uSkyCol * warm * (uSky + bounce * 0.55 * uSun) * (1.0 - 0.85 * uCorona) + direct * onGlass * uSun * (1.3 * dSharp + 0.9 * dSharp * dSharp);
+    // where the glass curves down into the frame it mirrors the lit ground beside it: a warm sheen along the edge
+    vec2 qe = abs(L) - vec2(35.6, 74.2) + 11.0;
+    float sde = length(max(qe, 0.0)) + min(max(qe.x, qe.y), 0.0) - 11.0;
+    float sheen = smoothstep(-6.5, -1.4, sde) * (1.0 - smoothstep(-1.4, -0.5, sde));
+    phone += vec3(1.0, 0.72, 0.42) * sheen * (uSky * 0.22 + (bounce * 0.6 + halo * 0.5) * uSun) * 0.32 * (1.0 - uCorona);
     // the frame's edge catches the light on the side facing the sun
     float behind = texture(uSunTex, (L + SUNDIR * 0.8) / uFrameMm + 0.5).a, rim = a * (1.0 - behind);
     phone += vec3(1.0, 0.86, 0.66) * rim * (dSharp * 2.2 + uSky * 0.5) * uSun;
@@ -208,19 +228,31 @@
       col *= 1.0 - 0.97 * (1.0 - smoothstep(RING_IN - 0.12, RING_IN + 0.04, rr)) * glass * uCorona;
       vec3 pearl = mix(vec3(1.0, 0.95, 0.88), vec3(0.93, 0.93, 0.92), smoothstep(1.2, 2.8, x));
       col += pearl * kk * outside * glass * uCorona;
+      // black glass, not a hole: near its rim it mirrors the corona, folded inward and fading toward the middle,
+      // with one thin line where the edge of the glass turns down to the ring
+      float inMoon = (1.0 - smoothstep(RING_IN - 0.12, RING_IN + 0.04, rr)) * glass, rm = clamp(rr / RING_IN, 0.0, 1.0);
+      float km = coronaSoft(max(RING_IN / max(rr, 0.5), 1.0), a2);
+      float fres = 0.02 + 0.13 * pow(rm, 8.0);
+      float bevel = exp(-pow((rr - (RING_IN - 0.18)) / 0.06, 2.0)) * (0.1 + 0.25 * clamp(kk * 0.5, 0.0, 1.0));
+      col += (vec3(0.98, 0.94, 0.88) * km * fres + vec3(1.0, 0.95, 0.88) * bevel) * inMoon * uCorona;
       // the ring is polished gold lit from all round: a dim brushed body, a bright chamfer on the inner edge,
       // the outer shoulder rolling away into shadow, and one specular streak that slides as the camera moves in
       vec3 gold = vec3(1.0, 0.58, 0.2);
       float rt = clamp((rr - RING_IN) / (RING_OUT - RING_IN), 0.0, 1.0);
-      float body = 0.35 + 0.65 * smoothstep(0.0, 0.25, rt) * (1.0 - smoothstep(0.55, 1.0, rt));
       float sd = abs(mod(ang + 2.45 - 0.55 * uZoom + 3.14159, 6.28318) - 3.14159);
       float streak = (0.45 * exp(-sd * sd / 0.03) + 1.3 * exp(-sd * sd / 0.008)) * smoothstep(0.1, 0.3, rt) * (1.0 - smoothstep(0.62, 0.92, rt));
       float sd2 = abs(mod(ang + 2.45 - 0.55 * uZoom + 3.14159 + 3.14159, 6.28318) - 3.14159);   // the chamfer flares opposite it too
-      float chamfer = exp(-pow((rt - 0.05) / 0.045, 2.0)) * (0.08 + 0.7 * exp(-sd * sd / 0.12) + 0.35 * exp(-sd2 * sd2 / 0.2));
+      float chamfer = exp(-pow((rt - 0.05) / 0.045, 2.0)) * (0.03 + 0.7 * exp(-sd * sd / 0.12) + 0.35 * exp(-sd2 * sd2 / 0.2));
       // the render's own brushed metal, pulled toward clean gold so it never reads olive
       vec3 metal = mix(sh.rgb, gold * dot(sh.rgb, vec3(0.3, 0.55, 0.15)) * 1.5, 0.82) * 0.95 + gold * 0.04;
-      float near = 0.7 + 0.6 * clamp(strm * 0.6, 0.0, 1.0);                  // the brushed body mirrors the streamers beside it
-      vec3 ring = metal * body * near + mix(gold, vec3(1.0, 0.86, 0.66), 0.35) * streak + vec3(1.0, 0.86, 0.66) * chamfer;
+      // polished gold shows what it faces: the outer shoulder faces the corona, so it goes white-gold wherever a
+      // streamer stands beside it; the flat top faces the dark sky and keeps only its brushed grain; the inner bevel
+      // faces the black moon
+      float shoulder = smoothstep(0.48, 0.86, rt) * (1.0 - 0.55 * smoothstep(0.94, 1.0, rt));
+      float top = smoothstep(0.08, 0.22, rt) * (1.0 - smoothstep(0.5, 0.8, rt));
+      float lumM = dot(metal, vec3(0.3, 0.55, 0.15));
+      vec3 ring = gold * lumM * (0.12 + 0.5 * top) + vec3(1.0, 0.8, 0.52) * shoulder * kk * 0.42
+                + mix(gold, vec3(1.0, 0.86, 0.66), 0.35) * streak + vec3(1.0, 0.86, 0.66) * chamfer;
       // polished edges mirror the corona itself: a hard near-white line on the inner bevel, a fainter one on the outer lip
       float hard = exp(-pow((rt - 0.035) / 0.02, 2.0)) * (0.3 + 1.7 * exp(-sd * sd / 0.05) + 0.7 * exp(-sd2 * sd2 / 0.09));
       float lip = exp(-pow((rt - 0.965) / 0.022, 2.0)) * (0.12 + 0.55 * exp(-sd2 * sd2 / 0.25)) * (0.6 + 0.4 * fine);
@@ -329,7 +361,7 @@
     for (let y = fy0; y < fy1; y += cell) for (let x = fx0; x < fx1; x += cell) {
       const jx = x + r() * cell, jy = y + r() * cell;
       const z = zone(jx, jy) + (Math.hypot(jx, jy * 0.8) < 70 ? 0.08 : 0);   // a little more light over the phone
-      if (r() > Math.min(1, Math.max(0, (z - 0.40) * 2.3))) continue;
+      if (r() > Math.min(1, Math.max(0, (z - 0.57) * 2.5))) continue;          // most of the ground lies in deep shade
       // size follows the height of the gap, softness its width: a wide gap draws a blurred sun, a pinprick a sharp one
       const big = r() < 0.07, hgt = layer(jx, jy), wide = r() < 0.3;
       const rad = R0 * (0.5 + hgt) * (big ? 1.5 + r() * 0.4 : 0.72 + r() * 0.56);
@@ -456,9 +488,9 @@
     wasTotal = total;
     glint = Math.max(0, glint - dt / (motion ? 1.6 : 2.4)); flash = Math.max(0, flash - dt / 0.9);
     const zt = motion && (total && now - totalAt > 250 || now < zoomHoldUntil) ? 1 : 0;
-    zoom += (zt - zoom) * (1 - Math.exp(-dt * (zt ? 1.2 : 0.7)));
+    zoom += (zt - zoom) * (1 - Math.exp(-dt * (zt ? 1.6 : 0.7)));
     // ask people to let go only once the push-in has arrived, so the steady corona is what everyone sees
-    const full = state === 'total' && (zoom > 0.88 || !motion);
+    const full = state === 'total' && (zoom > 0.8 || !motion);
     if (full !== isFull) {
       isFull = full; hero.classList.toggle('is-full', full);
       if (holdLabel && state === 'total') holdLabel.textContent = full ? 'Let go' : 'Keep holding';
@@ -519,7 +551,15 @@
     gl.uniform1f(C.u.uMotion, motion); gl.uniform1f(C.u.uHasCrop, hasCrop);
     gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     // readout and one polite announcement per state change
-    const pct = Math.round((1 - f) * 100);
+    const pct = state === 'total' ? 100 : Math.min(99, Math.floor((1 - f) * 100));     // 100 only once totality has begun
+    // the clock at Luxor on 2 August 2027 (summer time, UTC+3): second contact at 13:03, third at 13:09. The moon
+    // crosses the sun's width in about 78 minutes; inside totality each second stands for a minute.
+    if (clock) {
+      const away = Math.max(0, m - (MOON_R - 1)) * 39;
+      const mins = state === 'total' ? 783 + Math.min(6.3, (now - totalAt) / 1000) : state === 'after' ? 789.3 + away : 783 - away;
+      const txt = `${Math.floor(mins / 60)}:${String(Math.floor(mins % 60)).padStart(2, '0')}`;
+      if (clock.textContent !== txt) clock.textContent = txt;
+    }
     if (readout && readout.textContent !== String(pct)) readout.textContent = pct;
     const say = state === 'total' ? (isFull ? 'Totality. Let go to bring the sun back.' : 'Totality. Keep holding.')
       : state === 'after' ? 'The diamond ring: the first light back lands on the main camera.'
@@ -529,12 +569,17 @@
     if (dk !== lastDark) { lastDark = dk; hero.style.setProperty('--dark', dk); hero.style.setProperty('--dim', Math.max(0, (dk - 0.8) / 0.2).toFixed(2)); }
   }
 
-  // a slow GPU gets fewer pixels: if frames stay slower than ~50 fps for a second or so, drop the resolution a step
+  // a slow GPU gets fewer pixels: if frames stay slower than ~50 fps for a second or so, drop the resolution a step,
+  // and keep the drop only if it helped; after five steady seconds, try a step back up (three times a visit at most)
   function loop(now) {
     if (!running) return;
     if (lastLoop) { const d = now - lastLoop; if (d < 100) { ema += (d - ema) * 0.05; nFrames++; } }
     lastLoop = now;
-    if (nFrames > 60 && ema > 20 && qScale > 0.55) { qScale *= 0.8; nFrames = 0; ema = 16.7; resize(); }
+    if (nFrames > 60 && dropFrom) {                     // the second after a drop: did fewer pixels help?
+      if (ema > dropFrom * 0.9) { capped = true; qScale = Math.min(1, qScale / 0.8); nFrames = 0; ema = 16.7; resize(); }   // no: the frame rate is capped (a 30 Hz power saver), not the GPU slow
+      dropFrom = 0;
+    } else if (nFrames > 60 && ema > 20 && qScale > 0.55 && !capped) { dropFrom = ema; qScale *= 0.8; nFrames = 0; ema = 16.7; resize(); }
+    else if (nFrames > 300 && ema < 17.6 && qScale < 1 && ups < 3) { ups++; qScale = Math.min(1, qScale / 0.8); nFrames = 0; ema = 16.7; resize(); }   // five steady seconds: try a step back up
     render(now);
     requestAnimationFrame(loop);
   }
@@ -545,8 +590,8 @@
   // Mouse: press and hold anywhere on the scene. Touch: the button only, so the page still scrolls.
   // The button also latches: a quick tap holds until the next tap (for anyone who cannot keep a finger down).
   let pendingHold = 0, downAt = null, btnDownAt = 0;
-  function press() { holding = true; hero.classList.add('is-holding'); holdBtn && holdBtn.setAttribute('aria-pressed', 'true'); document.dispatchEvent(new CustomEvent('umbra:hold')); }
-  function release() { clearTimeout(pendingHold); downAt = null; latched = false; if (!holding) return; holding = false; hero.classList.remove('is-holding'); holdBtn && holdBtn.setAttribute('aria-pressed', 'false'); document.dispatchEvent(new CustomEvent('umbra:release')); }
+  function press() { holding = true; hero.classList.add('is-holding'); document.dispatchEvent(new CustomEvent('umbra:hold')); }
+  function release() { clearTimeout(pendingHold); downAt = null; latched = false; if (!holding) return; holding = false; hero.classList.remove('is-holding'); document.dispatchEvent(new CustomEvent('umbra:release')); }
   function btnDown() { btnDownAt = performance.now(); if (latched) return; press(); }
   function btnUp() {
     if (latched) { release(); return; }

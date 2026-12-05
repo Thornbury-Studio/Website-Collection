@@ -55,7 +55,7 @@
   const ex = document.querySelector('.explode'), xt = ex && ex.querySelector('.x-toggle');
   if (ex && xt) {
     let touched = false;
-    const set = (o) => { ex.classList.toggle('is-open', o); xt.setAttribute('aria-pressed', String(o)); };
+    const set = (o) => { ex.classList.toggle('is-open', o); };
     xt.addEventListener('click', () => { touched = true; set(!ex.classList.contains('is-open')); });
     if (!reduce.matches && 'IntersectionObserver' in window) {
       const io = new IntersectionObserver((es) => { if (es[0].isIntersecting) { io.disconnect(); setTimeout(() => { if (!touched) set(true); }, 700); } }, { threshold: 0.55 });

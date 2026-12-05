@@ -496,8 +496,9 @@ def mode_dark34():
     for o in phone_objects(): o.parent = root
     root.rotation_euler = (math.radians(78), 0, math.radians(28))
     root.location = (0, 0, (H / 2) * MM * 0.98)
-    sweep((0.006, 0.0045, 0.0035), 0.32)
-    world(0.02, (1.0, 0.95, 0.9))
+    sw = sweep((0.006, 0.0045, 0.0035), 0.32)
+    sw.visible_camera = False                # the sweep stays in every reflection but not in the picture:
+    world(0.02, (1.0, 0.95, 0.9))            # the phone is cut out, so the page's own ground shows round it
     tgt = (0, 0, 0.075)
     cam = bpy.data.cameras.new('cam'); cam.lens = 105; cam.sensor_width = 36
     cam.dof.use_dof = True; cam.dof.aperture_fstop = 8
@@ -508,7 +509,7 @@ def mode_dark34():
     bpy.context.view_layer.update()
     R = root.matrix_world.to_3x3()
     studio(tgt, co.location, (R @ Vector((0, 0, 1))).normalized(), (R @ Vector((0, 1, 0))).normalized(), 0.75 if FINISH == 'umbra' else 1.0)
-    setup_render(1600, 1800, transparent=False, view=BEAUTY)
+    setup_render(1600, 1800, transparent=True, view=BEAUTY)
     render(os.path.join(OUT, f'dark34_{FINISH}.png'))
 INSET = 0.95 + BEZEL                         # flat glass edge + black border
 SCREEN_W, SCREEN_H, SCREEN_R = W - 2 * INSET, H - 2 * INSET, R_CORNER - INSET
