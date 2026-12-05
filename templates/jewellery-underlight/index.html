@@ -7,7 +7,7 @@
 <meta name="description" content="Underlight is a Singapore jewellery house that cuts and sets stones for the light they throw, and shows them by appointment under one lamp.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src 'self' blob:; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="theme-color" content="#F6F6F3">
+<meta name="theme-color" content="#1C2230">
 <meta name="color-scheme" content="light">
 <link rel="canonical" href="https://templates.thornburystudio.com/templates/jewellery-underlight/">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
@@ -21,7 +21,7 @@
 <meta property="og:image" content="https://templates.thornburystudio.com/templates/jewellery-underlight/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A single cut stone resting on white paper with its shadow, beside the line Jewellery cut for the light it throws.">
+<meta property="og:image:alt" content="Two diamond rings turning on a black mirror, beside the line Jewellery cut for the light it throws.">
 <meta property="og:locale" content="en_SG">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Underlight — Jewellery cut for the light it throws.">
@@ -47,11 +47,11 @@
 }
 </script>
 </head>
-<body>
+<body class="page-home">
 <a class="skip" href="#main">Skip to content</a>
 <canvas class="light" aria-hidden="true"></canvas>
 
-<header class="top">
+<header class="top top--light">
   <a class="mark" href="index.html" aria-label="Underlight, home">UNDERLIGHT</a>
   <nav class="nav" aria-label="Main">
     <a href="band.html">The Band</a>
@@ -61,20 +61,19 @@
 
 <main id="main">
 
-  <section class="fall" id="fall" aria-labelledby="fall-h">
-    <picture>
-      <source media="(max-aspect-ratio: 10/11) and (max-width: 900px)" srcset="img/fall-720.avif" type="image/avif">
-      <source media="(max-aspect-ratio: 10/11) and (max-width: 900px)" srcset="img/fall-720.webp" type="image/webp">
-      <source srcset="img/fall-1920.avif" type="image/avif">
-      <img class="fall__still" src="img/fall-1920.webp" alt="" width="1920" height="1080" decoding="async">
-    </picture>
-    <video class="fall__film" muted playsinline preload="none" aria-hidden="true" tabindex="-1"
-      data-stone="0.52,0.62" data-r="0.13" data-n="140" data-flat="0.5" data-aspect="1.7778"
-      data-wide="0.52,0.62,0.13" data-tall="0.47,0.63,0.16"></video>
-    <h1 class="fall__head display" id="fall-h">Jewellery cut for the light it&nbsp;throws.</h1>
-    <div class="fall__foot">
-      <p>Underlight cuts and sets stones in Singapore, and shows them by appointment, under one lamp.</p>
-      <button class="tilt" type="button" hidden>Tilt to move the light</button>
+  <section class="hero" id="hero" aria-labelledby="hero-h">
+    <div class="hero__stones">
+      <picture>
+        <source media="(max-width: 760px)" srcset="img/stones-720.avif" type="image/avif">
+        <source media="(max-width: 760px)" srcset="img/stones-720.webp" type="image/webp">
+        <source srcset="img/stones-1080.avif" type="image/avif">
+        <img class="hero__still" src="img/stones-1080.webp" alt="Two diamond rings, an oval and an emerald cut, turning slowly on a black mirror; colour flashes in the stones as they turn." width="1080" height="1080" fetchpriority="high" decoding="async">
+      </picture>
+      <video class="hero__film" muted playsinline loop preload="none" aria-hidden="true" tabindex="-1"></video>
+    </div>
+    <h1 class="hero__head display" id="hero-h">Jewellery cut for the light it&nbsp;throws.</h1>
+    <div class="hero__foot">
+      <p>Underlight cuts and sets stones in Singapore, and shows them by appointment, under one&nbsp;lamp.</p>
     </div>
   </section>
 

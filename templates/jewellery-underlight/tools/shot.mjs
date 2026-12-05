@@ -109,7 +109,7 @@ if (only.includes('index')) {
   await shot('01-falling');
   await sleep(2600);
   out.pages.index = await audit();
-  out.pages.index.fall = await evaluate(`(() => { const v = document.querySelector('.fall__film'); return { t: v.currentTime, ended: v.ended, src: v.currentSrc.split('/').pop(), still: document.querySelector('.fall').classList.contains('is-still') }; })()`);
+  out.pages.index.hero = await evaluate(`(() => { const v = document.querySelector('.hero__film'); return { t: +v.currentTime.toFixed(2), paused: v.paused, src: v.currentSrc.split('/').pop(), playing: document.querySelector('.hero').classList.contains('is-playing') }; })()`);
   out.pages.index.light0 = await light();
   await shot('02-landed');
   if (!vp.mobile) {

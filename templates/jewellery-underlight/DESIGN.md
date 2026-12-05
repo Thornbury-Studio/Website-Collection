@@ -11,9 +11,9 @@ This project inherits C:\School\Personal\Company\DESIGN-SYSTEM\DARK.md. Below ar
 **The unstated need behind "a masterpiece to get people looking".** A still photograph cannot sparkle. Sparkle only exists while the light or the eye is moving, so every jeweller online is reduced to the same dead, white, glossy picture. What makes a stranger stop scrolling is light that moves on their own screen because they moved. And the deeper need: nobody can judge a stone through a screen, so the house's honest answer is not a cart but a private viewing under one lamp. The site sells the viewing.
 
 **How the concept carries every page.**
-- Landing (`index.html`): a real stone falls onto the white page and comes to rest with its real shadow. Its fire scatters across the screen and follows the pointer (phone: tilt, after an explicit tap). Scrolling walks you into the stone's shadow, where the same light turns into caustics.
-- Product (`band.html`): one real ring, The Band. The pointer is the lamp; moving it walks the fire round the stones. Scroll turns the ring through real photographs taken from different angles.
-- Third page (`viewing.html`): the private viewing. A dark room and one lamp; the pointer is the lamp, and it reveals the ring photograph only where its light falls. The enquiry is a plain `mailto:` link.
+- Landing (`index.html`): real diamonds turning slowly on a black mirror, the fire in the stones caught in camera. The footage's black is screened into the page's slate, so the stones sit in the page. Move a pointer across them and they turn with your hand; let go and they carry on. Scrolling then walks you into a stone's shadow, where the light it throws gathers into caustics.
+- Product (`band.html`): one real ring, The Band, lying on the page with its real shadow. The pointer is the lamp; moving it walks the fire round the stones. Scroll then shows the same band under three other lights, each new photograph sweeping in across the last the way a lamp moves across a table, and the reason a band set all the way round always has a stone facing the light.
+- Third page (`viewing.html`): the private viewing. A dark room and one lamp; the pointer (or a finger) is the lamp, and the room is lit only where its pool falls. Left alone, the lamp sways slowly over the ring. How a viewing works is told as prose, not numbered steps. The enquiry is a plain `mailto:` link.
 
 **What it must never become.** A shop. No cart, no prices invented on the page, no counters, no numbered steps, no feature grid. The light effects are the decoration; nothing else is.
 
@@ -37,7 +37,7 @@ Spectral colour exists only as light drawn by the WebGL layer (red through viole
 
 - **Spectral** (Production Type, SIL OFL 1.1, no Reserved Font Name) for display and body. Weight 200 for display, 300 for reading, 300 italic for the few spoken lines. It is a screen-first serif with sharp, small serifs that read like facet edges at large sizes.
 - **Instrument Sans** (variable, SIL OFL 1.1) for the wordmark (wide-tracked capitals) and small labels only.
-- Display: `clamp(2.6rem, 6.4vw, 6.2rem)`, line-height 1.02, tracking -0.01em. Body: 1.125rem / 1.6, max 34em. Labels: Instrument Sans 0.75rem, tracking 0.22em, uppercase.
+- Display: `clamp(2.5rem, 5.6vw, 5.4rem)`, line-height 1.02, tracking -0.012em, balanced wrapping. Body: 1.125rem / 1.6, max 34em. Labels and links: Instrument Sans 0.75-0.8125rem, tracking 0.14-0.22em, uppercase.
 - Never centred hero headlines in a sans; never Inter, Roboto or Space Grotesk.
 
 ## Layout & Spacing
@@ -57,16 +57,16 @@ There are no drop shadows, cards or glass. Depth comes from three layers only:
 ## Components & States
 
 - **Wordmark**: UNDERLIGHT in Instrument Sans, 0.32em tracking. Top left, links home.
-- **Nav**: three text links. Current page underlined with a 1 px rule. Focus: 2 px `--shadow` outline offset 4 px (on shadow: `--on-shadow`).
-- **Light switch** (phone): a text button "Let the stone follow your hand" that asks for motion permission where the browser needs it. Without it the light drifts slowly on its own.
-- **Enquiry**: `mailto:` links with a prefilled subject. No forms, no backend.
+- **Nav**: two text links (The Band, A viewing); the wordmark is the way home. Current page underlined with a 1 px rule. Focus: 2 px outline in the current text colour, offset 4 px.
+- **Tilt button** (phones whose browser asks permission for motion, i.e. iOS Safari): a text button "Tilt to move the light" on the landing and viewing heroes. Elsewhere tilt is used without asking; without it the lamp follows the last touch and drifts slowly on its own.
+- **Enquiry**: `mailto:` links with a prefilled subject (and on the band and viewing pages a short prefilled body). No forms, no backend. One outlined button per page, the rest are text links.
 - **Touch targets**: at least 44 × 44 px.
-- **Reduced motion**: no video playback (landed frames are shown as stills), no Lenis, no scroll-scrubbing. The light layer draws one still scatter of fire per stone so the story still reads.
+- **Reduced motion**: no video playback (landed frames are shown as stills), no Lenis, no scroll-scrubbing, no sticky scenes. The shadow scene shows its settled frame with both lines of copy; the band's three lights sit side by side; the viewing lamp stays still on the ring. The light layer draws one still scatter of fire per stone so the story still reads.
 
 ## Do's and Don'ts
 
 - Do let every effect be light a real stone could throw. Don't add UI animation that is not light.
-- Do keep every number true: the only numbers are optics constants. Don't add counters, step numbers, stats or scroll percentages.
+- Do keep every number true: optics constants, the karat of gold and what it means, the sun's apparent size, and the count of photographs shown. Don't add counters, step numbers, stats or scroll percentages.
 - Do use only real footage and photographs (Pexels licence, credited in IMAGE-CREDITS.md). Don't generate, model or draw a ring, a pendant or a cut stone in WebGL, SVG or canvas.
 - Do grade footage so its backdrop equals the page colour. Don't put text on ungraded footage.
 - Do render the WebGL layer only while a light source is on screen and something changes; cap DPR at 2 (1.5 on phones); rebuild on `webglcontextrestored`.

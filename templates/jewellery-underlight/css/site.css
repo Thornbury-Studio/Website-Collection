@@ -90,28 +90,31 @@ canvas.light {
 .link::after { content: ""; width: 2.4em; height: 1px; background: currentColor; transition: width 0.4s ease; }
 .link:hover::after { width: 3.6em; }
 
-/* ---- landing: the fall -------------------------------------------------- */
-.fall {
-  position: relative; height: 100svh; min-height: 560px; max-height: 1200px;
-  overflow: hidden; isolation: isolate; background: var(--paper);
+/* ---- landing: the stones turning ------------------------------------------ */
+.page-home { background: var(--shadow); }
+.top--light { color: var(--on-shadow); }
+.hero {
+  position: relative; height: 100svh; min-height: 600px; max-height: 1200px;
+  overflow: hidden; isolation: isolate; background: var(--shadow); color: var(--on-shadow);
 }
-.fall__film, .fall__still {
-  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-  mix-blend-mode: multiply; z-index: 0;
+/* screen: the footage's black becomes the page's slate, its light stays light */
+.hero__stones {
+  --s: min(108svh, 62vw);
+  position: absolute; width: var(--s); height: var(--s);
+  right: calc(var(--m) * 0.6); top: calc(50% - var(--s) * 0.5);
+  mix-blend-mode: screen;
 }
-.fall__film, .fall__still { transform: scale(0.76); transform-origin: 52% 62%; }
-.fall__still { opacity: 0; transition: opacity 0.6s ease; }
-.fall.is-still .fall__still { opacity: 1; }
-.fall__head { position: absolute; z-index: 2; left: var(--m); top: clamp(108px, 19vh, 210px); max-width: 6.6em; }
-.fall__foot {
-  position: absolute; z-index: 2; left: var(--m); right: var(--m); bottom: clamp(20px, 5vh, 48px);
-  display: flex; justify-content: space-between; align-items: flex-end; gap: 24px;
-}
-.fall__foot p { max-width: 21em; font-size: 1rem; line-height: 1.5; }
+.hero__still, .hero__film { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hero__film { opacity: 0; transition: opacity 0.8s ease; }
+.hero.is-playing .hero__film { opacity: 1; }
+.hero__head { position: absolute; z-index: 2; left: var(--m); top: clamp(120px, 24vh, 240px); max-width: 6.4em; }
+.hero__foot { position: absolute; z-index: 2; left: var(--m); bottom: clamp(28px, 7vh, 72px); }
+.hero__foot p { max-width: 21em; font-size: 1rem; line-height: 1.55; color: var(--on-shadow-2); }
 .tilt {
-  appearance: none; border: 1px solid currentColor; background: transparent; color: inherit;
-  min-height: 44px; padding: 0 18px; border-radius: 0;
-  font: 500 0.75rem/1 var(--sans); letter-spacing: 0.16em; text-transform: uppercase; cursor: pointer;
+  appearance: none; border: 0; background: transparent; color: inherit;
+  min-height: 44px; padding: 0; border-radius: 0;
+  font: italic 300 1rem/1.4 var(--serif); text-decoration: underline; text-underline-offset: 0.25em; text-decoration-thickness: 1px;
+  cursor: pointer; opacity: 0.8;
 }
 .tilt[hidden] { display: none; }
 
@@ -127,7 +130,7 @@ canvas.light {
 .under.is-rolling .under__film { opacity: 1; }
 .under__shade {
   position: absolute; inset: 0; z-index: 2; pointer-events: none;
-  background: linear-gradient(100deg, var(--shadow) 0%, rgba(28, 34, 48, 0.86) 30%, rgba(28, 34, 48, 0) 62%);
+  background: linear-gradient(100deg, var(--shadow) 0%, rgba(28, 34, 48, 0.92) 36%, rgba(28, 34, 48, 0) 66%);
   opacity: var(--shade, 0.9);
 }
 
@@ -313,12 +316,12 @@ body.is-dark { background: var(--shadow); }
   body { font-size: 1.0625rem; }
   .nav { gap: 18px; }
   .nav a { letter-spacing: 0.14em; }
-  .fall__head { top: 104px; max-width: 8.6em; }
-  .fall__film, .fall__still { transform: scale(0.9); transform-origin: 47% 63%; }
-  .fall__foot { flex-direction: column; align-items: flex-start; gap: 14px; }
-  .fall__foot p { font-size: 0.9375rem; max-width: 19em; }
+  .hero__stones { --s: 108vw; right: auto; left: -4vw; top: calc(50% - var(--s) * 0.42); }
+  .hero__head { top: 100px; max-width: 8.6em; }
+  .hero__foot { right: var(--m); }
+  .hero__foot p { font-size: 0.9375rem; max-width: 19em; }
   .under__copy { width: auto; right: var(--m); top: auto; bottom: 0; height: 58%; transform: none; }
-  .under__shade { background: linear-gradient(0deg, var(--shadow) 0%, rgba(28, 34, 48, 0.9) 46%, rgba(28, 34, 48, 0) 78%); }
+  .under__shade { background: linear-gradient(0deg, var(--shadow) 0%, rgba(28, 34, 48, 0.95) 52%, rgba(28, 34, 48, 0) 86%); }
   .beat { top: 0; transform: none; }
   .optics__grid > h2 { grid-column: 1 / -1; grid-row: 1; }
   .optics__grid > .optics__text { grid-column: 1 / -1; grid-row: 2; }
@@ -331,7 +334,7 @@ body.is-dark { background: var(--shadow); }
   .lights__copy { grid-column: 1; grid-row: 1; }
   .lights__copy .h2 { font-size: 1.85rem; }
   .lights__copy .lede { font-size: 1rem; }
-  .lights__frame { grid-column: 1; grid-row: 2; width: min(66vw, 44vh); justify-self: start; }
+  .lights__frame { grid-column: 1; grid-row: 2; width: min(78vw, 48vh); justify-self: center; }
   .lights.is-static .lights__frame, .lights:not(.is-scrubbed) .lights__frame { grid-template-columns: minmax(0, 1fr); }
   .size__grid > .size__img { grid-column: 1 / -1; grid-row: 1; }
   .size__grid > h2 { grid-column: 1 / -1; grid-row: 2; }

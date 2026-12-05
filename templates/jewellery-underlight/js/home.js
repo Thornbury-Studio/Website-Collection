@@ -1,48 +1,70 @@
-/* Landing: the stone falls onto the page, then the scroll walks you into its shadow. */
+/* Landing: real stones turning under one light; move across them and they turn
+   with your hand. Then the scroll walks you into a stone's shadow. */
 (function () {
   'use strict';
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   var portrait = window.innerHeight > window.innerWidth * 1.1 && window.innerWidth <= 900;
   var conn = navigator.connection || {};
   var saveData = !!conn.saveData;
   var Light = window.Light || { ignite: function () {}, douse: function () {}, rescan: function () {} };
 
-  /* the cut for this screen, and where its stones are */
-  var fall = document.getElementById('fall');
-  var film = fall.querySelector('.fall__film');
+  /* where the stones sit in the shadow scene, for this screen's crop */
   var under = document.getElementById('under');
   var stage = under.querySelector('.under__stage');
-  [film, stage].forEach(function (el) {
-    el.setAttribute('data-stone', el.getAttribute(portrait ? 'data-tall' : 'data-wide'));
-    el.setAttribute('data-aspect', portrait ? '0.5625' : '1.7778');
-  });
+  stage.setAttribute('data-stone', stage.getAttribute(portrait ? 'data-tall' : 'data-wide'));
+  stage.setAttribute('data-aspect', portrait ? '0.5625' : '1.7778');
   Light.rescan();
 
-  /* --- the fall ------------------------------------------------------- */
-  var LAND = 1.3;                       // seconds into the clip: the stone meets the paper
-  var lit = false;
-  function light() { if (lit) return; lit = true; Light.ignite(film, 1500); }
-  function still() { fall.classList.add('is-still'); light(); }
+  /* --- the stones ------------------------------------------------------ */
+  var hero = document.getElementById('hero');
+  var film = hero.querySelector('.hero__film');
+  var TURN = [0.2, 6.6];                 // seconds of the clip in which the stones turn one way
+  var FPS = 30;
 
-  if (reduced) {
-    still();
-  } else {
-    var watchFrames = function () {
-      if (film.currentTime >= LAND) { light(); return; }
-      if ('requestVideoFrameCallback' in film) film.requestVideoFrameCallback(watchFrames);
-      else requestAnimationFrame(watchFrames);
-    };
-    film.addEventListener('playing', watchFrames, { once: true });
-    film.addEventListener('ended', light);
-    film.addEventListener('error', still, { once: true });
-    var go = function () {
+  if (!reduced && !saveData) {
+    var start = function () {
       film.preload = 'auto';
-      film.src = portrait ? 'video/fall-720.mp4' : 'video/fall-1920.mp4';
+      film.src = window.innerWidth <= 760 ? 'video/stones-720.mp4' : 'video/stones-1080.mp4';
+      film.addEventListener('playing', function () { hero.classList.add('is-playing'); }, { once: true });
       var p = film.play();
-      if (p && p.catch) p.catch(still);
+      if (p && p.catch) p.catch(function () { /* the still stays */ });
     };
-    /* after first paint: the page is white and readable before any video */
-    requestAnimationFrame(function () { requestAnimationFrame(function () { window.setTimeout(go, 200); }); });
+    /* after first paint: the still is already there, the film follows */
+    requestAnimationFrame(function () { requestAnimationFrame(function () { window.setTimeout(start, 250); }); });
+
+    /* a hand moving across the stones turns them; let go and they carry on */
+    if (fine) {
+      var aim = -1, shown = -1, idle = 0, raf = 0;
+      var step = function () {
+        raf = 0;
+        if (aim < 0 || film.readyState < 2) return;
+        if (shown < 0) shown = film.currentTime;
+        shown += (aim - shown) * 0.16;
+        var want = Math.round(shown * FPS) / FPS + 0.001;
+        if (!film.seeking && Math.abs(film.currentTime - want) > 0.5 / FPS) film.currentTime = want;
+        if (Math.abs(aim - shown) > 0.004) raf = requestAnimationFrame(step);
+      };
+      hero.addEventListener('pointermove', function (e) {
+        if (film.readyState < 2) return;
+        var b = hero.getBoundingClientRect();
+        var f = Math.min(1, Math.max(0, (e.clientX - b.left) / b.width));
+        aim = TURN[0] + f * (TURN[1] - TURN[0]);
+        if (!film.paused) { film.pause(); shown = film.currentTime; }
+        window.clearTimeout(idle);
+        idle = window.setTimeout(function () { aim = -1; shown = -1; film.play().catch(function () {}); }, 1600);
+        if (!raf) raf = requestAnimationFrame(step);
+      }, { passive: true });
+    }
+
+    /* off screen, the film rests */
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) {
+        if (!film.src) return;
+        if (es[0].isIntersecting) { if (film.paused) film.play().catch(function () {}); }
+        else film.pause();
+      }).observe(hero);
+    }
   }
 
   /* --- under the stone ------------------------------------------------ */

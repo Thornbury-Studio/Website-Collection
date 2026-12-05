@@ -14,6 +14,18 @@ The raw downloads are not in this repository. `tools/grade.py` and
 `tools/photos.py` rebuild every file below from the originals
 (`https://www.pexels.com/download/video/<id>/`, and the photo pages below).
 
+## Footage — Kat IE (@kat-ie-2156765516), published 2025-10-19
+
+| Used as | Pexels ID | Pexels title | Source |
+|---|---|---|---|
+| `video/stones-*.mp4`, `img/stones-*` (the landing hero: two rings turning on a black mirror; colour kept, blacks set to black, loop crossfaded; `tools/stones.py`) | 34369898 | Elegant Diamond Rings Reflecting Light | https://www.pexels.com/video/elegant-diamond-rings-reflecting-light-34369898/ |
+
+The Pexels page carries no AI, 3D or render label. Frame by frame at full
+size the claws hold their shape through the turn, hallmarks are stamped inside
+both bands, and the colour flashes move with the facets: a real turntable
+shoot. The page calls them diamond rings; nothing on this site says they are
+Underlight's.
+
 ## Footage — Hanna Pad (@anna-nekrashevich), uploaded 2021-06-27
 
 The stones in this footage are cut display stones, not diamonds. The copy
@@ -21,7 +33,6 @@ never says otherwise.
 
 | Used as | Pexels ID | Pexels title | Source |
 |---|---|---|---|
-| `video/fall-*.mp4`, `img/fall-*` (the stone that falls onto the landing page; 0–3.0 s, backdrop divided by a clean plate of the same shot) | 8516678 | A Grayscale Mockup of a Variety of Diamonds | https://www.pexels.com/video/a-grayscale-mockup-of-a-variety-of-diamonds-8516678/ |
 | `video/under-*.mp4`, `img/under-*` (the scene inside the shadow; 0.3–6.6 s, graded to the two page colours) | 8516639 | A Black and White Mockup of a Variety of Diamonds | https://www.pexels.com/video/a-black-and-white-mockup-of-a-variety-of-diamonds-8516639/ |
 
 ## Photographs — Jana Kukebal (@JanaKukebal), uploaded 2025-02-03

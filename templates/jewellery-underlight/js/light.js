@@ -75,7 +75,7 @@
       var wide = r() < 0.18;
       data[o] = (r() - 0.5) * (wide ? 3.6 : 1.7);               // angle off the fan centre
       data[o + 1] = kind === 1 ? 0.5 + r() * 2.2                 // caustics stay close
-        : (r() < 0.2 ? 3.5 + r() * 6.5 : 0.85 + Math.pow(r(), 1.5) * 3.2); // distance, in radii
+        : (r() < 0.16 ? 2.6 + r() * 2.6 : 0.85 + Math.pow(r(), 1.5) * 2.6); // distance, in radii
       data[o + 2] = 3 + r() * 11;                                // how fast it scintillates
       data[o + 3] = r() * 6.2832;                                // phase
       data[o + 4] = r() < 0.35 ? 0.03 + r() * 0.05 : 0.07 + Math.pow(r(), 1.4) * 0.26; // length, in radii
@@ -170,8 +170,8 @@
     '  float vis = smoothstep(0.34, 0.95, s);',
     '  vI = vis * (0.5 + 0.5 * aB.z) * smoothstep(0.0, 0.3, uIgnite);',
     '  vBlob = (uMode > 0.5 && aB.w < 0.42) ? 1.0 : 0.0;',
-    '  float len = max(uR * aB.x * (0.7 + 0.5 * aA.y / 3.0), 3.0 * uPx);',
-    '  float wid = max(len * aB.y, 1.1 * uPx);',
+    '  float len = max(uR * aB.x * (0.7 + 0.5 * aA.y / 3.0), 7.0 * uPx);',
+    '  float wid = max(len * aB.y, 1.4 * uPx);',
     '  if (vBlob > 0.5) { len = max(uR * (0.045 + 0.09 * aB.z), 4.0 * uPx); wid = len * 0.6; vI *= 1.9; c = uCenter + dir * d * 0.55; }',
     '  vPad = uMode > 0.5 ? 3.0 : 2.2;',
     '  vec2 corner = vec2(float(gl_VertexID & 1) * 2.0 - 1.0, float((gl_VertexID >> 1) & 1) * 2.0 - 1.0);',
