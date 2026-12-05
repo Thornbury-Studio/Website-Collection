@@ -36,7 +36,6 @@ on every page.
 | `img/streaks-*` | 30541174 | Elegant Gold and Diamond Ring Close-Up | https://www.pexels.com/photo/elegant-gold-and-diamond-ring-close-up-30541174/ |
 | `img/oval-*` | 30541178 | Elegant Gold and Diamond Ring on Display | https://www.pexels.com/photo/elegant-gold-and-diamond-ring-on-display-30541178/ |
 | `img/band-discs-*` | 30541184 | Elegant Diamond and Gold Ring on Abstract Background | https://www.pexels.com/photo/elegant-diamond-and-gold-ring-on-abstract-background-30541184/ |
-| `img/table-*` | 30541169 | Elegant Gold and Diamond Wedding Rings Display | https://www.pexels.com/photo/elegant-gold-and-diamond-wedding-rings-display-30541169/ |
 | `img/turn-floor-*` | 30541177 | Elegant Gold and Diamond Rings on Textured Surface | https://www.pexels.com/photo/elegant-gold-and-diamond-rings-on-textured-surface-30541177/ |
 | `img/turn-discs-*` | 30541186 | Luxury Diamond and Gold Rings on Reflective Surface | https://www.pexels.com/photo/luxury-diamond-and-gold-rings-on-reflective-surface-30541186/ |
 | `img/turn-upright-*` | 30541188 | Elegant Gold and Diamond Jewelry Rings | https://www.pexels.com/photo/elegant-gold-and-diamond-jewelry-rings-30541188/ |
