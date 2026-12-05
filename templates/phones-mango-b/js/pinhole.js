@@ -11,6 +11,11 @@
   const panel = cv.parentElement, bar = panel.querySelector('.lab-scale i'), trueLab = panel.querySelector('.lab-true');
   const MOON_R = 1.035, PX_MM = 96 / 25.4;
   let w = 0, h = 0, dpr = 1, plaster = null, sun = document.createElement('canvas'), queued = false, sayT = 0;
+  // the other gaps in the same canopy: higher and lower (bigger and smaller pictures), wider and narrower (softer and
+  // sharper), all bitten the same way. [x, y, height factor, gap factor, brightness]
+  const field = [];
+  { let s = 5; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+    for (let i = 0; i < 34; i++) field.push([rnd(), rnd(), 0.5 + rnd() * 1.0, 0.25 + rnd() * 2.2, 0.3 + rnd() * 0.45]); }
 
   function overlap(d, r1, r2) {
     if (d >= r1 + r2) return 0;
@@ -67,15 +72,25 @@
     }
     // stamp it once per point of the gap (a Vogel spiral fills the disc evenly)
     ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.drawImage(plaster, 0, 0);
-    const N = gr < 1 ? 1 : Math.min(90, Math.max(12, Math.round(gr * 1.4)));
     const bright = Math.min(1, 0.45 + 0.55 * Math.min(1, (G / D) * 5));
-    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = bright / N * 0.92;
-    const cx = cv.width / 2 - S / 2, cy = cv.height * 0.47 - S / 2;
-    for (let i = 0; i < N; i++) {
-      const r = gr * Math.sqrt((i + 0.5) / N), a = i * 2.39996;
-      ctx.drawImage(sun, cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+    const mx = cv.width / 2, my = cv.height * 0.47;
+    const spot = (x, y, k, gap, alpha, most) => {
+      const n = gap < 1 ? 1 : Math.min(most, Math.max(6, Math.round(gap * 1.4))), size = S * k;
+      ctx.globalAlpha = alpha / n;
+      for (let i = 0; i < n; i++) { const r = gap * Math.sqrt((i + 0.5) / n), a = i * 2.39996; ctx.drawImage(sun, x - size / 2 + Math.cos(a) * r, y - size / 2 + Math.sin(a) * r, size, size); }
+    };
+    ctx.globalCompositeOperation = 'lighter';
+    for (const [fx, fy, k, gk, al] of field) {          // the rest of the ground, kept clear of the one being measured
+      const x = fx * cv.width, y = fy * cv.height, gap = gr * gk + R * 0.03;
+      if (Math.hypot(x - mx, y - my) < R * (1 + k) + gr + gap + 6 * dpr) continue;
+      spot(x, y, k, gap, al * bright * 0.8, 24);
     }
+    spot(mx, my, 1, gr, bright * 0.92, 90);
     ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+    if (E < 1) {                                        // a thin ring marks the spot the readout describes
+      ctx.strokeStyle = 'rgba(246, 236, 220, 0.4)'; ctx.lineWidth = dpr; ctx.setLineDash([3 * dpr, 4 * dpr]);
+      ctx.beginPath(); ctx.arc(mx, my, R + gr + 9 * dpr, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+    }
     oH.textContent = `${H} m`; oG.textContent = `${G} mm`; oE.textContent = `${Math.round(E * 100)}%`;
     clearTimeout(sayT);
     sayT = setTimeout(() => {
