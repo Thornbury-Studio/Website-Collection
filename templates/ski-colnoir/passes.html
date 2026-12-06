@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Passes — Col Noir | Day Passes Priced by the Bulletin</title>
-<meta name="description" content="Buy a Col Noir day pass: seven days ahead, each priced with its own forecast bulletin. Storm days say so before you pay. Passes live in your on-device wallet.">
+<title>Lift passes — Col Noir | Day lift passes for the next 7 days</title>
+<meta name="description" content="Buy a Col Noir day lift pass for any of the next seven days. Each day shows the expected avalanche danger, snow and wind, and windy days cost less.">
 <meta name="robots" content="index, follow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; script-src 'self'; base-uri 'self'; form-action 'self';">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -14,8 +14,8 @@
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Col Noir">
-<meta property="og:title" content="Passes — Col Noir">
-<meta property="og:description" content="Seven days ahead, each priced with its own forecast bulletin. Storm days say so before you pay.">
+<meta property="og:title" content="Lift passes — Col Noir">
+<meta property="og:description" content="Day lift passes for the next seven days. Each day shows the expected conditions and its price.">
 <meta property="og:url" content="https://templates.thornburystudio.com/templates/ski-colnoir/passes.html">
 <meta property="og:image" content="https://templates.thornburystudio.com/templates/ski-colnoir/img/still-liftline.webp">
 <meta name="twitter:card" content="summary_large_image">
@@ -27,46 +27,49 @@
 </head>
 <body>
 
-<a class="skip" href="#buy">Skip to the pass desk</a>
+<a class="skip" href="#buy">Skip to buying a pass</a>
 
 <header class="mast">
   <div class="mast-in">
     <a class="mark" href="index.html" aria-label="Col Noir home">
       <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26 L13 8 L19 19 L23 12 L28 26 Z" fill="currentColor"/><path d="M13 8 L16 14 L11 14 Z" fill="#d8272c"/></svg>
-      <span><b>Col Noir</b><small>1 840 – 3 260 M</small></span>
+      <span><b>Col Noir</b></span>
     </a>
     <nav class="mnav" aria-label="Site">
-      <a href="index.html">Bulletin</a>
-      <a href="terrain.html">Terrain</a>
-      <a href="passes.html" aria-current="page">Passes</a>
+      <a href="index.html">Today</a>
+      <a href="terrain.html">Ski areas</a>
+      <a href="passes.html" aria-current="page">Lift passes</a>
     </nav>
     <button class="snd" type="button" aria-pressed="false">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h3M5.5 8c2.5 0 3-4 5.5-4M5.5 8c2.5 0 3 4 5.5 4M11.5 8h3"/></svg>
-      <span class="snd-label">Wind off</span>
+      <span class="snd-label">Wind sound off</span>
     </button>
   </div>
 </header>
 
 <div class="issue">
-  <span>Pass desk · gates open <b>08:30</b></span>
-  <span>Wind-hold refunds are automatic — the gate knows</span>
+  <span>Lifts run <b>08:30 to 16:00</b></span>
+  <span>If wind stops more than half the lifts on your day, you get your money back automatically</span>
 </div>
 
 <main>
-  <section class="band" style="height: clamp(280px, 44svh, 460px);" aria-label="The lift line">
-    <video data-src="video/piste.mp4" muted playsinline loop preload="none" poster="img/poster-piste.webp"></video>
-    <p class="band-quote rise">Every day is priced<br>with its own weather.</p>
-    <p class="fig">Fig. 7 <span class="sep">///</span> TS Forêt line, 10:05</p>
+  <section class="band" style="height: clamp(300px, 46svh, 480px);" aria-label="A groomed run on a sunny morning">
+    <div class="band-bg"><video data-src="video/piste.mp4" muted playsinline loop preload="none" poster="img/poster-piste.webp" aria-hidden="true"></video></div>
+    <svg class="ridge-far" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60 L120 40 L260 52 L400 20 L520 44 L650 10 L760 38 L900 16 L1040 46 L1200 22 L1320 40 L1440 30 L1440 100 L0 100 Z"/></svg>
+    <div class="ridge-near">
+      <svg viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 32 L180 27 L320 34 L470 30 L560 18 L640 24 L720 6 L790 21 L880 14 L960 29 L1080 22 L1180 35 L1300 24 L1440 30 L1440 100 L0 100 Z"/></svg>
+      <p class="band-cap" id="capPrice">A day lift pass costs <b>CHF 72</b> for an adult, less on windy days</p>
+    </div>
+    <div class="band-fg"><p class="band-quote rise">Every day is priced<br>by its weather.</p></div>
   </section>
 
   <div class="report" id="buy" style="padding-top: clamp(30px, 5vh, 56px);">
     <div class="sect-head">
-      <span class="sect-no">DESK</span>
-      <h1 class="sect-title">Day passes</h1>
-      <span class="sect-aside">Forecast bulletins · next seven days</span>
+      <h1 class="sect-title">Day lift passes</h1>
+      <span class="sect-aside">One pass = all seven lifts for one day</span>
     </div>
 
-    <p class="prose rise" style="margin-bottom: 26px;">Pick a day. Each carries its <strong>forecast bulletin</strong> — danger, fresh snow, wind — computed the same way the morning report is. A day the wind will likely hold the top cables is priced down and says why. If the mountain closes more than half its lifts on your day, the gate refunds you before you ask.</p>
+    <p class="prose rise" style="margin-bottom: 26px;">Choose a day in the next week. Each day shows the <strong>expected conditions</strong> (avalanche danger, new snow and wind) and that day’s price for one adult. When strong wind will probably stop the top lifts, the pass costs less and the day says why.</p>
 
     <div class="day-strip rise" id="dayStrip" role="group" aria-label="Choose your day"></div>
 
@@ -82,16 +85,16 @@
         <span class="field-err" aria-live="polite"></span>
       </div>
       <div class="field">
-        <label id="pfCatL" for="pfCat">Category</label>
+        <label id="pfCatL" for="pfCat">Type of pass</label>
         <select id="pfCat">
-          <option value="adult">Adult — full rate</option>
-          <option value="youth">Youth 8–17 — ×0.6</option>
-          <option value="dawn">Dawn patrol 08:30–11:00 — ×0.55</option>
+          <option value="adult">Adult, full day</option>
+          <option value="youth">Age 8 to 17, full day (40% off)</option>
+          <option value="dawn">Morning only, 08:30 to 11:00 (45% off)</option>
         </select>
         <span class="field-err"></span>
       </div>
       <div class="field">
-        <label id="pfQtyL">Passes</label>
+        <label id="pfQtyL">How many passes</label>
         <div class="count" role="group" aria-labelledby="pfQtyL">
           <button type="button" data-d="-1" aria-label="One fewer" disabled>−</button>
           <output id="pfQty">1</output>
@@ -101,18 +104,17 @@
       </div>
       <div class="field">
         <span class="field-err"></span>
-        <button class="btn" type="submit" id="pfGo">Issue — CHF —</button>
+        <button class="btn" type="submit" id="pfGo">Buy for CHF —</button>
       </div>
     </form>
 
     <p class="noted" id="passNoted" hidden></p>
 
     <div class="sect-head" style="margin-top: clamp(50px, 8vh, 90px);">
-      <span class="sect-no">WALLET</span>
       <h2 class="sect-title">Your passes</h2>
-      <span class="sect-aside" id="walletAside">Stored on this device</span>
+      <span class="sect-aside" id="walletAside">Saved in this browser</span>
     </div>
-    <p class="prose rise" id="walletEmpty">Nothing here yet. A pass you issue lives on this device and draws itself above — show it at the gate, or release it for an instant refund.</p>
+    <p class="prose rise" id="walletEmpty">No passes yet. A pass you buy is saved in this browser and shows up here. Show it at the lift gate, or cancel it for a full refund.</p>
     <div class="wallet" id="wallet"></div>
   </div>
 </main>
@@ -120,17 +122,17 @@
 <footer class="foot">
   <p class="foot-brand">Col Noir · the mountain, reported honestly</p>
   <nav class="foot-nav" aria-label="Footer">
-    <a href="index.html">Bulletin</a>
-    <a href="terrain.html">Terrain</a>
-    <a href="mailto:bulletin@colnoir.example">Bulletin desk</a>
+    <a href="index.html">Today</a>
+    <a href="terrain.html">Ski areas</a>
+    <a href="mailto:bulletin@colnoir.example">Email the ski patrol</a>
   </nav>
-  <p class="foot-fine">Bulletin issued daily 08:00 · valid to 17:00 · ride what you can read</p>
+  <p class="foot-fine">A new mountain report every morning at 08:00, valid until 17:00</p>
 </footer>
 
 <nav class="subnav-mobile" aria-label="Site">
-  <a href="index.html">Bulletin</a>
-  <a href="terrain.html">Terrain</a>
-  <a href="passes.html" aria-current="page">Passes</a>
+  <a href="index.html">Today</a>
+  <a href="terrain.html">Ski areas</a>
+  <a href="passes.html" aria-current="page">Lift passes</a>
 </nav>
 
 <script src="js/model.js"></script>

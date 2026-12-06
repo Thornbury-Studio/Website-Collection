@@ -73,7 +73,7 @@
     toggles.forEach(function (b) {
       b.setAttribute('aria-pressed', on() ? 'true' : 'false');
       var s = b.querySelector('.snd-label');
-      if (s) s.textContent = on() ? 'Wind on' : 'Wind off';
+      if (s) s.textContent = on() ? 'Wind sound on' : 'Wind sound off';
     });
   }
   U.setSound = function (v) {
@@ -115,6 +115,66 @@
         if (r.top < window.innerHeight && r.bottom > 0) el.classList.add('lit');
       });
     }, 1800);
+  };
+
+  /* plain words for wind: 'N', 56 -> 'Wind from the north, 56 km/h' */
+  U.dirWord = function (d) { return (window.CN && window.CN.DIR_WORDS[d]) || d; };
+  U.windText = function (d, kph) { return 'Wind from the ' + U.dirWord(d) + ', ' + kph + ' km/h'; };
+  /* 1840 -> '1 840' with a narrow no-break space, so a height never wraps mid-number */
+  U.spaced = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); };
+
+  /* layered parallax on the footage bands. Each band has three moving layers:
+     the footage (slowest, lags the page), a far ridge, and a near ridge with
+     the caption and quote (fastest). JS only writes one custom property, --p,
+     from -1 (band entering at the bottom) to 1 (band leaving at the top); the
+     CSS turns it into transforms. Layers are absolutely positioned and
+     oversized in CSS from the first paint, so nothing shifts the layout.
+     Reduced motion: --p is never set and the CSS pins every layer. */
+  U.parallax = function () {
+    var bands = Array.prototype.slice.call(document.querySelectorAll('.band'));
+    if (!bands.length) return;
+    var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var live = [], ticking = false, on = false;
+    function frame() {
+      ticking = false;
+      if (!on) return;
+      var vh = window.innerHeight;
+      live.forEach(function (b) {
+        var r = b.getBoundingClientRect();
+        var p = ((vh - r.top) / (vh + r.height)) * 2 - 1;
+        b.style.setProperty('--p', U.clamp(p, -1, 1).toFixed(4));
+      });
+    }
+    function ask() { if (on && !ticking) { ticking = true; requestAnimationFrame(frame); } }
+    var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        var i = live.indexOf(e.target);
+        if (e.isIntersecting && i === -1) live.push(e.target);
+        else if (!e.isIntersecting && i !== -1) live.splice(i, 1);
+      });
+      ask();
+    }, { rootMargin: '10% 0px 10% 0px' }) : null;
+    function start() {
+      if (on) return;
+      on = true;
+      document.documentElement.classList.add('para');
+      if (io) bands.forEach(function (b) { io.observe(b); }); else live = bands.slice();
+      window.addEventListener('scroll', ask, { passive: true });
+      window.addEventListener('resize', ask);
+      ask();
+    }
+    function stop() {
+      on = false;
+      document.documentElement.classList.remove('para');
+      if (io) io.disconnect();
+      live = [];
+      window.removeEventListener('scroll', ask);
+      window.removeEventListener('resize', ask);
+      bands.forEach(function (b) { b.style.removeProperty('--p'); });
+    }
+    function sync() { if (mq.matches) stop(); else start(); }
+    if (mq.addEventListener) mq.addEventListener('change', sync); else if (mq.addListener) mq.addListener(sync);
+    sync();
   };
 
   /* lazy station video helper */

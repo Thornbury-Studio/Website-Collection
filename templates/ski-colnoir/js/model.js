@@ -24,6 +24,8 @@
   function addDays(d, n) { var x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
 
   var COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+  /* plain words for the compass points, for anything a visitor reads */
+  var DIR_WORDS = { N: 'north', NE: 'north-east', E: 'east', SE: 'south-east', S: 'south', SW: 'south-west', W: 'west', NW: 'north-west' };
 
   /* one raw weather day */
   function weather(date) {
@@ -37,13 +39,13 @@
   }
 
   var LIFTS = [
-    { id: 'tc-colnoir', name: 'TC Col Noir',  kind: 'Gondola · 8p',  base: 1840, top: 2450 },
-    { id: 'ts-foret',   name: 'TS Forêt',     kind: 'Chair · 4p',    base: 1840, top: 2205 },
-    { id: 'ts-combe',   name: 'TS Combe',     kind: 'Chair · 6p',    base: 2210, top: 2760 },
-    { id: 'ts-crete',   name: 'TS Crête',     kind: 'Chair · 4p',    base: 2450, top: 3020 },
-    { id: 'ts-epaule',  name: 'TS L’Épaule',  kind: 'Chair · 4p',    base: 2450, top: 2980 },
-    { id: 'tk-dalles',  name: 'TK Dalles',    kind: 'Draglift',      base: 2600, top: 2840 },
-    { id: 'tb-sommet',  name: 'TB Sommet',    kind: 'Cable car',     base: 3020, top: 3260 }
+    { id: 'tc-colnoir', name: 'Col Noir gondola',  kind: 'Gondola, 8 seats',  base: 1840, top: 2450 },
+    { id: 'ts-foret',   name: 'Forêt chair',     kind: 'Chairlift, 4 seats',    base: 1840, top: 2205 },
+    { id: 'ts-combe',   name: 'Combe chair',     kind: 'Chairlift, 6 seats',    base: 2210, top: 2760 },
+    { id: 'ts-crete',   name: 'Crête chair',     kind: 'Chairlift, 4 seats',    base: 2450, top: 3020 },
+    { id: 'ts-epaule',  name: 'L’Épaule chair',  kind: 'Chairlift, 4 seats',    base: 2450, top: 2980 },
+    { id: 'tk-dalles',  name: 'Dalles drag lift',    kind: 'Drag lift (pulls you uphill on skis)',      base: 2600, top: 2840 },
+    { id: 'tb-sommet',  name: 'Sommet cable car',    kind: 'Cable car',     base: 3020, top: 3260 }
   ];
 
   var SECTORS = [
@@ -111,19 +113,19 @@
     var problems = [];
     if (today.wind > 32 && snow24 > 6) {
       problems.push({
-        kind: 'Wind slab', aspects: leeAspects(today.dirI), above: 2400,
+        kind: 'Wind-blown snow (wind slab)', aspects: leeAspects(today.dirI), above: 2400,
         note: 'Fresh slabs on lee features below ridgelines; triggerable by a single rider where the new snow sits on old hard surfaces.'
       });
     }
     if (wk() < 0.4) {
       problems.push({
-        kind: 'Persistent weak layer', aspects: ['N', 'NE', 'NW'], above: 2600,
+        kind: 'Old weak layer buried deep', aspects: ['N', 'NE', 'NW'], above: 2600,
         note: 'A buried faceted layer from the mid-season dry spell survives on shaded high slopes. Full-depth results remain possible.'
       });
     }
     if (temp.base > 1.5) {
       problems.push({
-        kind: 'Wet loose', aspects: ['SE', 'S', 'SW'], above: 0,
+        kind: 'Wet snow sliding in the afternoon', aspects: ['SE', 'S', 'SW'], above: 0,
         note: 'Afternoon warming destabilises sunlit surface snow. Timing matters more than terrain choice.'
       });
     }
@@ -132,10 +134,10 @@
     var lifts = LIFTS.map(function (L) {
       var windTop = Math.round(today.wind * (0.68 + 0.32 * (L.top - 1840) / 1420));
       var st, why = '';
-      if (dangerHigh >= 5 && L.top > 2400) { st = 'closed'; why = 'Avalanche danger'; }
-      else if (windTop > 62) { st = 'hold'; why = 'Wind ' + windTop + ' km/h at top'; }
-      else if (snow24 > 26 && L.top > 2800) { st = 'delayed'; why = 'Avalanche control until 10:30'; }
-      else { st = 'open'; why = '08:30 – 16:00'; }
+      if (dangerHigh >= 5 && L.top > 2400) { st = 'closed'; why = 'avalanche danger'; }
+      else if (windTop > 62) { st = 'hold'; why = 'wind ' + windTop + ' km/h at the top'; }
+      else if (snow24 > 26 && L.top > 2800) { st = 'delayed'; why = 'avalanche safety work until 10:30'; }
+      else { st = 'open'; why = '08:30 to 16:00'; }
       return { id: L.id, name: L.name, kind: L.kind, base: L.base, top: L.top, state: st, why: why, windTop: windTop };
     });
     var liftById = {};
@@ -155,11 +157,16 @@
     var obs = [];
     var r = mulberry(fnv('colnoir:obs:' + dstr(date)));
     function t(hh, mm) { return (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm; }
-    obs.push({ t: t(5, 45 + Math.floor(r() * 14)), s: 'Patrol', m: 'Summit station reads ' + temp.summit + ' °C, wind ' + today.dir + ' ' + Math.round(today.wind * 1.0) + ' km/h. ' + (snow24 > 0 ? snow24 + ' cm new overnight at the plateau board.' : 'No new snow overnight.') });
-    if (snow24 > 20) obs.push({ t: t(6, 30 + Math.floor(r() * 20)), s: 'Patrol', m: 'Control work scheduled on Face Nord and Couloir Est. Expect detonations between 07:30 and 09:00 — this is normal.' });
-    if (today.wind > 50) obs.push({ t: t(7, 10 + Math.floor(r() * 30)), s: 'Lifts', m: 'Upper cables on wind watch; ' + lifts.filter(function (l) { return l.state === 'hold'; }).map(function (l) { return l.name; }).join(', ') + ' holding until gusts settle.' });
-    if (problems.length) obs.push({ t: t(7, 40 + Math.floor(r() * 15)), s: 'Snow study', m: problems[0].kind + ' confirmed in the ' + problems[0].aspects.join('–') + ' sector' + (problems[0].above ? ' above ' + problems[0].above + ' m' : '') + '. Ratings hold.' });
-    obs.push({ t: t(8, 5 + Math.floor(r() * 20)), s: 'Office', m: 'Bulletin issued. Valid to 17:00. ' + (dangerHigh >= 3 ? 'Read the full text before leaving marked terrain.' : 'A generous day — ride it with both eyes open.') });
+    obs.push({ t: t(5, 45 + Math.floor(r() * 14)), s: 'Patrol', m: 'At the top it is ' + temp.summit + ' °C with wind from the ' + DIR_WORDS[today.dir] + ' at ' + Math.round(today.wind * 1.0) + ' km/h. ' + (snow24 > 0 ? snow24 + ' cm of new snow overnight at mid-mountain.' : 'No new snow overnight.') });
+    if (snow24 > 20) obs.push({ t: t(6, 30 + Math.floor(r() * 20)), s: 'Patrol', m: 'Avalanche safety work on Face Nord and Couloir Est. You may hear controlled explosions between 07:30 and 09:00. This is normal.' });
+    if (today.wind > 50) {
+      var held = lifts.filter(function (l) { return l.state === 'hold'; }).map(function (l) { return l.name; });
+      obs.push({ t: t(7, 10 + Math.floor(r() * 30)), s: 'Lifts', m: held.length
+        ? 'Strong wind at the top. Stopped until it calms: ' + held.join(', ') + '.'
+        : 'Strong wind at the top. The upper lifts are running but may stop if it gets stronger.' });
+    }
+    if (problems.length) obs.push({ t: t(7, 40 + Math.floor(r() * 15)), s: 'Snow test', m: problems[0].kind + ' found on slopes facing ' + problems[0].aspects.map(function (a) { return DIR_WORDS[a]; }).join(', ') + (problems[0].above ? ', above ' + problems[0].above + ' m' : '') + '. Danger levels stay as rated.' });
+    obs.push({ t: t(8, 5 + Math.floor(r() * 20)), s: 'Report', m: 'This report is published. It is valid until 17:00. ' + (dangerHigh >= 3 ? 'Read the full text before leaving marked terrain.' : 'A generous day — ride it with both eyes open.') });
 
     return {
       date: date, dateStr: dstr(date),
@@ -180,6 +187,7 @@
     forOffset: function (n) { return build(addDays(new Date(), n)); },
     DANGER_WORDS: DANGER_WORDS,
     COMPASS: COMPASS,
+    DIR_WORDS: DIR_WORDS,
     fnv: fnv,
     mulberry: mulberry
   };

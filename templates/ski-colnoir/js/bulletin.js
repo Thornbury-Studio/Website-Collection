@@ -13,19 +13,18 @@
   /* ---------------- issue strip + hero ---------------- */
   var months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
   var days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-  $('isNo').textContent = '№ ' + M.issue;
   $('isDate').textContent = days[M.date.getDay()] + ' ' + M.date.getDate() + ' ' + months[M.date.getMonth()] + ' ' + M.date.getFullYear();
   var spinning = M.lifts.filter(function (l) { return l.state === 'open' || l.state === 'delayed'; }).length;
-  $('isLifts').innerHTML = 'Lifts <b>' + spinning + ' / ' + M.lifts.length + '</b>';
+  $('isLifts').innerHTML = 'Lifts running: <b>' + spinning + ' of ' + M.lifts.length + '</b>';
   var holds = M.lifts.filter(function (l) { return l.state === 'hold'; });
-  if (holds.length) { var f = $('isFlash'); f.hidden = false; f.textContent = 'Wind hold: ' + holds.map(function (l) { return l.name; }).join(', '); }
+  if (holds.length) { var f = $('isFlash'); f.hidden = false; f.textContent = 'Stopped for wind: ' + holds.map(function (l) { return l.name; }).join(', '); }
 
   /* danger card */
-  $('dgNum').textContent = M.danger.max;
+  $('dgNum').innerHTML = M.danger.max + '<small>of 5</small>';
   $('dgWord').textContent = WORDS[M.danger.max];
-  $('dgWhere').textContent = M.danger.high >= M.danger.tree
-    ? 'Above 2 400 m · lower bands ' + M.danger.tree + ' / ' + M.danger.low
-    : 'All bands';
+  $('dgWhere').textContent = (M.danger.high === M.danger.tree && M.danger.tree === M.danger.low)
+    ? 'The same at every height on the mountain.'
+    : 'Highest above 2 400 m. ' + M.danger.tree + ' of 5 between 2 000 and 2 400 m, ' + M.danger.low + ' of 5 below 2 000 m.';
   Array.prototype.forEach.call($('dgScale').children, function (el, i) {
     if (i < M.danger.max) el.className = 'on-' + M.danger.max;
   });
@@ -57,16 +56,16 @@
     return '<div class="stat' + (hot ? ' hot' : '') + '"><b>' + v + '<small>' + unit + '</small></b><span>' + label + '</span></div>';
   }
   $('snowStats').innerHTML =
-    stat(M.snow24, 'cm', 'New · 24 h', M.snow24 >= 20) +
-    stat(M.snow48, 'cm', 'New · 48 h', false) +
-    stat(M.snow72, 'cm', 'New · 72 h', false) +
-    stat(M.depth.mid, 'cm', 'Depth · 2 450 m', false) +
-    stat(M.depth.summit, 'cm', 'Depth · 3 260 m', false);
+    stat(M.snow24, 'cm', 'New snow since yesterday', M.snow24 >= 20) +
+    stat(M.snow48, 'cm', 'New snow in the last 2 days', false) +
+    stat(M.snow72, 'cm', 'New snow in the last 3 days', false) +
+    stat(M.depth.mid, 'cm', 'Snow depth mid-mountain (2 450 m)', false) +
+    stat(M.depth.summit, 'cm', 'Snow depth at the top (3 260 m)', false);
   $('snowProse').innerHTML = (
-    M.snow24 >= 20 ? '<strong>' + M.snow24 + ' centimetres overnight.</strong> The plateau board disappeared again around four. Expect the classic Col Noir queue physics: everyone at the gondola for first bin, nobody in the trees by eleven. '
-    : M.snow24 > 0 ? 'A refresh of <strong>' + M.snow24 + ' cm</strong> overnight — enough to quiet yesterday’s chatter, not enough to move the rating on its own. '
-    : 'No new snow overnight. The surface is yesterday’s story: ' + (M.weather.wind > 40 ? 'wind-worked up high, chalky where it’s sheltered. ' : 'settled and honest, edgeable nearly everywhere. ')
-  ) + 'Settled depth sits at ' + M.depth.base + ' cm at the base, ' + M.depth.mid + ' cm at the plateau and ' + M.depth.summit + ' cm below the summit ridge.';
+    M.snow24 >= 20 ? '<strong>' + M.snow24 + ' cm of new snow overnight.</strong> The measuring board at mid-mountain was buried again by four this morning. Expect a queue at the gondola first thing; the forest stays quiet until about eleven. '
+    : M.snow24 > 0 ? 'A light <strong>' + M.snow24 + ' cm</strong> of new snow overnight: enough to soften yesterday’s hard tracks, not enough on its own to raise the avalanche danger. '
+    : 'No new snow overnight. ' + (M.weather.wind > 40 ? 'Up high the wind has packed the snow hard; sheltered spots are smoother. ' : 'The snow has settled and grips well almost everywhere. ')
+  ) + 'The snow is ' + M.depth.base + ' cm deep at the bottom, ' + M.depth.mid + ' cm mid-mountain and ' + M.depth.summit + ' cm near the top.';
 
   /* depth diagram: mountain silhouette + three band bars */
   (function () {
@@ -75,9 +74,9 @@
       '<path d="M10 225 L150 40 L210 140 L260 75 L330 155 L450 225 Z" fill="#eef1ee" stroke="#c9cfcb" stroke-width="1"/>' +
       '<line x1="10" y1="225" x2="450" y2="225" stroke="#16181a" stroke-width="2"/>';
     var bands = [
-      { y: 200, label: '1 840 M · BASE', v: M.depth.base },
-      { y: 140, label: '2 450 M · PLATEAU', v: M.depth.mid },
-      { y: 80,  label: '3 260 M · SUMMIT', v: M.depth.summit }
+      { y: 200, label: 'Bottom, 1 840 m', v: M.depth.base },
+      { y: 140, label: 'Middle, 2 450 m', v: M.depth.mid },
+      { y: 80,  label: 'Top, 3 260 m', v: M.depth.summit }
     ];
     var max = Math.max(M.depth.summit, 1);
     bands.forEach(function (b) {
@@ -86,27 +85,27 @@
       g.innerHTML =
         '<line x1="240" y1="' + b.y + '" x2="450" y2="' + b.y + '" stroke="#d5dad7" stroke-width="1"/>' +
         '<rect x="240" y="' + (b.y - 9) + '" width="' + w + '" height="9" fill="#16181a"/>' +
-        '<text x="240" y="' + (b.y + 14) + '" font-family="Chivo Mono, monospace" font-size="9" letter-spacing="1" fill="#667074">' + b.label + '</text>' +
-        '<text x="' + (244 + w) + '" y="' + (b.y - 13) + '" font-family="Chivo Mono, monospace" font-size="11" font-weight="500" fill="#16181a">' + b.v + '</text>';
+        '<text x="240" y="' + (b.y + 16) + '" font-family="Archivo, sans-serif" font-size="12" fill="#667074">' + b.label + '</text>' +
+        '<text x="' + (244 + w) + '" y="' + (b.y - 1) + '" font-family="Archivo, sans-serif" font-size="13" font-weight="700" fill="#16181a">' + b.v + ' cm</text>';
       svg.appendChild(g);
     });
   })();
 
   /* ---------------- WEATHER ---------------- */
   $('wxStats').innerHTML =
-    stat(M.temp.base.toFixed(0) + '°', '', 'Base · 1 840 m', false) +
-    stat(M.temp.mid.toFixed(0) + '°', '', 'Plateau · 2 450 m', false) +
-    stat(M.temp.summit.toFixed(0) + '°', '', 'Summit · 3 260 m', false) +
-    stat(M.weather.wind, 'km/h', 'Wind · ' + M.weather.dir, M.weather.wind > 55) +
+    stat(M.temp.base.toFixed(0) + '°', 'C', 'Temperature at the bottom (1 840 m)', false) +
+    stat(M.temp.mid.toFixed(0) + '°', 'C', 'Temperature mid-mountain (2 450 m)', false) +
+    stat(M.temp.summit.toFixed(0) + '°', 'C', 'Temperature at the top (3 260 m)', false) +
+    stat(M.weather.wind, 'km/h', 'Wind at the top, blowing from the ' + U.dirWord(M.weather.dir), M.weather.wind > 55) +
     (M.freezing >= 1840
-      ? stat(String(M.freezing).replace(/\B(?=(\d{3})+(?!\d))/g, ' '), 'm', 'Freezing level', false)
-      : stat('Valley', '', 'Freezing level below base', false));
+      ? stat(U.spaced(M.freezing), 'm', 'Height where it drops below 0 °C', false)
+      : stat('Below 0°', 'C', 'Freezing all the way down to the village', false));
   $('wxProse').innerHTML =
-    (M.weather.storm > 0.66 ? '<strong>Storm day.</strong> Visibility drops with every hundred metres above the plateau; the forest skis better than anything with a view. ' :
-     M.weather.storm > 0.33 ? 'Mixed sky, workable light. Cloud sits around the ridgelines and opens in pulses. ' :
-     '<strong>Bluebird.</strong> Cold, clear and windless enough to hear your own edges. ') +
-    'Wind at the summit anemometer is ' + M.weather.dir + ' at ' + M.weather.wind + ' km/h' +
-    (M.weather.wind > 55 ? ' — expect holds on the exposed cables and drifted entries below the crête.' : ', within limits for every cable on the hill.');
+    (M.weather.storm > 0.66 ? '<strong>Storm day.</strong> The higher you go, the less you can see. The forest runs are the best skiing today. ' :
+     M.weather.storm > 0.33 ? 'Mixed sky with fair light. Cloud sits on the ridges and clears now and then. ' :
+     '<strong>Clear blue sky.</strong> Cold, sunny and quiet. ') +
+    'At the top, the wind is blowing from the ' + U.dirWord(M.weather.dir) + ' at ' + M.weather.wind + ' km/h' +
+    (M.weather.wind > 55 ? '. Some top lifts may stop, and the wind is piling snow into the gullies below the ridge.' : ', calm enough for every lift to run.');
 
   /* wind diagram: compass ring + wind vector + lee shading */
   (function () {
@@ -139,34 +138,35 @@
            ' L' + (x2 - Math.cos(pa + 0.44) * 11) + ' ' + (y2 - Math.sin(pa + 0.44) * 11) + ' Z" fill="#d8272c"/>');
     g.push('<text x="' + cx + '" y="' + (cy + 4) + '" text-anchor="middle" font-family="Chivo Mono, monospace" font-size="13" font-weight="500" fill="#16181a">' + M.weather.wind + '</text>');
     svg.innerHTML = g.join('');
-    $('windCap').textContent = 'Fig. 2 — Wind ' + M.weather.dir + ' ' + M.weather.wind + ' km/h · shaded octants collect the slab';
+    $('windCap').textContent = U.windText(M.weather.dir, M.weather.wind) + ' at the top. The red arrow points the way the wind blows; the red-shaded slopes are where it is piling up snow, so avalanches are more likely there.';
   })();
 
   /* ---------------- DANGER ---------------- */
   $('dangerProse').innerHTML =
-    'Rated <strong>' + M.danger.high + ' — ' + WORDS[M.danger.high].toLowerCase() + '</strong> above 2 400 m, ' +
-    M.danger.tree + ' between the treeline bands and ' + M.danger.low + ' below. ' +
-    (M.danger.high >= 4 ? 'This is a day for the forest and the groomed spine — the alpine will still be here on Thursday.' :
-     M.danger.high === 3 ? 'Considerable is the rating that reads like an invitation and behaves like a test. Spacing, one at a time, an exit you’ve already named.' :
-     'The pack is settling well. Respect the shaded high corners; enjoy the rest.');
+    'Danger is <strong>' + M.danger.high + ' of 5 (' + WORDS[M.danger.high].toLowerCase() + ')</strong> above 2 400 m, ' +
+    M.danger.tree + ' of 5 between 2 000 and 2 400 m and ' + M.danger.low + ' of 5 below 2 000 m. ' +
+    (M.danger.high >= 4 ? 'Today, stay in the forest and on the groomed runs. The high slopes will still be there later in the week.' :
+     M.danger.high === 3 ? 'Level 3 is where most avalanche accidents happen. Ride steep slopes one at a time, keep your distance, and know your way out before you drop in.' :
+     'The snow is settling well. Take care on high, shaded slopes; enjoy the rest.');
 
   (function () {
     var svg = $('bandsSvg');
     var bands = [
-      { label: '> 2 400 M', lv: M.danger.high, y: 55 },
-      { label: '2 000 – 2 400 M', lv: M.danger.tree, y: 130 },
-      { label: '< 2 000 M', lv: M.danger.low, y: 205 }
+      { label: 'Above 2 400 m', lv: M.danger.high, y: 55 },
+      { label: '2 000 to 2 400 m', lv: M.danger.tree, y: 130 },
+      { label: 'Below 2 000 m', lv: M.danger.low, y: 205 }
     ];
     var g = ['<path d="M18 232 L170 30 L240 130 L300 70 L442 232 Z" fill="#eef1ee" stroke="#c9cfcb"/>'];
     bands.forEach(function (b) {
       g.push('<line x1="18" y1="' + (b.y + 20) + '" x2="442" y2="' + (b.y + 20) + '" stroke="#d5dad7" stroke-dasharray="3 4"/>');
-      g.push('<text x="18" y="' + (b.y - 14) + '" font-family="Chivo Mono, monospace" font-size="9" letter-spacing="1" fill="#667074">' + b.label + '</text>');
+      g.push('<text x="18" y="' + (b.y - 14) + '" font-family="Archivo, sans-serif" font-size="13" fill="#667074">' + b.label + '</text>');
       for (var i = 0; i < 5; i++) {
         var on = i < b.lv;
         g.push('<rect x="' + (300 + i * 26) + '" y="' + (b.y - 6 - i * 4) + '" width="20" height="' + (10 + i * 4) + '" fill="' +
           (on ? DCOL[b.lv] : '#e2e6e2') + '"' + (on && b.lv === 5 ? ' stroke="#d8272c" stroke-width="2"' : '') + '/>');
       }
-      g.push('<text x="270" y="' + (b.y + 8) + '" text-anchor="end" font-family="Archivo, sans-serif" font-weight="800" font-size="26" fill="#16181a">' + b.lv + '</text>');
+      g.push('<text x="252" y="' + (b.y + 8) + '" text-anchor="end" font-family="Archivo, sans-serif" font-weight="800" font-size="26" fill="#16181a">' + b.lv + '</text>');
+      g.push('<text x="258" y="' + (b.y + 8) + '" font-family="Archivo, sans-serif" font-size="12" fill="#667074">of 5</text>');
     });
     svg.innerHTML = g.join('');
   })();
@@ -188,22 +188,22 @@
   }
   $('problems').innerHTML = M.problems.length
     ? M.problems.map(function (p) {
-        return '<div class="problem"><h4>' + p.kind + '<small>' + (p.above ? 'above ' + p.above + ' m · ' : '') + p.aspects.join(' · ') + '</small></h4>' +
+        return '<div class="problem"><h4>' + p.kind + '<small>On slopes facing ' + p.aspects.map(U.dirWord).join(', ') + (p.above ? ', above ' + U.spaced(p.above) + ' m' : '') + '</small></h4>' +
                rose(p.aspects) + '<p>' + p.note + '</p></div>';
       }).join('')
-    : '<div class="problem"><h4>No named problem<small>General alpine caution applies</small></h4>' + rose([]) + '<p>No specific avalanche problem is on the board today. That is a description of the snowpack, not a promise.</p></div>';
+    : '<div class="problem"><h4>No special warning<small>Normal mountain care applies</small></h4>' + rose([]) + '<p>The patrol has not found a particular avalanche risk today. That describes the snow; it is not a promise.</p></div>';
 
   /* ---------------- LIFTS ---------------- */
-  var stateWord = { open: 'Open', delayed: 'Delayed', hold: 'Wind hold', closed: 'Closed' };
-  $('liftAside').textContent = spinning + ' of ' + M.lifts.length + ' spinning';
+  var stateWord = { open: 'Running', delayed: 'Opening late', hold: 'Stopped for wind', closed: 'Closed' };
+  $('liftAside').textContent = spinning + ' of ' + M.lifts.length + ' running';
   $('liftBoard').innerHTML =
-    '<div class="board-row head"><span>Lift</span><span>Line</span><span>Elevation</span><span>State</span></div>' +
+    '<div class="board-row head"><span>Lift</span><span>Type</span><span>Goes from, to</span><span>Right now</span></div>' +
     M.lifts.map(function (l) {
       return '<div class="board-row">' +
         '<span class="lift-name">' + l.name + '</span>' +
         '<span class="lift-kind">' + l.kind + '</span>' +
-        '<span class="lift-alt">' + l.base + ' → ' + l.top + ' m</span>' +
-        '<span class="lift-state ' + l.state + '"><i></i>' + stateWord[l.state] + ' <small>· ' + l.why + '</small></span>' +
+        '<span class="lift-alt">' + U.spaced(l.base) + ' m to ' + U.spaced(l.top) + ' m</span>' +
+        '<span class="lift-state ' + l.state + '"><i></i>' + stateWord[l.state] + ' <small>' + l.why + '</small></span>' +
         '</div>';
     }).join('');
 
@@ -218,10 +218,10 @@
   $('sectorTeaser').innerHTML = teaser.map(function (s) {
     return '<article class="sector">' +
       '<div class="sector-top"><div><h3>' + s.name + '</h3>' +
-      '<p class="meta">' + s.aspect + ' · ' + s.alt[0] + '–' + s.alt[1] + ' m · ' + s.steep + '° max</p></div>' +
+      '<p class="meta">Faces ' + U.dirWord(s.aspect) + ' · from ' + U.spaced(s.alt[0]) + ' to ' + U.spaced(s.alt[1]) + ' m · slopes up to ' + s.steep + '°</p></div>' +
       rose([s.aspect], 46).replace('class="rose"', 'class="mini-rose"') + '</div>' +
       '<span class="sector-state ' + (s.loaded && s.state === 'open' ? 'loaded' : s.state) + '">' +
-      (s.loaded && s.state === 'open' ? 'Open · loaded aspects' : stateWordS[s.state]) + '</span>' +
+      (s.loaded && s.state === 'open' ? 'Open, higher avalanche risk' : stateWordS[s.state]) + '</span>' +
       '<p>' + s.character + '</p></article>';
   }).join('');
 
@@ -271,6 +271,11 @@
     requestAnimationFrame(tick);
   })();
 
+  /* band captions: each says something true about today */
+  $('capSnow').innerHTML = 'Fresh snow since yesterday: <b>' + (M.snow24 > 0 ? M.snow24 + ' cm' : 'none') + '</b>';
+  $('capLifts').innerHTML = 'Lifts running now: <b>' + spinning + ' of ' + M.lifts.length + '</b>';
+
   U.rise();
   U.video(document);
+  U.parallax();
 })();

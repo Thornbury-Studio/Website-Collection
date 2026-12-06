@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Col Noir — Mountain Bulletin | High-Alpine Freeride Domain, 1 840–3 260 m</title>
-<meta name="description" content="Today's mountain bulletin for Col Noir: avalanche danger by elevation, snowpack, wind, lift status and terrain openings — issued every morning at 08:00, valid to 17:00.">
+<title>Col Noir — Today on the mountain | Freeride ski resort</title>
+<meta name="description" content="Today at Col Noir: new snow, weather, avalanche danger, which lifts are running and which ski areas are open. Written by the ski patrol every morning at 08:00.">
 <meta name="robots" content="index, follow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; script-src 'self'; base-uri 'self'; form-action 'self';">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -14,12 +14,12 @@
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Col Noir">
-<meta property="og:title" content="Col Noir — Mountain Bulletin">
+<meta property="og:title" content="Col Noir — Today on the mountain">
 <meta property="og:description" content="Avalanche danger, snowpack, wind and lift status for the Col Noir freeride domain — the mountain's daily truth, issued at 08:00.">
 <meta property="og:url" content="https://templates.thornburystudio.com/templates/ski-colnoir/">
 <meta property="og:image" content="https://templates.thornburystudio.com/templates/ski-colnoir/img/still-spires.webp">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Col Noir — Mountain Bulletin">
+<meta name="twitter:title" content="Col Noir — Today on the mountain">
 <meta name="twitter:description" content="Avalanche danger, snowpack, wind and lift status for the Col Noir freeride domain.">
 <meta name="twitter:image" content="https://templates.thornburystudio.com/templates/ski-colnoir/img/still-spires.webp">
 
@@ -28,7 +28,7 @@
   "@context": "https://schema.org",
   "@type": "SkiResort",
   "name": "Col Noir",
-  "description": "High-alpine freeride domain, 1 840–3 260 m. Seven lifts, six sectors, one honest bulletin every morning.",
+  "description": "High-alpine freeride ski resort. Skiing from 1 840 to 3 260 m on seven lifts and six ski areas, with a mountain report every morning.",
   "url": "https://templates.thornburystudio.com/templates/ski-colnoir/"
 }
 </script>
@@ -61,31 +61,30 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the
 finish review, the verdict, and DESIGN.md.
 -->
 
-<a class="skip" href="#report">Skip to the report</a>
+<a class="skip" href="#report">Skip to today's report</a>
 
 <header class="mast">
   <div class="mast-in">
     <a class="mark" href="index.html" aria-label="Col Noir home">
       <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="none"/><path d="M4 26 L13 8 L19 19 L23 12 L28 26 Z" fill="currentColor"/><path d="M13 8 L16 14 L11 14 Z" fill="#d8272c"/></svg>
-      <span><b>Col Noir</b><small>1 840 – 3 260 M</small></span>
+      <span><b>Col Noir</b></span>
     </a>
     <nav class="mnav" aria-label="Site">
-      <a href="index.html" aria-current="page">Bulletin</a>
-      <a href="terrain.html">Terrain</a>
-      <a href="passes.html">Passes</a>
+      <a href="index.html" aria-current="page">Today</a>
+      <a href="terrain.html">Ski areas</a>
+      <a href="passes.html">Lift passes</a>
     </nav>
     <button class="snd" type="button" aria-pressed="false">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h3M5.5 8c2.5 0 3-4 5.5-4M5.5 8c2.5 0 3 4 5.5 4M11.5 8h3"/></svg>
-      <span class="snd-label">Wind off</span>
+      <span class="snd-label">Wind sound off</span>
     </button>
   </div>
 </header>
 
 <div class="issue" id="issueStrip" aria-live="polite">
-  <span>Bulletin <b id="isNo">№ —</b></span>
-  <span id="isDate">—</span>
-  <span>Issued <b>08:00</b> · valid to <b>17:00</b></span>
-  <span id="isLifts">Lifts —</span>
+  <span>Mountain report for <b id="isDate">today</b></span>
+  <span>Written at <b>08:00</b>, valid until <b>17:00</b></span>
+  <span id="isLifts">Lifts running: —</span>
   <span id="isFlash" class="flash" hidden></span>
 </div>
 
@@ -96,13 +95,14 @@ finish review, the verdict, and DESIGN.md.
     <div class="hero-grad" aria-hidden="true"></div>
     <div class="hero-body">
       <h1 class="hero-title">The mountain,<br><span class="thin">reported honestly.</span></h1>
-      <p class="hero-sub">High-alpine freeride domain <span class="sep">///</span> seven lifts <span class="sep">///</span> six sectors <span class="sep">///</span> one bulletin every morning</p>
+      <p class="hero-sub">A high-alpine freeride ski resort. Skiing from 1 840 to 3 260 m on seven lifts. Every morning the ski patrol writes this page: snow, weather, avalanche danger and lifts.</p>
     </div>
   </section>
 
   <div class="danger-card" id="dangerCard">
     <div class="danger-num" id="dgNum">–</div>
     <div class="danger-what">
+      <p class="lead">Avalanche danger today, on a scale of 1 (low) to 5 (very high)</p>
       <p class="word" id="dgWord">—</p>
       <p class="where" id="dgWhere">—</p>
     </div>
@@ -116,55 +116,56 @@ finish review, the verdict, and DESIGN.md.
 
     <section class="sect" id="snow">
       <div class="sect-head">
-        <span class="sect-no">01</span>
         <h2 class="sect-title">Snow</h2>
-        <span class="sect-aside" id="snowAside">Plateau board · 2 450 m</span>
+        <span class="sect-aside" id="snowAside">New snow measured mid-mountain, at 2 450 m</span>
       </div>
       <div class="stats rise" id="snowStats"></div>
       <div class="duo" style="margin-top: clamp(26px, 4vh, 44px);">
         <p class="prose rise" id="snowProse"></p>
         <figure class="diagram rise">
-          <svg id="depthSvg" viewBox="0 0 460 240" role="img" aria-label="Snow depth by elevation band"></svg>
-          <figcaption>Fig. 1 — Settled depth by elevation band, cm</figcaption>
+          <svg id="depthSvg" viewBox="0 0 460 240" role="img" aria-label="Snow depth at the bottom, middle and top of the mountain"></svg>
+          <figcaption>How deep the snow is at the bottom, middle and top of the mountain, in centimetres</figcaption>
         </figure>
       </div>
     </section>
 
     <section class="sect" id="weather">
       <div class="sect-head">
-        <span class="sect-no">02</span>
         <h2 class="sect-title">Weather</h2>
-        <span class="sect-aside" id="wxAside">Summit anemometer · 3 260 m</span>
+        <span class="sect-aside" id="wxAside">Measured this morning</span>
       </div>
       <div class="stats rise" id="wxStats"></div>
       <div class="duo" style="margin-top: clamp(26px, 4vh, 44px);">
         <figure class="diagram rise">
           <svg id="windSvg" viewBox="0 0 460 240" role="img" aria-label="Wind direction and strength"></svg>
-          <figcaption id="windCap">Fig. 2 — Wind at the summit stations</figcaption>
+          <figcaption id="windCap">Wind at the top of the mountain</figcaption>
         </figure>
         <p class="prose rise" id="wxProse"></p>
       </div>
     </section>
   </div>
 
-  <!-- footage band -->
-  <section class="band" aria-label="This morning on the hill">
-    <video data-src="video/peaks.mp4" muted playsinline loop preload="none" poster="img/poster-peaks.webp"></video>
-    <p class="band-quote rise">The forecast is a guess.<br>The bulletin is a measurement.</p>
-    <p class="fig">Fig. 3 <span class="sep">///</span> first light on the crête, 07:12</p>
+  <!-- footage band: four parallax layers (footage, far ridge, near ridge + caption, quote) -->
+  <section class="band" aria-label="The peaks this morning">
+    <div class="band-bg"><video data-src="video/peaks.mp4" muted playsinline loop preload="none" poster="img/poster-peaks.webp" aria-hidden="true"></video></div>
+    <svg class="ridge-far" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60 L120 40 L260 52 L400 20 L520 44 L650 10 L760 38 L900 16 L1040 46 L1200 22 L1320 40 L1440 30 L1440 100 L0 100 Z"/></svg>
+    <div class="ridge-near">
+      <svg viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 32 L180 27 L320 34 L470 30 L560 18 L640 24 L720 6 L790 21 L880 14 L960 29 L1080 22 L1180 35 L1300 24 L1440 30 L1440 100 L0 100 Z"/></svg>
+      <p class="band-cap" id="capSnow">Fresh snow since yesterday: <b>—</b></p>
+    </div>
+    <div class="band-fg"><p class="band-quote rise">Checked on the mountain<br>at dawn, every day.</p></div>
   </section>
 
   <div class="report">
     <section class="sect" id="dangerSect">
       <div class="sect-head">
-        <span class="sect-no">03</span>
         <h2 class="sect-title">Avalanche danger</h2>
-        <span class="sect-aside">European scale 1–5</span>
+        <span class="sect-aside">Scale of 1 (low) to 5 (very high)</span>
       </div>
       <div class="duo">
         <figure class="diagram rise">
-          <svg id="bandsSvg" viewBox="0 0 460 260" role="img" aria-label="Danger rating by elevation band"></svg>
-          <figcaption>Fig. 4 — Rating by elevation band</figcaption>
+          <svg id="bandsSvg" viewBox="0 0 460 260" role="img" aria-label="Avalanche danger at three heights on the mountain"></svg>
+          <figcaption>Danger is usually higher near the top. Each row is one height range on the mountain.</figcaption>
         </figure>
         <div>
           <p class="prose rise" id="dangerProse"></p>
@@ -175,39 +176,40 @@ finish review, the verdict, and DESIGN.md.
 
     <section class="sect" id="lifts">
       <div class="sect-head">
-        <span class="sect-no">04</span>
         <h2 class="sect-title">Lifts</h2>
-        <span class="sect-aside" id="liftAside">— of 7 spinning</span>
+        <span class="sect-aside" id="liftAside">— of 7 running</span>
       </div>
       <div class="board rise" id="liftBoard" aria-live="polite"></div>
     </section>
   </div>
 
-  <section class="band" aria-label="Base area">
-    <video data-src="video/village.mp4" muted playsinline loop preload="none" poster="img/poster-village.webp"></video>
-    <p class="fig">Fig. 5 <span class="sep">///</span> the plaza from the TC Col Noir, 09:40</p>
+  <section class="band" aria-label="The village at the bottom of the gondola">
+    <div class="band-bg"><video data-src="video/village.mp4" muted playsinline loop preload="none" poster="img/poster-village.webp" aria-hidden="true"></video></div>
+    <svg class="ridge-far" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34 L140 50 L300 18 L430 40 L600 26 L720 48 L860 14 L1000 36 L1130 20 L1280 46 L1440 24 L1440 100 L0 100 Z"/></svg>
+    <div class="ridge-near">
+      <svg viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 L240 34 L420 29 L520 16 L610 26 L700 21 L820 5 L900 22 L1010 18 L1120 32 L1260 24 L1440 34 L1440 100 L0 100 Z"/></svg>
+      <p class="band-cap" id="capLifts">Lifts running now: <b>—</b></p>
+    </div>
   </section>
 
   <div class="report">
     <section class="sect" id="observations">
       <div class="sect-head">
-        <span class="sect-no">05</span>
-        <h2 class="sect-title">Observations</h2>
-        <span class="sect-aside">Patrol · lifts · snow study</span>
+        <h2 class="sect-title">This morning's notes</h2>
+        <span class="sect-aside">From the ski patrol and lift staff, by time</span>
       </div>
       <ul class="obs rise" id="obsList"></ul>
     </section>
 
     <section class="sect" id="terrainTeaser">
       <div class="sect-head">
-        <span class="sect-no">06</span>
-        <h2 class="sect-title">The terrain</h2>
-        <span class="sect-aside"><a href="terrain.html" style="color: inherit;">Full sector report →</a></span>
+        <h2 class="sect-title">Ski areas</h2>
+        <span class="sect-aside"><a href="terrain.html" style="color: inherit;">See all six areas →</a></span>
       </div>
       <div class="sectors rise" id="sectorTeaser"></div>
       <div style="margin-top: 30px; display: flex; gap: 14px; flex-wrap: wrap;">
-        <a class="btn" href="passes.html">Buy tomorrow's pass</a>
-        <a class="btn-ghost" href="terrain.html">Read the terrain</a>
+        <a class="btn" href="passes.html">Buy a lift pass</a>
+        <a class="btn-ghost" href="terrain.html">See the ski areas</a>
       </div>
     </section>
   </div>
@@ -216,17 +218,17 @@ finish review, the verdict, and DESIGN.md.
 <footer class="foot">
   <p class="foot-brand">Col Noir · the mountain, reported honestly</p>
   <nav class="foot-nav" aria-label="Footer">
-    <a href="terrain.html">Terrain</a>
-    <a href="passes.html">Passes</a>
-    <a href="mailto:bulletin@colnoir.example">Bulletin desk</a>
+    <a href="terrain.html">Ski areas</a>
+    <a href="passes.html">Lift passes</a>
+    <a href="mailto:bulletin@colnoir.example">Email the ski patrol</a>
   </nav>
-  <p class="foot-fine">Bulletin issued daily 08:00 · valid to 17:00 · ride what you can read</p>
+  <p class="foot-fine">A new mountain report every morning at 08:00, valid until 17:00</p>
 </footer>
 
 <nav class="subnav-mobile" aria-label="Site">
-  <a href="index.html" aria-current="page">Bulletin</a>
-  <a href="terrain.html">Terrain</a>
-  <a href="passes.html">Passes</a>
+  <a href="index.html" aria-current="page">Today</a>
+  <a href="terrain.html">Ski areas</a>
+  <a href="passes.html">Lift passes</a>
 </nav>
 
 <canvas class="snowfall" id="snowfall" aria-hidden="true"></canvas>

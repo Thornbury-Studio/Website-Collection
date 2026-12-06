@@ -21,9 +21,9 @@
     var holds = m.lifts.filter(function (l) { return l.state === 'hold' || l.state === 'closed'; }).length;
     var factor = 1;
     var flag = '';
-    if (holds >= 4) { factor = 0.55; flag = 'Storm risk — upper cables likely held'; }
-    else if (holds >= 2) { factor = 0.8; flag = 'Wind watch on the top cables'; }
-    else if (m.snow24 >= 20) { flag = m.snow24 + ' cm forecast — expect first-bin queues'; }
+    if (holds >= 4) { factor = 0.55; flag = 'Storm risk: the top lifts will probably stop'; }
+    else if (holds >= 2) { factor = 0.8; flag = 'Strong wind may stop the top lifts'; }
+    else if (m.snow24 >= 20) { flag = m.snow24 + ' cm of new snow expected, so expect queues first thing'; }
     return { m: m, price: Math.round(BASE_CHF * factor), factor: factor, flag: flag, holds: holds };
   }
   var DAYS = [];
@@ -37,10 +37,11 @@
     return '<button class="day" type="button" aria-pressed="' + (i === sel) + '">' +
       '<span class="dow">' + DOW[dt.getDay()] + ' · ' + MON[dt.getMonth()] + '</span>' +
       '<span class="dnum">' + dt.getDate() + '</span>' +
-      '<span class="dmeta"><i class="dd l' + d.m.danger.max + '"></i>DGR ' + d.m.danger.max +
-      '<br>' + d.m.snow24 + ' cm new<br>' + d.m.weather.dir + ' ' + d.m.weather.wind + ' km/h' +
-      '<br><b style="font-weight:500;color:inherit;">CHF ' + d.price + '</b>' +
-      (d.factor < 1 ? ' · −' + Math.round((1 - d.factor) * 100) + '%' : '') + '</span>' +
+      '<span class="dmeta"><i class="dd l' + d.m.danger.max + '"></i>Avalanche danger ' + d.m.danger.max + ' of 5' +
+      '<br>' + (d.m.snow24 > 0 ? d.m.snow24 + ' cm new snow' : 'No new snow') +
+      '<br>' + U.windText(d.m.weather.dir, d.m.weather.wind) + '</span>' +
+      '<span class="dprice">Pass <b>CHF ' + d.price + '</b>' +
+      (d.factor < 1 ? ' · ' + Math.round((1 - d.factor) * 100) + '% off' : '') + '</span>' +
       '</button>';
   }).join('');
   var dayBtns = Array.prototype.slice.call(strip.children);
@@ -59,11 +60,12 @@
   function total() { return unit() * qty; }
   function paintPrice() {
     var d = DAYS[sel];
-    $('pfGo').textContent = 'Issue — CHF ' + total();
+    $('pfGo').textContent = 'Buy for CHF ' + total();
     var noted = $('passNoted');
     if (d.flag) {
       noted.hidden = false;
-      noted.innerHTML = DOW[d.m.date.getDay()] + ' ' + d.m.date.getDate() + ' — <span class="code">' + (d.factor < 1 ? 'PRICED DOWN' : 'NOTE') + '</span> · ' + d.flag + '.';
+      noted.innerHTML = '<strong>' + DOW[d.m.date.getDay()] + ' ' + d.m.date.getDate() + ' ' + MON[d.m.date.getMonth()] + ':</strong> ' +
+        (d.factor < 1 ? 'cheaper day, ' + Math.round((1 - d.factor) * 100) + '% off. ' : '') + d.flag + '.';
     } else { noted.hidden = true; }
   }
   Array.prototype.forEach.call(document.querySelectorAll('.count button'), function (b) {
@@ -90,8 +92,8 @@
     e.preventDefault();
     var nm = $('pfName'), em = $('pfEmail');
     var ok = true;
-    ok = check(nm, function (v) { return v.trim().length >= 2; }, 'The gate reads a name off every pass.') && ok;
-    ok = check(em, function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()); }, 'Receipts need a working address.') && ok;
+    ok = check(nm, function (v) { return v.trim().length >= 2; }, 'Please add the skier’s name. It is printed on the pass.') && ok;
+    ok = check(em, function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()); }, 'Please add a working email address for the receipt.') && ok;
     if (!ok) return;
     var d = DAYS[sel];
     var w = loadW();
@@ -106,10 +108,10 @@
     U.beep();
     var noted = $('passNoted');
     noted.hidden = false;
-    noted.innerHTML = 'Issued. ' + qty + (qty > 1 ? ' passes' : ' pass') + ' for ' +
+    noted.innerHTML = '<strong>Done.</strong> ' + qty + (qty > 1 ? ' passes' : ' pass') + ' for ' +
       DOW[d.m.date.getDay()] + ' ' + d.m.date.getDate() + ' ' + MON[d.m.date.getMonth()] +
-      ' under <span class="code">' + code + '</span> — CHF ' + total() +
-      '. It is in your wallet below; the gate reads the code, not paper.';
+      ', CHF ' + total() + ', pass number <span class="code">' + code + '</span>' +
+      '. It is saved below. Show it at the lift gate; no paper ticket needed.';
     renderWallet();
     document.getElementById('wallet').scrollIntoView({ behavior: U.reduced ? 'auto' : 'smooth', block: 'center' });
   });
@@ -130,28 +132,32 @@
     c.fillStyle = '#d8272c'; c.fillRect(162, 22, 4, 24);
     c.fillStyle = '#9aa3a6';
     c.font = '11px "Chivo Mono", monospace';
-    c.fillText('DAY PASS · 1 840 – 3 260 M', 180, 40);
+    c.fillText('DAY LIFT PASS · ALL 7 LIFTS', 180, 40);
     /* holder + date */
     c.fillStyle = '#667074'; c.font = '10px "Chivo Mono", monospace';
-    c.fillText('HOLDER', 24, 100);
+    c.fillText('NAME', 24, 100);
     c.fillStyle = '#16181a'; c.font = '700 24px Archivo, sans-serif';
     c.fillText(p.name.toUpperCase().slice(0, 24), 24, 128);
     c.fillStyle = '#667074'; c.font = '10px "Chivo Mono", monospace';
-    c.fillText('VALID', 24, 168);
+    c.fillText('VALID ON', 24, 168);
     c.fillStyle = '#16181a'; c.font = '500 16px "Chivo Mono", monospace';
     var dt = new Date(p.date + 'T12:00:00');
     c.fillText(DOW[dt.getDay()].toUpperCase() + ' ' + dt.getDate() + ' ' + MON[dt.getMonth()].toUpperCase() + ' · 08:30–16:00', 24, 190);
     c.fillStyle = '#667074'; c.font = '10px "Chivo Mono", monospace';
-    c.fillText('CATEGORY', 24, 228);
+    c.fillText('TYPE OF PASS', 24, 228);
     c.fillStyle = '#16181a'; c.font = '500 14px "Chivo Mono", monospace';
-    c.fillText((p.cat === 'dawn' ? 'DAWN PATROL' : p.cat.toUpperCase()) + (p.qty > 1 ? ' × ' + p.qty : ''), 24, 248);
+    c.fillText({ adult: 'ADULT', youth: 'AGE 8 TO 17', dawn: 'MORNING ONLY, TO 11:00' }[p.cat] + (p.qty > 1 ? ' × ' + p.qty + ' PEOPLE' : ''), 24, 248);
     c.fillStyle = '#667074'; c.font = '10px "Chivo Mono", monospace';
-    c.fillText('FORECAST AT ISSUE', 24, 286);
+    c.fillText('CONDITIONS EXPECTED WHEN BOUGHT', 24, 278);
     c.fillStyle = '#16181a'; c.font = '500 12px "Chivo Mono", monospace';
-    c.fillText('DGR ' + p.danger + ' · ' + p.snow + 'CM NEW · ' + p.wind + ' KM/H', 24, 305);
+    var pw = String(p.wind).split(' ');
+    c.fillText('AVALANCHE DANGER ' + p.danger + ' OF 5', 24, 298);
+    c.fillText((p.snow > 0 ? p.snow + ' CM NEW SNOW' : 'NO NEW SNOW') + ' · ' + U.windText(pw[0], pw[1]).toUpperCase(), 24, 316);
     /* seeded gate matrix (aztec-ish) */
     var rng = CN.mulberry(CN.fnv(p.code));
     var mx = 420, my = 92, cell = 11, n = 16;
+    c.fillStyle = '#667074'; c.font = '10px "Chivo Mono", monospace';
+    c.fillText('SCAN AT THE LIFT GATE', mx, 84);
     for (var y = 0; y < n; y++) {
       for (var x = 0; x < n; x++) {
         var edge = x === 0 || y === 0 || x === n - 1 || y === n - 1;
@@ -164,7 +170,7 @@
     c.fillStyle = '#16181a'; c.font = '500 13px "Chivo Mono", monospace';
     c.fillText(p.code, mx, my + n * cell + 24);
     c.fillStyle = '#667074'; c.font = '10px "Chivo Mono", monospace';
-    c.fillText('CHF ' + p.chf, mx, my + n * cell + 44);
+    c.fillText('PAID CHF ' + p.chf, mx, my + n * cell + 44);
     /* punched corner */
     c.fillStyle = '#f5f6f4';
     c.beginPath(); c.arc(W, H, 26, 0, 6.2832); c.fill();
@@ -174,7 +180,7 @@
     var w = loadW();
     var wallet = $('wallet');
     $('walletEmpty').style.display = w.length ? 'none' : '';
-    $('walletAside').textContent = w.length ? w.length + (w.length > 1 ? ' passes' : ' pass') + ' on this device' : 'Stored on this device';
+    $('walletAside').textContent = w.length ? w.length + (w.length > 1 ? ' passes' : ' pass') + ' saved in this browser' : 'Saved in this browser';
     wallet.innerHTML = '';
     w.forEach(function (p, i) {
       var el = document.createElement('div');
@@ -185,17 +191,17 @@
       el.appendChild(cv);
       var foot = document.createElement('div');
       foot.className = 'passcard-foot';
-      foot.innerHTML = '<span>' + p.code + '</span>';
+      foot.innerHTML = '<span>Pass number ' + p.code + '</span>';
       var rel = document.createElement('button');
       rel.type = 'button';
-      rel.textContent = 'Release · refund CHF ' + p.chf;
+      rel.textContent = 'Cancel and refund CHF ' + p.chf;
       rel.addEventListener('click', function () {
         var w2 = loadW();
         w2.splice(i, 1);
         saveW(w2);
         var noted = $('passNoted');
         noted.hidden = false;
-        noted.innerHTML = 'Released. <span class="code">' + p.code + '</span> refunded CHF ' + p.chf + ' to the card that paid.';
+        noted.innerHTML = '<strong>Cancelled.</strong> Pass <span class="code">' + p.code + '</span>: CHF ' + p.chf + ' refunded to the card that paid.';
         renderWallet();
       });
       foot.appendChild(rel);
@@ -209,7 +215,13 @@
   }
   renderWallet();
 
+  /* band caption: the real adult price, and the cheapest day this week */
+  var cheapest = Math.min.apply(null, DAYS.map(function (d) { return d.price; }));
+  $('capPrice').innerHTML = 'An adult day lift pass: <b>CHF ' + BASE_CHF + '</b>' +
+    (cheapest < BASE_CHF ? ', or <b>CHF ' + cheapest + '</b> on the windiest day this week' : '');
+
   U.setWind(CN.today().weather.wind);
   U.rise();
   U.video(document);
+  U.parallax();
 })();
