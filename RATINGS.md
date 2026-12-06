@@ -33,3 +33,4 @@ Never hand-edit the dots or `data-rating`. `.github/workflows/ratings.yml` fails
 ## Current ratings
 
 wellness-hollin (HOLLIN): 3/10.
+ski-colnoir (COL NOIR): 7/10. Case study: `Websites/Case-Studies/COL-NOIR_vs_Matterhorn-Paradise.md`.

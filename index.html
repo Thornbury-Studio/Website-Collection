@@ -1242,7 +1242,7 @@
       <select class="sorter__s" id="sortBy">
         <option value="newest">Newest first</option>
         <option value="oldest">Oldest first</option>
-        <option value="advanced">Most advanced</option>
+        <option value="rating">Highest rating</option>
       </select>
     </div>
     </div>
@@ -1790,9 +1790,9 @@
       </div>
     </a>
 
-    <a class="card reveal" href="templates/ski-colnoir/index.html" data-facet="flagship" data-date="2026-08-11" data-tier="5" data-category="hospitality" data-creator="Zane" data-style="photography-led data-technical">
+    <a class="card reveal" data-rating="7" href="templates/ski-colnoir/index.html" data-facet="flagship" data-date="2026-08-11" data-tier="5" data-category="hospitality" data-creator="Zane" data-style="photography-led data-technical">
       <div class="preview preview--shot">
-        <div class="chrome" role="img" aria-label="Not yet rated"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="chrome chrome--green" role="img" aria-label="Manager rating 7 out of 10"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
         <img src="img/ski-colnoir-sm.webp" alt="The COL NOIR homepage: the words &lsquo;The mountain, reported honestly&rsquo; in heavy expanded type over a luminous ski piste, above a black avalanche-danger card reading a rating on the five-step scale." width="480" height="300" loading="lazy" decoding="async">
       </div>
       <div class="card-body">
@@ -4304,7 +4304,9 @@
     const COMPARE = {
       newest:   (a, b) => byDate(b, a) || byPos(b, a),
       oldest:   (a, b) => byDate(a, b) || byPos(a, b),
-      advanced: (a, b) => (+b.dataset.tier - +a.dataset.tier) || byDate(b, a) || byPos(b, a),
+      // Highest manager rating first. An unrated card (no data-rating) counts
+      // as 0, so it sinks below every rated one. Ties: newest first.
+      rating:   (a, b) => (+(b.dataset.rating || 0) - +(a.dataset.rating || 0)) || byDate(b, a) || byPos(b, a),
     };
 
     function apply() {
