@@ -97,7 +97,7 @@
   // Shade OS lock screens count down to totality, hold it six seconds and start again; the section's light follows:
   // the crescents thin as the bite grows, then go out and the ground darkens. Still when motion is reduced.
   document.querySelectorAll('.shade').forEach((sec) => {
-    const v = sec.querySelector('.ls-ecl .ls-v');
+    const v = sec.querySelector('.ls-ecl .ls-v'), k = sec.querySelector('.ls-ecl .ls-k');
     if (!v) return;
     const S0 = 41; let s = S0, total = 0, on = false;
     const set = (p, light) => { sec.style.setProperty('--p', p.toFixed(3)); sec.dispatchEvent(new CustomEvent('shade:phase', { detail: { p, light } })); };
@@ -110,6 +110,7 @@
       else total = 6;
       sec.classList.toggle('is-total', total > 0);
       v.innerHTML = total ? 'Totality <b>now</b>' : `Totality in <b>0:${String(s).padStart(2, '0')}</b>`;
+      if (k) k.textContent = total ? 'Totality' : 'Partial eclipse';
       set(total ? 1 : 0.7 + 0.28 * Math.pow(1 - s / S0, 1.6), total ? 0 : 1);
     };
     new IntersectionObserver((es) => { on = es[0].isIntersecting; }).observe(sec);

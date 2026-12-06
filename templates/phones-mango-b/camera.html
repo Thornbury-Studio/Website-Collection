@@ -42,6 +42,7 @@
       <p class="eyebrow">Camera</p>
       <h1 class="display" id="c-title">Every gap in the leaves is a&nbsp;lens.</h1>
       <p class="body-l">Light through a small hole draws a picture of whatever is on the other side. Under a tree the other side is the sun, so the ground is covered in suns. Try it.</p>
+      <p class="lab-note">The picture is always 1/108 of the height of the leaves, because the sun is half a degree across. It is upside down too: the bite sits on the opposite side to the bite in the sky.</p>
     </div>
     <div class="lab-panel">
       <canvas id="lab-canvas" aria-hidden="true"></canvas>
@@ -49,6 +50,7 @@
       <p class="lab-true" aria-hidden="true">Drawn at roughly real size</p>
     </div>
     <div class="lab-ctrl">
+      <p class="lab-k">Pinhole lab</p>
       <h2 class="sr-only">Pinhole controls</h2>
       <div class="field"><label for="lab-h">Leaves above the ground</label><output id="o-h" for="lab-h">6 m</output>
         <input type="range" id="lab-h" min="1" max="12" step="0.5" value="6"></div>
@@ -57,7 +59,6 @@
       <div class="field"><label for="lab-e">Sun covered by the moon</label><output id="o-e" for="lab-e">70%</output>
         <input type="range" id="lab-e" min="0" max="100" step="1" value="70"></div>
       <p class="lab-read" id="lab-read" aria-live="polite">From 6 m up, each spot of light is a 56 mm picture of the sun, with a 6 mm soft edge.</p>
-      <p class="lab-note">The picture is always 1/108 of the height, because the sun is half a degree across. It is upside down too: the bite sits on the opposite side to the bite in the sky.</p>
     </div>
   </section>
 
@@ -69,16 +70,22 @@
   <section class="cams" aria-labelledby="cams-title">
     <h2 class="sr-only" id="cams-title">Three cameras</h2>
     <figure class="cam-shot">
-      <img src="img/macro.webp" srcset="img/macro-sm.webp 800w, img/macro.webp 1600w" sizes="100vw" width="1600" height="1200" alt="A macro frame of a limestone step in the shade: one crescent of sunlight about 24 millimetres across fills the middle, its bite at the lower left, with the edge of another crescent in the corner. The grain of the stone shows in the light and, faintly, in the shade." loading="lazy" decoding="async">
-      <figcaption>Ultra-wide, 2&nbsp;cm from a limestone step, at 77% of the eclipse: one spot of light, 24&nbsp;mm across, and the shade beside it. Simulated frame.</figcaption>
+      <img draggable="false" src="img/macro.webp" srcset="img/macro-sm.webp 800w, img/macro.webp 1600w" sizes="100vw" width="1600" height="1200" alt="A macro frame of a limestone step in the shade: one crescent of sunlight about 24 millimetres across fills the middle, its bite at the lower left, with the edge of another crescent in the corner. The grain of the stone shows in the light and, faintly, in the shade." loading="lazy" decoding="async">
+      <figcaption>Ultra-wide, 2&nbsp;cm from a limestone step: one spot of light, 24&nbsp;mm across, and the shade beside it. Simulated frame.</figcaption>
     </figure>
-    <div class="cam-grid">
-      <article data-reveal><p class="cam-k">Main</p><h3>50 MP, 1/1.3-inch</h3>
-        <p>f/1.6, 24 mm, sensor-shift stabilisation. Set into the gold ring, where the diamond lands. Fourteen stops in one frame, so the shade under a tree and the street in full sun both keep their colour.</p></article>
-      <article data-reveal><p class="cam-k">Ultra-wide</p><h3>12 MP, 13 mm</h3>
-        <p>f/2.2, inside the moon. Focuses from 2 cm, close enough to fill the frame with one spot of light on the ground.</p></article>
-      <article data-reveal><p class="cam-k">Front</p><h3>12 MP, autofocus</h3>
-        <p>Holds your face and the bright sky behind you in the same exposure, so selfies under a tree are not a silhouette against white.</p></article>
+    <div class="cam-split">
+      <figure class="cam-main" data-reveal>
+        <img src="img/horizon-sm.webp" width="5016" height="760" alt="Dusk-coloured light low over the Theban hills and the peak of el-Qurn at totality, palms and the Nile in silhouette below a dark sky." loading="lazy" decoding="async">
+        <figcaption>Main camera, at totality: three seconds, held by hand. Simulated frame.</figcaption>
+      </figure>
+      <div class="cam-sheet">
+        <h3 class="cam-sheet-h">Three cameras</h3>
+        <dl>
+          <div data-reveal><dt>Main</dt><dd><b>50 megapixels, a large 1/1.3-inch sensor</b>Set into the gold ring, where the diamond lands. Wide aperture and a sensor that moves to cancel your hand, so the shade under a tree and the street in full sun both keep their colour.</dd></div>
+          <div data-reveal><dt>Ultra-wide</dt><dd><b>12 megapixels, focuses from 2 cm</b>Inside the black glass moon. Close enough to fill the frame with one spot of light on the ground, as in the frame above.</dd></div>
+          <div data-reveal><dt>Front</dt><dd><b>12 megapixels, autofocus</b>Keeps your face and the bright sky behind you in the same picture, so a selfie under a tree is not a silhouette against white.</dd></div>
+        </dl>
+      </div>
     </div>
   </section>
 

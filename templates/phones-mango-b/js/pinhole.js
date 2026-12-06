@@ -73,7 +73,8 @@
     // stamp it once per point of the gap (a Vogel spiral fills the disc evenly)
     ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.drawImage(plaster, 0, 0);
     const bright = Math.min(1, 0.45 + 0.55 * Math.min(1, (G / D) * 5));
-    const mx = cv.width / 2, my = cv.height * 0.47;
+    const wide = w >= 900;                              // full-bleed lab: the measured spot sits between the words and the dock
+    const mx = cv.width * (wide ? 0.57 : 0.5), my = cv.height * (wide ? 0.44 : 0.47);
     const spot = (x, y, k, gap, alpha, most) => {
       const n = gap < 1 ? 1 : Math.min(most, Math.max(6, Math.round(gap * 1.4))), size = S * k;
       ctx.globalAlpha = alpha / n;

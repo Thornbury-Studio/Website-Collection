@@ -45,17 +45,23 @@
       <p class="body-l">Every panel in Shade OS works like a layer of leaves: it softens what is behind it and lets the warm light through. <span class="if-pointer">Move your pointer and the sun moves with it.</span></p>
     </div>
     <div class="handset big" aria-hidden="true">
-      <div class="screen" id="ls">
+      <div class="screen os" id="ls">
+        <span class="os-wall"><img src="img/macro-sm.webp" width="800" height="600" alt="" loading="lazy" decoding="async" draggable="false"></span>
         <span class="sun-layer"><span class="sd sd1"></span><span class="sd sd2"></span><span class="sd sd3"></span><span class="sd sd4"></span><span class="sd sd5"></span><span class="sd sd6"></span></span>
-        <div class="ls-card ls-ecl">
-          <span class="ls-sun"><i></i></span>
-          <p class="ls-k">Eclipse · Luxor</p>
-          <p class="ls-v">Totality in <b>0:41</b></p>
+        <div class="os-status"><span class="os-carrier">Luxor</span><span class="os-icons"><svg viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="0.8"/><rect x="5" y="5.5" width="3" height="6.5" rx="0.8"/><rect x="10" y="3" width="3" height="9" rx="0.8"/><rect x="15" y="0" width="3" height="12" rx="0.8" opacity="0.35"/></svg><svg viewBox="0 0 16 12" aria-hidden="true"><path d="M8 11.6 5.6 8.9a3.4 3.4 0 0 1 4.8 0Z"/><path d="M3.4 6.6a6.6 6.6 0 0 1 9.2 0l-1.3 1.4a4.7 4.7 0 0 0-6.6 0Z"/><path d="M1.1 4.3a9.9 9.9 0 0 1 13.8 0l-1.3 1.4a8 8 0 0 0-11.2 0Z"/></svg><span class="os-batt"><i></i></span></span></div>
+        <div class="os-stack">
+          <div class="os-card os-live ls-ecl">
+            <p class="ol-head"><span class="app-ico ai-ecl"></span><span>Eclipse</span><span class="ol-where">Luxor</span></p>
+            <div class="ol-body"><span class="ls-sun"><i></i></span><p class="ls-k">Partial eclipse</p><p class="ls-v">Totality in <b>0:41</b></p></div>
+            <span class="ol-track"><i></i></span>
+          </div>
+          <div class="os-card os-note"><span class="app-ico ai-msg"></span><p class="on-h"><b>Nour</b><span>now</span></p><p class="on-b">Under the big tree by the gate. Look at the ground!</p></div>
         </div>
         <div class="ls-clock">
-          <p class="ls-date">Monday 2 August · 31° in the shade</p>
+          <p class="ls-date">Monday 2 August<span>31° in the shade</span></p>
           <p class="ls-time">13:02</p>
         </div>
+        <span class="os-home"></span>
       </div>
       <img class="body" src="img/front-umbra.webp" width="1000" height="2000" alt="" fetchpriority="high">
       <img class="glare" src="img/front-umbra-glare.webp" width="1000" height="2000" alt="">
@@ -68,12 +74,31 @@
       <h2 class="display" id="ly-title">Leaf, Canopy and&nbsp;Shade.</h2>
       <p class="body-l">Thin where you only glance, deep where you read. Text always sits on at least 7 to 1, however bright the light behind it.</p>
     </div>
-    <div class="ly-band">
-      <span class="ly-light" aria-hidden="true"><span class="sd sd1"></span><span class="sd sd2"></span><span class="sd sd3"></span><span class="sd sd4"></span><span class="sd sd5"></span><span class="sd sd6"></span></span>
-      <article class="ly ly-leaf"><h3>Leaf</h3><p>For what you glance at: the time, a timer, the next song.</p></article>
-      <article class="ly ly-canopy"><h3>Canopy</h3><p>For controls. Sliders and switches you can find without reading.</p></article>
-      <article class="ly ly-shade"><h3>Shade</h3><p>For reading. Messages, maps, anything longer than a line.</p></article>
+    <div class="ly-band" aria-hidden="true">
+      <img class="ly-photo" src="img/macro-sm.webp" srcset="img/macro-sm.webp 800w, img/macro.webp 1600w" sizes="100vw" width="1600" height="1200" alt="" loading="lazy" decoding="async" draggable="false">
+      <span class="ly-light"><span class="sd sd1"></span><span class="sd sd2"></span><span class="sd sd3"></span><span class="sd sd4"></span><span class="sd sd5"></span><span class="sd sd6"></span></span>
+      <div class="ly ly-leaf" data-name="Leaf">
+        <div class="ui-glance"><span class="ui-ring"></span><p><b>Tea</b><span>2:14 left</span></p></div>
+        <div class="ui-glance"><span class="ui-art"></span><p><b>Midday</b><span>Next song</span></p></div>
+      </div>
+      <div class="ly ly-canopy" data-name="Canopy">
+        <div class="ui-slider"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 1.8v3M12 19.2v3M1.8 12h3M19.2 12h3M4.8 4.8l2.1 2.1M17.1 17.1l2.1 2.1M4.8 19.2l2.1-2.1M17.1 6.9l2.1-2.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg><span><i></i></span></div>
+        <div class="ui-tiles">
+          <span class="ui-tile is-on"><svg viewBox="0 0 16 12"><path d="M8 11.6 5.6 8.9a3.4 3.4 0 0 1 4.8 0Z"/><path d="M3.4 6.6a6.6 6.6 0 0 1 9.2 0l-1.3 1.4a4.7 4.7 0 0 0-6.6 0Z"/><path d="M1.1 4.3a9.9 9.9 0 0 1 13.8 0l-1.3 1.4a8 8 0 0 0-11.2 0Z"/></svg></span>
+          <span class="ui-tile"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></span>
+          <span class="ui-tile is-on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="5.5"/></svg></span>
+          <span class="ui-tile"><svg viewBox="0 0 24 24"><path d="M9 2h6l-1 7h3l-7 13 1-9H7Z"/></svg></span>
+        </div>
+      </div>
+      <div class="ly ly-shade" data-name="Shade">
+        <div class="ui-thread"><p class="in">Is it starting?</p><p class="out">Look down. The ground under the tree is full of little bitten suns.</p><p class="in">Oh, I see them!</p></div>
+      </div>
     </div>
+    <ul class="ly-notes">
+      <li data-reveal><h3>Leaf</h3><p>For what you glance at: the time, a timer, the next song.</p></li>
+      <li data-reveal><h3>Canopy</h3><p>For controls. Sliders and switches you can find without reading.</p></li>
+      <li data-reveal><h3>Shade</h3><p>For reading. Messages, maps, anything longer than a line.</p></li>
+    </ul>
   </section>
 
   <section class="contacts" aria-labelledby="ct-title">
@@ -97,16 +122,22 @@
       <p class="body-l">Notifications wait, the screen falls to a dim warm glow, and nothing on it is bright enough to undo the four minutes your eyes spent adjusting to the dark.</p>
     </div>
     <div class="handset dim" aria-hidden="true">
-      <div class="screen">
-        <div class="ls-card ls-ecl">
-          <span class="ls-sun"><i></i></span>
-          <p class="ls-k">Totality · Luxor</p>
-          <p class="ls-v"><b>4:10</b> left</p>
+      <div class="screen os">
+        <span class="os-wall"><img src="img/macro-sm.webp" width="800" height="600" alt="" loading="lazy" decoding="async" draggable="false"></span>
+        <div class="os-status"><span class="os-carrier">Luxor</span><span class="os-icons"><svg viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="0.8"/><rect x="5" y="5.5" width="3" height="6.5" rx="0.8"/><rect x="10" y="3" width="3" height="9" rx="0.8"/><rect x="15" y="0" width="3" height="12" rx="0.8" opacity="0.35"/></svg><svg viewBox="0 0 16 12" aria-hidden="true"><path d="M8 11.6 5.6 8.9a3.4 3.4 0 0 1 4.8 0Z"/><path d="M3.4 6.6a6.6 6.6 0 0 1 9.2 0l-1.3 1.4a4.7 4.7 0 0 0-6.6 0Z"/><path d="M1.1 4.3a9.9 9.9 0 0 1 13.8 0l-1.3 1.4a8 8 0 0 0-11.2 0Z"/></svg><span class="os-batt"><i></i></span></span></div>
+        <div class="os-stack">
+          <div class="os-card os-live ls-ecl">
+            <p class="ol-head"><span class="app-ico ai-ecl"></span><span>Eclipse</span><span class="ol-where">Luxor</span></p>
+            <div class="ol-body"><span class="ls-sun"><i></i></span><p class="ls-k">Totality</p><p class="ls-v"><b>4:10</b> left</p></div>
+            <span class="ol-track"><i></i></span>
+          </div>
+          <div class="os-card os-held"><span class="app-ico ai-stack"></span><p>5 notifications<span>Held until the sun comes back</span></p></div>
         </div>
         <div class="ls-clock">
-          <p class="ls-date">5 notifications waiting</p>
+          <p class="ls-date">Monday 2 August</p>
           <p class="ls-time">13:05</p>
         </div>
+        <span class="os-home"></span>
       </div>
       <img class="body" src="img/front-umbra.webp" width="1000" height="2000" alt="" loading="lazy" decoding="async">
     </div>
