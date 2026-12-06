@@ -277,7 +277,7 @@ canvas.light {
 .ask__inner { max-width: 40em; }
 .ask .lede { margin-top: 1em; }
 .ask__actions { margin-top: 2.2em; display: flex; flex-wrap: wrap; align-items: center; gap: 18px 36px; }
-.ask--card { background: #EDEEEB; color: var(--shadow); }
+.ask--card { background: #fff; color: var(--shadow); }
 
 /* ---- quiet loops of real footage (poster first, film over it) ------------ */
 .loop { position: relative; overflow: hidden; }
@@ -352,7 +352,7 @@ body.is-dark { background: var(--shadow); }
   .lights__copy { grid-column: 1; grid-row: 1; }
   .lights__copy .h2 { font-size: 1.85rem; }
   .lights__copy .lede { font-size: 1rem; }
-  .lights__frame { grid-column: 1; grid-row: 2; width: min(78vw, 48vh); justify-self: center; }
+  .lights__frame { grid-column: 1; grid-row: 2; width: min(78vw, 48vh); justify-self: start; }
   .lights.is-static .lights__frame, .lights:not(.is-scrubbed) .lights__frame { grid-template-columns: minmax(0, 1fr); }
   .size__grid > .size__img { grid-column: 1 / -1; grid-row: 1; }
   .size__grid > h2 { grid-column: 1 / -1; grid-row: 2; }

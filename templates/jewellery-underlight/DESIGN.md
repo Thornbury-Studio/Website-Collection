@@ -24,7 +24,7 @@ One prime colour: **Shadow** — the cool slate of a shadow on white paper. Ever
 | Token | Value | Use |
 |---|---|---|
 | `--paper` | `#F6F6F3` | Page white. Kept just under pure white so thrown light can read brighter than the page. |
-| card | `#EDEEEB` | The landing hero's white card and the band page's enquiry. A touch below paper so the rainbow and the star's tips, which are brighter than the card, still have room to be brighter. |
+| card | `#EDEEEB` | The landing hero's white card only (the band page's enquiry is plain white). A touch below paper so the rainbow and the star's tips, which are brighter than the card, still have room to be brighter. |
 | `--shadow` | `#1C2230` | The prime colour. Type on paper, and the only colour allowed in large areas besides white (the shadow band, the viewing room). |
 | `--ink-2` | `#4F5666` | Secondary type on paper. |
 | `--on-shadow` | `#F6F6F3` | Type inside shadow. |
