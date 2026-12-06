@@ -168,7 +168,7 @@
     float sand = vnoise(g * 3.3) * 0.6 + vnoise(g * 8.1 + 3.0) * 0.4;
     vec3 alb = uAlbedo * (0.86 + 0.22 * mott);
     vec3 ground = alb * (uSkyCol * uSky * 0.30 * ao + sunCol * uSun * (dSoft * 0.49 * gr.r * (0.82 + 0.36 * sand) + bounce * 0.10 * ao));
-    ground += alb * vec3(1.0, 0.62, 0.34) * 0.011 * ao * uNight * (0.8 + 0.4 * mott);          // the horizon glow at totality
+    ground += alb * vec3(1.0, 0.62, 0.34) * 0.008 * ao * uNight * (0.8 + 0.4 * mott);          // the horizon glow at totality
     // the phone: shade pass under the sky and the bounce, plus the direct pass where crisp light lands on glass
     vec3 direct = max(ps.rgb - sh.rgb, 0.0);
     vec3 warm = mix(vec3(1.0), uAlbedo * 1.6, 0.22);
@@ -207,7 +207,7 @@
     // shade lighter than the phone, so the outline never sinks into the dark
     float lowSide = 0.45 + 0.55 * smoothstep(-0.6, 0.9, dot(nrm, vec2(-0.3, 0.95)));
     phone += vec3(1.0, 0.56, 0.24) * chamf * lowSide * 0.05 * uNight;
-    phone += vec3(1.0, 0.62, 0.3) * sheen * lowSide * 0.012 * uNight;
+    phone += vec3(1.0, 0.62, 0.3) * sheen * lowSide * 0.008 * uNight;
     phone += onBack * uNight * (vec3(0.05, 0.055, 0.07) * 0.012 + vec3(1.0, 0.5, 0.2) * 0.0045 * smoothstep(-0.2, 1.0, length(rq * vec2(1.0, 0.7))) * marks);
     // the frame's edge catches the light on the side facing the sun
     float behind = texture(uSunTex, (L + SUNDIR * 0.8) / uFrameMm + 0.5).a, rim = a * (1.0 - behind);
