@@ -20,7 +20,7 @@
   var s = { rot: reduced ? 0 : -24, len: reduced ? 1 : 1.12, aimRot: 0, aimLen: 1, glint: GLINT };
   var lastHand = -1e9, born = performance.now(), raf = 0, prev = 0, onScreen = true;
 
-  if (coarse && hint) hint.innerHTML = 'Drag across the card. Your finger is the&nbsp;lamp.';
+  if (coarse && hint) hint.innerHTML = 'Drag across the card to move the&nbsp;lamp.';
 
   function aim(x, y) {
     var b = card.getBoundingClientRect();

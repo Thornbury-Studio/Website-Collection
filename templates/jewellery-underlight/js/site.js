@@ -55,11 +55,13 @@
   var loops = document.querySelectorAll('[data-loop]');
   if (loops.length && !reduced && !saveData && 'IntersectionObserver' in window) {
     var small = window.innerWidth <= 760;
+    var big = window.innerWidth * (window.devicePixelRatio || 1) > 1600;
     var near = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
         if (!e.isIntersecting) return;
         var v = e.target.querySelector('video');
-        v.src = v.getAttribute(small && v.hasAttribute('data-src-small') ? 'data-src-small' : 'data-src');
+        v.src = v.getAttribute(small && v.hasAttribute('data-src-small') ? 'data-src-small'
+          : big && v.hasAttribute('data-src-large') ? 'data-src-large' : 'data-src');
         v.preload = 'auto';
         v.addEventListener('playing', function () { e.target.classList.add('is-playing'); }, { once: true });
         near.unobserve(e.target);

@@ -95,17 +95,17 @@
     </div>
   </section>
 
-  <section class="size" aria-labelledby="size-h">
-    <div class="size__grid">
-      <figure class="size__img loop rise" data-loop>
-        <picture>
-          <source media="(max-width: 760px)" srcset="img/bench-file-768.avif" type="image/avif">
-          <source media="(max-width: 760px)" srcset="img/bench-file-768.webp" type="image/webp">
-          <source srcset="img/bench-file-1280.avif" type="image/avif">
-          <img src="img/bench-file-1280.webp" alt="At the bench: a file smoothing the edge of a gold ring held between the fingers." width="1280" height="854" loading="lazy" decoding="async">
-        </picture>
-        <video muted playsinline loop preload="none" aria-hidden="true" tabindex="-1" data-src="video/bench-file-1280.mp4" data-src-small="video/bench-file-768.mp4"></video>
-      </figure>
+  <section class="size on-shadow" aria-labelledby="size-h">
+    <figure class="size__film loop" data-loop>
+      <picture>
+        <source media="(max-width: 760px)" srcset="img/bench-file-768.avif" type="image/avif">
+        <source media="(max-width: 760px)" srcset="img/bench-file-768.webp" type="image/webp">
+        <source srcset="img/bench-file-wide-1280.avif 1280w, img/bench-file-wide-1920.avif 1920w" sizes="100vw" type="image/avif">
+        <img src="img/bench-file-wide-1280.webp" srcset="img/bench-file-wide-1280.webp 1280w, img/bench-file-wide-1920.webp 1920w" sizes="100vw" alt="At the bench: a file smoothing the edge of a gold ring held between the fingers." width="1920" height="1080" loading="lazy" decoding="async">
+      </picture>
+      <video muted playsinline loop preload="none" aria-hidden="true" tabindex="-1" data-src="video/bench-file-wide-1280.mp4" data-src-large="video/bench-file-wide-1920.mp4" data-src-small="video/bench-file-768.mp4"></video>
+    </figure>
+    <div class="size__copy">
       <h2 class="h2 rise" id="size-h">Made once, to your&nbsp;size</h2>
       <div class="size__text">
         <p class="rise">A band set all the way round can&rsquo;t be made bigger or smaller later: there are stones where a jeweller would cut. So we measure your finger at the viewing, shape the gold to that size at the bench, and set it&nbsp;once.</p>

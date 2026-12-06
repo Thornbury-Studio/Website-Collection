@@ -84,26 +84,31 @@ canvas.light {
 .quiet { color: var(--ink-2); }
 .is-dark .quiet, .on-shadow .quiet { color: var(--on-shadow-2); }
 .link {
-  display: inline-flex; align-items: center; gap: 0.7em; min-height: 44px;
-  font: 500 0.8125rem/1 var(--sans); letter-spacing: 0.18em; text-transform: uppercase; text-decoration: none;
+  display: inline-flex; align-items: center; min-height: 44px;
+  font: italic 300 1.125rem/1.3 var(--serif);
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em;
+  transition: text-underline-offset 0.3s ease;
 }
-.link::after { content: ""; width: 2.4em; height: 1px; background: currentColor; transition: width 0.4s ease; }
-.link:hover::after { width: 3.6em; }
+.link:hover { text-underline-offset: 0.45em; }
 
 /* ---- landing: one stone on white card, and the light it throws ---------- */
 /* The card is one photograph split three ways (tools/relight.py): the stone,
-   what it makes darker than the card, what it makes brighter. On the card's
-   own colour the three rebuild the photograph exactly; the two thrown layers
-   turn about the stone's foot on the plane of the card when the lamp moves. */
+   what it makes darker than the card, what it makes brighter. On the page's
+   own colour the three rebuild the photograph; when the lamp moves, the two
+   thrown layers turn about the stone's foot on the plane of the card, and the
+   stone turns about its own centre on that same plane, so its lit faces and
+   dark faces swing round with the light. */
 .hero {
-  --card: #EDEEEB;
+  --card: var(--paper);
   position: relative; height: 100svh; min-height: 620px; max-height: 1200px;
   overflow: hidden; isolation: isolate; background: var(--card); color: var(--shadow);
 }
 .relight {
-  --h: min(88svh, 1040px);
+  /* the stone's top sits at 11% of the card, so the whole star in its shadow
+     (down to 59% of this box) lands above the fold; the rainbow runs on */
+  --h: min(130svh, 1560px);
   position: absolute; height: var(--h); width: calc(var(--h) * 0.5638);
-  left: 57%; top: calc(50% - var(--h) * 0.43);
+  left: calc(63% - var(--h) * 0.2021); top: 11%;
 }
 .relight img { position: absolute; max-width: none; }
 .relight__shade, .relight__light {
@@ -113,10 +118,16 @@ canvas.light {
 }
 .relight__shade { mix-blend-mode: multiply; }
 .relight__light { mix-blend-mode: plus-lighter; opacity: var(--glint, 0.125); }
-.relight__stone { left: 0; top: 0; width: 71.89%; height: 29.04%; }
+.relight__stone {
+  left: 0; top: 0; width: 71.89%; height: 29.04%;
+  transform-origin: 49.88% 49.84%;
+  transform: scaleY(0.7125) rotate(var(--rot, 0deg)) scaleY(1.4035);
+}
 .hero__head { position: absolute; z-index: 2; left: var(--m); top: clamp(132px, 27vh, 260px); max-width: 6.4em; }
 .hero__foot { position: absolute; z-index: 2; left: var(--m); bottom: clamp(28px, 7vh, 72px); }
 .hero__foot p { max-width: 21em; font-size: 1rem; line-height: 1.55; color: var(--ink-2); }
+/* the hint is for touch screens; with a mouse the lamp answers the first move */
+@media (hover: hover) and (pointer: fine) { .hero__hint { display: none; } }
 .hero__hint {
   position: absolute; z-index: 2; right: var(--m); bottom: clamp(28px, 7vh, 72px);
   font: italic 300 1rem/1.4 var(--serif); color: var(--ink-2);
@@ -264,12 +275,15 @@ canvas.light {
 .lights.is-static .shot figcaption, .lights:not(.is-scrubbed) .shot figcaption { opacity: 1; top: auto; bottom: 0; }
 
 /* ---- the band: made once, to your size ---------------------------------- */
-.size { padding: clamp(112px, 18vh, 184px) var(--m); background: var(--paper); }
-.size__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: 32px; align-items: start; }
-.size__grid > .size__img { grid-column: 1 / span 6; grid-row: 1 / span 2; }
-.size__grid > h2 { grid-column: 8 / span 5; grid-row: 1; padding-top: 0.4em; }
-.size__grid > .size__text { grid-column: 8 / span 4; grid-row: 2; }
-.size__img { aspect-ratio: 3 / 2; }
+/* the bench film is the section; the copy sits in its dark corner */
+.size { position: relative; height: min(100svh, 56.25vw); min-height: 560px; overflow: hidden; background: var(--shadow); color: var(--on-shadow); }
+.size__film { position: absolute; inset: 0; }
+.size__film::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(270deg, rgba(20, 24, 34, 0.9) 0%, rgba(20, 24, 34, 0.8) 30%, rgba(20, 24, 34, 0.64) 42%, rgba(20, 24, 34, 0) 64%);
+}
+.size__copy { position: absolute; z-index: 2; right: var(--m); bottom: clamp(48px, 10vh, 104px); width: min(27em, 34vw); }
+.size__text { margin-top: 1.2em; }
 .size__text p + p { margin-top: 1.1em; }
 
 /* ---- enquiry --------------------------------------------------------------- */
@@ -313,11 +327,18 @@ body.is-dark { background: var(--shadow); }
 .how__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: 48px; align-items: start; }
 .how__grid > h2 { grid-column: 1 / span 5; grid-row: 1; }
 .how__grid > .how__text { grid-column: 7 / span 5; grid-row: 1 / span 2; padding-top: 0.5em; }
-.how__grid > .how__note { grid-column: 7 / span 4; grid-row: 3; }
-.how__grid > .how__film { grid-column: 1 / span 4; grid-row: 2 / span 2; align-self: start; aspect-ratio: 4 / 5; }
 .how__text p + p { margin-top: 1.15em; }
-.how__note { border-top: 1px solid rgba(79, 86, 102, 0.35); padding-top: 22px; }
-.how__note p { font-style: italic; color: var(--ink-2); max-width: 26em; }
+/* the loupe at the bench, the full width of the page; the note in its dark top corner */
+.lens { position: relative; height: min(100svh, 56.25vw); min-height: 520px; overflow: hidden; background: var(--shadow); color: var(--on-shadow); }
+.lens__film { position: absolute; inset: 0; }
+.lens__film::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(160deg, rgba(20, 24, 34, 0.78) 0%, rgba(20, 24, 34, 0.4) 32%, rgba(20, 24, 34, 0) 58%);
+}
+.lens__note {
+  position: absolute; z-index: 2; left: var(--m); top: clamp(64px, 13vh, 132px); max-width: min(22em, 38vw);
+  font: italic 300 clamp(1.25rem, 1.7vw, 1.65rem)/1.45 var(--serif); color: var(--on-shadow);
+}
 
 /* ---- reveal (set up by js; without js everything is simply shown) -------- */
 .js .rise { opacity: 0; transform: translateY(18px); }
@@ -332,8 +353,16 @@ body.is-dark { background: var(--shadow); }
   .hero__head { max-width: 8.6em; }
   .hero__foot { margin-top: 14px; }
   .hero__foot p { font-size: 0.9375rem; max-width: 19em; }
-  .relight { --cw: min(70vw, 330px); position: relative; left: auto; top: auto; flex: none; width: var(--cw); height: calc(var(--cw) / 0.5638); margin: 30px 0 0 calc(50% - var(--cw) * 0.3585); }
-  .hero__hint { margin-top: 8px; text-align: center; font-size: 0.9375rem; }
+  /* the box keeps the photograph's proportions (the layers are placed in
+     shares of it) but takes up only 1.3 widths of room: the rainbow runs on
+     under the hint and the card's own edge cuts it. Nothing here may clip or
+     isolate the box, or the layers stop blending with the card. */
+  .relight {
+    --cw: min(98vw, 460px); position: relative; left: auto; top: auto; flex: none;
+    width: var(--cw); height: calc(var(--cw) / 0.5638);
+    margin: 18px 0 calc(var(--cw) * 1.3 - var(--cw) / 0.5638) calc(50% - var(--cw) * 0.3585);
+  }
+  .hero__hint { position: relative; z-index: 2; margin-top: 8px; text-align: center; font-size: 0.9375rem; }
   .under__stage { --ft: max(48px, calc(50% - 50vw - 120px)); }
   .under__film-wrap { --s: 100vw; right: 0; top: var(--ft); }
   .under__copy { width: auto; right: var(--m); top: calc(var(--ft) + 100vw); bottom: 0; transform: none; }
@@ -354,15 +383,17 @@ body.is-dark { background: var(--shadow); }
   .lights__copy .lede { font-size: 1rem; }
   .lights__frame { grid-column: 1; grid-row: 2; width: min(78vw, 48vh); justify-self: start; }
   .lights.is-static .lights__frame, .lights:not(.is-scrubbed) .lights__frame { grid-template-columns: minmax(0, 1fr); }
-  .size__grid > .size__img { grid-column: 1 / -1; grid-row: 1; }
-  .size__grid > h2 { grid-column: 1 / -1; grid-row: 2; }
-  .size__grid > .size__text { grid-column: 1 / -1; grid-row: 3; }
+  .size, .lens { height: auto; min-height: 0; }
+  .size__film { position: relative; aspect-ratio: 3 / 2; }
+  .lens__film { position: relative; aspect-ratio: 4 / 5; }
+  .size__film::after, .lens__film::after { display: none; }
+  .size__copy { position: static; width: auto; padding: 40px var(--m) 80px; }
+  .lens__note { position: static; max-width: none; padding: 36px var(--m) 72px; font-size: 1.1875rem; }
   .vh__copy { right: var(--m); max-width: none; bottom: clamp(28px, 6vh, 56px); }
   .how__grid > h2 { grid-column: 1 / -1; grid-row: 1; }
   .how__grid > .how__text { grid-column: 1 / -1; grid-row: 2; padding-top: 0; }
   .how__grid { row-gap: 36px; }
-  .how__grid > .how__note { grid-column: 1 / -1; grid-row: 4; }
-  .how__grid > .how__film { grid-column: 1 / -1; grid-row: 3; margin-top: 0; }
+
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -10,7 +10,11 @@ even ground colour. Then:
            bright side of the rainbow); drawn with plus-lighter, black = no
            effect, stored at GAIN times and shown at opacity 1/GAIN
 On the hero ground colour G the three layers rebuild the photograph exactly
-(encoded values): G*min(f,1) + G*max(f-1,0) = G*f.
+(encoded values): G*min(f,1) + G*max(f-1,0) = G*f, up to the few star tips
+brighter than white allows on this ground.
+The stone is cut from the photograph at its full size (about 1000 px across),
+in a fixed box, so the page can turn it about its own centre in the plane of
+the card.
 
 usage: python -E -P relight.py SRC OUTDIR
 """
@@ -20,7 +24,7 @@ from PIL import Image, ImageFilter, ImageDraw
 
 src, out = sys.argv[1:3]
 os.makedirs(out, exist_ok=True)
-GROUND = np.array([237, 238, 235]) / 255.0
+GROUND = np.array([246, 246, 243]) / 255.0  # the page colour (--paper)
 GAIN = 8.0
 
 im = Image.open(src).convert("RGB")
@@ -56,6 +60,7 @@ step = 6
 sel = (~obj)[::step, ::step]
 A = np.stack([t[::step, ::step][sel] for t in terms], 1)
 bg = np.zeros_like(a)
+coefs = []
 for c in range(3):
     y = a[::step, ::step, c][sel]
     keep = np.ones(len(y), bool)
@@ -65,6 +70,7 @@ for c in range(3):
         sd = r[keep].std()
         keep = np.abs(r) < 2.5 * sd
     bg[..., c] = sum(cf * t for cf, t in zip(coef, terms))
+    coefs.append(coef)
 f = a / bg
 
 def L(arr):
@@ -126,12 +132,30 @@ def save(rgb, box, name, scale, alpha=None):
         img.save(os.path.join(out, name + ".avif"), quality=66, speed=4)
     return w, h
 
-meta = {"ground": [237, 238, 235], "gain": GAIN, "view_w": 734, "view_h": round(734 * H / W)}
-TS = 0.76  # thrown layers: 2.07 px per view unit
-SS = 0.90  # stone: 2.45 px per view unit
+meta = {"ground": [246, 246, 243], "gain": GAIN, "view_w": 734, "view_h": round(734 * H / W)}
+TS = 1.0  # thrown layers: 2.72 px per view unit
 meta["shade"] = {"box_view": [round(c / s, 2) for c in tb], "px": save(shade, tb, "relight-shade", TS)}
 meta["light"] = {"box_view": [round(c / s, 2) for c in tb], "px": save(light, tb, "relight-light", TS)}
-meta["stone"] = {"box_view": [round(c / s, 2) for c in sb], "px": save(stone_rgb, sb, "relight-stone", SS, stone_a)}
+
+# --- the stone at full size, in the fixed box the page expects --------------
+STONE_BOX = (247.36, 293.97, 493.25, 470.13)  # view units
+full = Image.open(src).convert("RGB")
+s0 = W0 / 734.0
+X0, Y0, X1, Y1 = [int(round(c * s0)) for c in STONE_BOX]
+fa = np.asarray(full).astype(np.float32)[Y0:Y1, X0:X1] / 255.0
+gy0, gx0 = np.mgrid[Y0:Y1, X0:X1].astype(np.float32)
+U, V = gx0 / W0 - 0.5, gy0 / H0 - 0.5
+TU = [np.ones_like(U), U, V, U * U, U * V, V * V, U ** 3, U * U * V, U * V * V, V ** 3]
+bg0 = np.stack([sum(cf * t for cf, t in zip(coefs[c], TU)) for c in range(3)], -1)
+f0 = fa / bg0
+ddx, ddy = gx0 - SC[0] * s0, gy0 - SC[1] * s0
+q0 = ((ddx * np.cos(STH) + ddy * np.sin(STH)) / (SA * s0)) ** 2 + ((-ddx * np.sin(STH) + ddy * np.cos(STH)) / (SB * s0)) ** 2
+r0 = np.sqrt(q0)
+g0y, g0x = np.gradient(r0)
+d0 = (r0 - 1.003) / np.maximum(np.hypot(g0x, g0y), 1e-6)
+a0 = np.clip(0.5 - d0 / 2.2, 0, 1)
+meta["stone"] = {"box_view": list(STONE_BOX), "centre": [round((SC[0] * s0 - X0) / (X1 - X0), 4), round((SC[1] * s0 - Y0) / (Y1 - Y0), 4)],
+                 "flatten": round(SA / SB, 4), "px": save(np.clip(f0 * GROUND, 0, 1), (0, 0, X1 - X0, Y1 - Y0), "relight-stone", 1.0, a0)}
 print(json.dumps(meta, indent=1))
 print("light max", light.max().round(3), "shade min", shade.min().round(3))
 

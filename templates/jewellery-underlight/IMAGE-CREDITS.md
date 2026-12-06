@@ -35,13 +35,16 @@ Underlight's.
 
 One photograph, split three ways by `tools/relight.py`. The card's uneven
 light is divided out (a smooth surface fitted to the empty card), so the
-card becomes one colour. Then: the stone alone, cut out along an ellipse
-fitted to its outline (`tools/stone_outline.py`); everything the stone makes
-darker than the card (its shadow, the blue in it, the dark side of the
-rainbow); everything it makes brighter (the star's tips, the bright side of
-the rainbow). On the card colour the three add back up to the photograph.
-On the page the two thrown layers are rotated and stretched about the
-stone's foot when the pointer moves. Nothing is painted or generated: every
+card becomes one colour, the page colour. Then: the stone alone, cut out at
+the photograph's full size along an ellipse fitted to its outline
+(`tools/stone_outline.py`); everything the stone makes darker than the card
+(its shadow, the blue in it, the dark side of the rainbow); everything it
+makes brighter (the star's tips, the bright side of the rainbow). On the
+page colour the three add back up to the photograph, apart from the few
+star tips brighter than the page can show. When the pointer moves, the two
+thrown layers are rotated and stretched about the stone's foot, and the
+stone is turned by the same angle in the plane of the card (undoing the
+camera's tilt first, so its outline stays where it is). Nothing is painted or generated: every
 pixel comes from the photograph. The page carries no AI, 3D or render label;
 the card's dust and scratches and the star's facet edges are those of a real
 shot.
@@ -50,8 +53,8 @@ shot.
 
 | Used as | Pexels ID | Pexels title | Source |
 |---|---|---|---|
-| `video/bench-file-*.mp4`, `img/bench-file-*` (The Band, "made once, to your size": 4–14 s, cropped 3:2, loop crossfaded; `tools/bench.py`) | 6263163 | Jeweler Wroking on a Ring (sic) | https://www.pexels.com/video/jeweler-wroking-on-a-ring-6263163/ |
-| `video/bench-loupe-*.mp4`, `img/bench-loupe-*` (A viewing, beside "How a viewing works": 2.6–11.6 s, cropped 4:5, loop crossfaded; `tools/bench.py`) | 6263176 | Jeweler with a Magnifying Glass | https://www.pexels.com/video/jeweler-with-a-magnifying-glass-6263176/ |
+| `video/bench-file-*.mp4`, `img/bench-file-*` (The Band, behind "made once, to your size": 4–14 s, full width 16:9 at 1280 and 1920, a 3:2 cut for phones; loop crossfaded; `tools/bench.py`) | 6263163 | Jeweler Wroking on a Ring (sic) | https://www.pexels.com/video/jeweler-wroking-on-a-ring-6263163/ |
+| `video/bench-loupe-*.mp4`, `img/bench-loupe-*` (A viewing, the film after "How a viewing works": 2.6–11.6 s, full width 16:9 at 1280 and 1920, a 4:5 cut for phones; loop crossfaded; `tools/bench.py`) | 6263176 | Jeweler with a Magnifying Glass | https://www.pexels.com/video/jeweler-with-a-magnifying-glass-6263176/ |
 
 Neither page carries an AI, 3D or render label. The creator's profile says
 they also produce datasets for AI training; these clips are filmed footage
