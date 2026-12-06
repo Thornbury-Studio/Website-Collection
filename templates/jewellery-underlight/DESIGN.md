@@ -12,8 +12,8 @@ This project inherits C:\School\Personal\Company\DESIGN-SYSTEM\DARK.md. Below ar
 
 **How the concept carries every page.**
 - Landing (`index.html`): one real photograph of a round stone on white card, its shadow holding a star of caustic light and a rainbow running out of it. The photograph is split into the stone and the light it throws (`tools/relight.py`: the card is flat-fielded, then whatever is darker than the card and whatever is brighter become two layers). The pointer is the lamp: the shadow, the star and the rainbow swing round the stone on the plane of the card, longer when the lamp is further off, and the stone itself turns by the same angle in the plane of the card. For a round brilliant, a lamp moving round it and the stone turning under a still lamp look the same to the eye, so the highlights on its crown and the reflections in its pavilion swing with the light it throws. Left alone, the light drifts like a hand-held lamp. On phones a short line says a finger dragged across the card moves the lamp; with a mouse the page says nothing and lets the pointer find it. Scrolling then turns two real rings on a black mirror (the footage's black screened into the slate), showing the stones' undersides in the mirror.
-- Product (`band.html`): The Band in one full, real photograph (hard light, white ledges), never cut out. Scroll then shows the same band under three other lights, each new photograph sweeping in across the last the way a lamp moves across a table, and the reason a band set all the way round always has a stone facing the light. Then "made once, to your size" set over a full-width playing loop of real bench footage (a file working a gold band).
-- Third page (`viewing.html`): the private viewing. A dark room and one lamp; the pointer (or a finger) is the lamp, and the room is lit only where its pool falls. Left alone, the lamp sways slowly over the ring. The ring only throws fire while the pool of light is on it. How a viewing works is told as prose, not numbered steps. Then a full-width playing loop of a loupe held to a ring carries one line on why the salon uses a single small lamp. The enquiry sits on white, a plain `mailto:` link.
+- Product (`band.html`): The Band in one full, real photograph (hard light, white ledges), never cut out, starting below the header so the nav always sits on paper. Scroll then shows the same band under three other lights, each new photograph sweeping in across the last the way a lamp moves across a table, and the reason a band set all the way round always has a stone facing the light. Then "made once, to your size" set over a full-width playing loop of real bench footage (a file working a gold band).
+- Third page (`viewing.html`): the private viewing. A dark room and one lamp; the pointer (or a finger) is the lamp, and the room is lit only where its pool falls. Left alone, the lamp sways slowly over the ring. The ring only throws fire while the pool of light is on it. How a viewing works is told as prose, not numbered steps. Then a full-width playing loop of a loupe held to a ring carries one line on why the salon uses a single small lamp. The enquiry sits on the page white, a plain `mailto:` link.
 
 **What it must never become.** A shop. No cart, no prices invented on the page, no counters, no numbered steps, no feature grid. The light effects are the decoration; nothing else is.
 
@@ -24,7 +24,6 @@ One prime colour: **Shadow** — the cool slate of a shadow on white paper. Ever
 | Token | Value | Use |
 |---|---|---|
 | `--paper` | `#F6F6F3` | Page white, and the landing card: the photograph is rebuilt on this colour, so the card and the page are one surface. Kept just under pure white so the light it throws can read brighter than the page (only the brightest star tips clip). |
-| white | `#FFFFFF` | The enquiry block on the band and viewing pages. |
 | `--shadow` | `#1C2230` | The prime colour. Type on paper, and the only colour allowed in large areas besides white (the shadow band, the viewing room). |
 | `--ink-2` | `#4F5666` | Secondary type on paper. |
 | `--on-shadow` | `#F6F6F3` | Type inside shadow. |
@@ -59,7 +58,7 @@ There are no drop shadows, cards or glass. Depth comes from three layers only:
 
 - **Wordmark**: UNDERLIGHT in Instrument Sans, 0.32em tracking. Top left, links home.
 - **Nav**: two text links (The Band, A viewing); the wordmark is the way home. Current page underlined with a 1 px rule. Focus: 2 px outline in the current text colour, offset 4 px.
-- **Tilt button** (phones whose browser asks permission for motion, i.e. iOS Safari): a text button "Tilt to move the light" on the viewing hero. On the landing card a finger dragged across the card is the lamp, and tilt is used where the browser allows it without asking; left alone the lamp drifts slowly on its own.
+- **Tilt button** (phones whose browser asks permission for motion, i.e. iOS Safari): a text button "Tilt to move the lamp" on the viewing hero. On the landing card a finger dragged across the card is the lamp, and tilt is used where the browser allows it without asking; left alone the lamp drifts slowly on its own.
 - **Enquiry**: `mailto:` links with a prefilled subject (and on the band and viewing pages a short prefilled body). No forms, no backend. One outlined button per page, the rest are text links.
 - **Text links** ("Ask to see it", "See The Band"): Spectral 300 italic, 1.125rem, underlined 1 px; on hover the underline drops a little further from the words. At least 44 px tall.
 - **Touch targets**: at least 44 × 44 px.
