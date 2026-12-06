@@ -100,12 +100,8 @@ canvas.light {
   touch-action: pan-y pinch-zoom;
 }
 .page-home .top { color: var(--on-shadow); }
-.hero__film {
-  position: absolute; inset: 0; mix-blend-mode: screen;
-  /* the reflection runs off the bottom of the footage: let it sink into the slate */
-  -webkit-mask-image: linear-gradient(#000 70%, transparent 97%);
-  mask-image: linear-gradient(#000 70%, transparent 97%);
-}
+/* the reflection's fade into the slate is in the footage itself (tools/turn.py) */
+.hero__film { position: absolute; inset: 0; mix-blend-mode: screen; }
 .hero__still, .hero__turn { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 74% 42%; }
 .hero__turn { opacity: 0; transition: opacity 0.5s ease; }
 .hero.is-rolling .hero__turn { opacity: 1; }
@@ -113,19 +109,22 @@ canvas.light {
 .hero__foot { position: absolute; z-index: 2; left: var(--m); bottom: clamp(28px, 7vh, 72px); }
 /* the reflection reaches under the small lines, so they take the full light colour */
 .hero__foot p { max-width: 21em; font-size: 1rem; line-height: 1.55; color: var(--on-shadow); }
+/* the line that says what to do sits under the headline, on plain slate */
 .hero__hint {
-  position: absolute; z-index: 2; right: var(--m); bottom: clamp(28px, 7vh, 72px);
-  font: italic 300 1rem/1.4 var(--serif); color: var(--on-shadow);
+  position: absolute; z-index: 2; left: var(--m);
+  top: calc(clamp(132px, 27vh, 260px) + var(--display) * 3.06 + 30px);
+  font: italic 300 1.125rem/1.4 var(--serif); color: var(--on-shadow);
   transition: opacity 1.2s ease;
 }
 /* once a hand has turned the stone, the line has done its work */
 .hero.is-turned .hero__hint { opacity: 0; }
 .tilt {
-  appearance: none; border: 0; background: transparent; color: inherit;
-  min-height: 44px; padding: 0; border-radius: 0;
-  font: italic 300 1rem/1.4 var(--serif); text-decoration: underline; text-underline-offset: 0.25em; text-decoration-thickness: 1px;
-  cursor: pointer; opacity: 0.8;
+  appearance: none; border: 1px solid currentColor; background: transparent; color: inherit;
+  min-height: 44px; padding: 0 18px; border-radius: 0;
+  font: 500 0.75rem/1 var(--sans); letter-spacing: 0.2em; text-transform: uppercase;
+  cursor: pointer;
 }
+.tilt:disabled { border-color: transparent; padding: 0; cursor: default; }
 .tilt[hidden] { display: none; }
 
 /* ---- landing: one stone on white card, and the light it throws ---------- */
@@ -208,17 +207,26 @@ canvas.light {
 .foot p { color: var(--on-shadow-2); font-size: 1rem; }
 .foot a { color: var(--on-shadow); }
 .foot__links { display: flex; flex-wrap: wrap; gap: 4px 28px; }
-.foot__links a { display: inline-flex; align-items: center; min-height: 44px; }
+.foot__links a {
+  display: inline-flex; align-items: center; min-height: 44px; text-decoration: none;
+  font: 500 0.75rem/1 var(--sans); letter-spacing: 0.2em; text-transform: uppercase;
+  background: linear-gradient(currentColor, currentColor) 0 calc(50% + 0.95em) / 0 1px no-repeat;
+  transition: background-size 0.35s ease;
+}
+.foot__links a:hover, .foot__links a[aria-current="page"] { background-size: 100% 1px; }
+.foot__links a[href^="mailto:"] { text-transform: none; letter-spacing: 0.06em; font-size: 0.8125rem; }
 
 /* ---- buttons ------------------------------------------------------------- */
 .button {
-  display: inline-flex; align-items: center; justify-content: center; min-height: 52px;
-  padding: 0 26px; border: 1px solid currentColor; text-decoration: none;
-  font: 500 0.8125rem/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase;
-  transition: background-color 0.35s ease, color 0.35s ease;
+  display: inline-flex; align-items: center; justify-content: center; min-height: 56px;
+  padding: 0 34px; border: 0; text-decoration: none;
+  background: var(--shadow); color: var(--paper);
+  font: italic 300 1.25rem/1 var(--serif);
+  text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 1px; text-underline-offset: 0.3em;
+  transition: text-decoration-color 0.35s ease, text-underline-offset 0.35s ease;
 }
-.on-shadow .button:hover { background: var(--on-shadow); color: var(--shadow); }
-.button:hover { background: var(--shadow); color: var(--paper); }
+.button:hover { text-decoration-color: currentColor; text-underline-offset: 0.4em; }
+.on-shadow .button { background: var(--paper); color: var(--shadow); }
 
 /* ---- the band: hero ------------------------------------------------------- */
 .bh {
@@ -228,6 +236,13 @@ canvas.light {
 /* the photograph starts under the header, so the nav always sits on paper */
 .bh__photo { position: absolute; top: 76px; right: 0; bottom: 0; width: min(52vw, 80svh); }
 .bh__photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; }
+/* the pointer is a lamp over the ledge: the photograph falls off into shade
+   away from it (multiply: where the lamp is, nothing changes) */
+.bh__photo { --lx: 62%; --ly: 38%; overflow: hidden; }
+.bh__photo::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply;
+  background: radial-gradient(ellipse 80% 70% at var(--lx) var(--ly), rgba(255, 255, 255, 0) 22%, rgba(28, 34, 48, 0.5) 100%);
+}
 .bh__copy {
   position: absolute; z-index: 2; left: var(--m); top: 50%; transform: translateY(-42%);
   max-width: min(27rem, 38vw);
@@ -242,9 +257,9 @@ canvas.light {
   display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px;
   align-items: center; padding: 0 var(--m);
 }
-.lights__copy { grid-column: 1 / span 5; grid-row: 1; }
+.lights__copy { grid-column: 8 / span 5; grid-row: 1; }
 .lights__copy .lede { margin-top: 1em; max-width: 24em; }
-.lights__frame { grid-column: 7 / span 6; grid-row: 1; justify-self: center; position: relative; width: min(52vh, 100%); aspect-ratio: 2 / 3; }
+.lights__frame { grid-column: 1 / span 6; grid-row: 1; justify-self: center; position: relative; width: min(52vh, 100%); aspect-ratio: 2 / 3; }
 .shot { position: absolute; inset: 0; }
 .shot picture { position: absolute; inset: 0; overflow: hidden; }
 .shot img { width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 50%; }
@@ -296,6 +311,10 @@ canvas.light {
 .ask .lede { margin-top: 1em; }
 .ask__actions { margin-top: 2.2em; display: flex; flex-wrap: wrap; align-items: center; gap: 18px 36px; }
 .ask--card { background: var(--paper); color: var(--shadow); }
+.ask--split .ask__inner { max-width: none; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; align-items: end; }
+.ask--split .h2 { grid-column: 1 / span 6; grid-row: 1 / span 2; font-size: clamp(2.6rem, 5.2vw, 5rem); line-height: 1.02; }
+.ask--split .lede { grid-column: 8 / span 5; grid-row: 1; margin-top: 0; }
+.ask--split .ask__actions { grid-column: 8 / span 5; grid-row: 2; }
 
 /* ---- quiet loops of real footage (poster first, film over it) ------------ */
 .loop { position: relative; overflow: hidden; }
@@ -318,7 +337,13 @@ body.is-dark { background: var(--shadow); }
   mask-image: radial-gradient(circle min(38vmax, 520px) at var(--lx) var(--ly), transparent 0%, transparent 18%, rgba(0, 0, 0, 0.55) 52%, #000 100%);
   transition: opacity 1.4s ease;
 }
-.vh.is-lamp .vh__dark { opacity: 0.82; }
+.vh.is-lamp .vh__dark { opacity: 0.7; }
+.vh::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(circle min(30vmax, 440px) at var(--lx) var(--ly), rgba(255, 244, 226, 0.2) 0%, rgba(255, 244, 226, 0.08) 42%, rgba(255, 244, 226, 0) 72%);
+  opacity: 0; transition: opacity 1.4s ease;
+}
+.vh.is-lamp::after { opacity: 1; }
 .vh__copy {
   position: absolute; z-index: 2; left: var(--m); bottom: clamp(40px, 10vh, 112px);
   max-width: min(28rem, 40vw);
@@ -361,7 +386,7 @@ body.is-dark { background: var(--shadow); }
   .hero__head { top: 96px; max-width: 8.6em; }
   .hero__foot { right: var(--m); bottom: 72px; }
   .hero__foot p { font-size: 0.9375rem; max-width: 19em; }
-  .hero__hint { left: var(--m); right: auto; bottom: 28px; font-size: 0.9375rem; }
+  .hero__hint { left: var(--m); right: auto; top: auto; bottom: 28px; font-size: 0.9375rem; }
   .throw { height: auto; min-height: 0; max-height: none; display: flex; flex-direction: column; padding: 88px var(--m) 28px; }
   .throw__copy, .throw__hint { position: static; width: auto; }
   .throw__copy p { font-size: 1.0625rem; }
@@ -382,10 +407,10 @@ body.is-dark { background: var(--shadow); }
   .bh__photo { position: relative; top: auto; width: 100%; height: auto; aspect-ratio: 4 / 5; }
   .bh__copy { position: relative; left: auto; top: auto; transform: none; max-width: none; padding: 32px var(--m) 56px; }
   .lights__stage { grid-template-columns: minmax(0, 1fr); align-content: center; row-gap: 22px; padding-top: 72px; }
-  .lights__copy { grid-column: 1; grid-row: 1; }
   .lights__copy .h2 { font-size: 1.85rem; }
   .lights__copy .lede { font-size: 1rem; }
-  .lights__frame { grid-column: 1; grid-row: 2; width: min(78vw, 48vh); justify-self: start; }
+  .lights__copy { grid-column: 1; grid-row: 1; }
+  .lights__frame { grid-column: 1; grid-row: 2; width: min(78vw, 48vh); justify-self: center; }
   .lights.is-static .lights__frame, .lights:not(.is-scrubbed) .lights__frame { grid-template-columns: minmax(0, 1fr); }
   .size, .lens { height: auto; min-height: 0; }
   .size__film { position: relative; aspect-ratio: 3 / 2; }
@@ -394,9 +419,17 @@ body.is-dark { background: var(--shadow); }
   .size__copy { position: static; width: auto; padding: 40px var(--m) 80px; }
   .lens__note { position: static; max-width: none; padding: 36px var(--m) 72px; font-size: 1.1875rem; }
   .vh__copy { right: var(--m); max-width: none; bottom: clamp(28px, 6vh, 56px); }
+  /* on a phone the words sit across the foot of the beam: shade the floor under them */
+  .vh::before {
+    content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: linear-gradient(0deg, rgba(28, 34, 48, 0.94) 0%, rgba(28, 34, 48, 0.86) 30%, rgba(28, 34, 48, 0) 52%);
+  }
   .how__grid > h2 { grid-column: 1 / -1; grid-row: 1; }
   .how__grid > .how__text { grid-column: 1 / -1; grid-row: 2; padding-top: 0; }
   .how__grid { row-gap: 36px; }
+  .ask--split .ask__inner { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
+  .ask--split .h2, .ask--split .lede, .ask--split .ask__actions { grid-column: 1; grid-row: auto; }
+  .ask--split .lede { margin-top: 1em; }
 
 }
 

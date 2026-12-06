@@ -146,10 +146,10 @@
     var scene = document.getElementById('throw');
     var card = scene.querySelector('.relight');
     var hint = scene.querySelector('.throw__hint');
-    var MAX = 30;                     // the light swings this far either way, in degrees
+    var MAX = 18;                     // the light swings this far either way, in degrees
     var GLINT = 0.125;                // the bright layer is stored 8x, shown at 1/8
     var STONE = [0.3585, 0.1449];     // the stone's centre, as a share of the card box
-    var s = { rot: reduced ? 0 : -24, len: reduced ? 1 : 1.12, aimRot: 0, aimLen: 1, glint: GLINT };
+    var s = { rot: reduced ? 0 : -14, len: reduced ? 1 : 1.08, aimRot: 0, aimLen: 1, glint: GLINT };
     var lastHand = -1e9, born = 0, raf = 0, prev = 0, onScreen = false;
 
     if (coarse && hint) hint.innerHTML = 'Drag across the card to move the&nbsp;lamp.';
@@ -181,7 +181,7 @@
         /* left alone, the lamp drifts a little, as a hand-held lamp would */
         var idle = clamp((now - lastHand - 2600) / 2400, 0, 1);
         var t = now / 1000;
-        tRot = tRot * (1 - idle) + idle * (16 * Math.sin(t * 0.42) + 5 * Math.sin(t * 1.13 + 1.7));
+        tRot = tRot * (1 - idle) + idle * (9 * Math.sin(t * 0.42) + 3 * Math.sin(t * 1.13 + 1.7));
         tLen = tLen * (1 - idle) + idle * (1 + 0.06 * Math.sin(t * 0.31 + 0.6));
       }
       var rate = now - born < 2600 ? 1.5 : 4.2;     // the first swing is slow

@@ -19,12 +19,12 @@ and the photo pages below).
 
 | Used as | Pexels ID | Pexels title | Source |
 |---|---|---|---|
-| `video/turn-*.mp4`, `img/turn-wide-*`, `img/turn-tall-*` (the landing hero: one round stone on a black mirror, turned by the pointer; 3.6–7.44 s of the 4K original, a 16:9 window for screens and a 9:16 window for phones; green and blue lifted a little against the lamp's pink cast, the deepest blacks set to black, the reflection faded out a short way under the stone, and one speck of dust on the mirror beside it taken down to black with it; `tools/turn.py`) | 8971888 | A Footage of Luxurious Diamond Gemstone | https://www.pexels.com/video/a-footage-of-luxurious-diamond-gemstone-8971888/ |
+| `video/turn-*.mp4`, `img/turn-wide-*`, `img/turn-tall-*` (the landing hero: one round stone on a black mirror, turned by the pointer; 3.6–7.44 s of the 4K original, a 16:9 window for screens and a 9:16 window for phones; in every frame, dust specks on the stone (dots smaller than 9 px that stand out from the facet around them) filled from their neighbourhood, the lamp's pink cast taken out of the mid tones, the deepest blacks set to black, a light unsharp mask after scaling, and the reflection faded out from the mirror line down; `tools/turn.py`) | 8971888 | A Footage of Luxurious Diamond Gemstone | https://www.pexels.com/video/a-footage-of-luxurious-diamond-gemstone-8971888/ |
 
 The Pexels page carries no AI, 3D or render label. The clip is a real
 turntable shoot in 4K: the camera settles and racks focus in its first
-seconds (cut), dust sits on the stone's facets and on the mirror, and the
-reflection under the stone moves with it frame by frame. No person appears.
+seconds (cut), dust sat on the stone's facets and on the mirror (taken off,
+as above), and the reflection under the stone moves with it frame by frame. No person appears.
 The page calls it a diamond; nothing on this site says it is Underlight's.
 No frame is generated or painted: the page only chooses which real frame to
 show, by where the pointer is.

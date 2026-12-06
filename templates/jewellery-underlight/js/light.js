@@ -9,6 +9,7 @@
  * the stone from the lamp, and each fleck only shows for a narrow range of
  * lamp angles, which is why moving the lamp makes the light scintillate.
  * Phones: the lamp follows the last touch, the scroll, and tilt once allowed.
+ * No light lands on type: the words in a stone's own section are kept clear.
  */
 (function () {
   'use strict';
@@ -75,7 +76,7 @@
       var wide = r() < 0.18;
       data[o] = (r() - 0.5) * (wide ? 3.6 : 1.7);               // angle off the fan centre
       data[o + 1] = kind === 1 ? 0.5 + r() * 2.2                 // caustics stay close
-        : (r() < 0.16 ? 2.6 + r() * 2.6 : 0.85 + Math.pow(r(), 1.5) * 2.6); // distance, in radii
+        : (r() < 0.16 ? 2.0 + r() * 1.4 : 0.85 + Math.pow(r(), 1.5) * 2.2); // distance, in radii
       data[o + 2] = 3 + r() * 11;                                // how fast it scintillates
       data[o + 3] = r() * 6.2832;                                // phase
       data[o + 4] = r() < 0.35 ? 0.03 + r() * 0.05 : 0.07 + Math.pow(r(), 1.4) * 0.26; // length, in radii
@@ -112,7 +113,8 @@
           aspect: parseFloat(el.getAttribute('data-aspect') || '0'),
           data: buildFlecks(n, kind, 7919 * (ei + 1) + 104729 * (pi + 1)),
           ignite: before.has(el) ? before.get(el) : 0, igniteFrom: 0, igniteTo: before.has(el) ? before.get(el) : 0,
-          igniteAt: -1, igniteDur: 1400, vao: null, buf: null
+          igniteAt: -1, igniteDur: 1400, vao: null, buf: null,
+          words: [].slice.call((el.closest('section') || document.body).querySelectorAll('h1, h2, h3, p, .link, button'))
         };
         sources.push(s);
       });
@@ -188,14 +190,29 @@
     '#version 300 es',
     'precision highp float;',
     'in vec2 vUV; in float vI; in float vPad; in float vBlob;',
-    'uniform float uMode, uKind;',
+    'uniform float uMode, uKind, uFeather;',
+    'uniform vec4 uKeep[8];',
+    'uniform int uKeepN;',
     'out vec4 o;',
+    // how far this pixel is from every block of words, faded to nothing near them
+    'float clear_(){',
+    '  float k = 1.0;',
+    '  for (int i = 0; i < 8; i++) {',
+    '    if (i >= uKeepN) break;',
+    '    vec4 r = uKeep[i];',
+    '    vec2 d = max(max(r.xy - gl_FragCoord.xy, gl_FragCoord.xy - r.zw), 0.0);',
+    '    k *= smoothstep(0.0, uFeather, length(d));',
+    '  }',
+    '  return k;',
+    '}',
     // visible spectrum, 400 nm (0) to 700 nm (1)
     'vec3 bump(vec3 x){ vec3 y = 1.0 - x * x; return max(y, 0.0); }',
     'vec3 spectrum(float w){',
     '  return clamp(bump(vec3(3.54541723, 2.86670055, 2.29421995) * (w - vec3(0.69548916, 0.49416934, 0.28269708))) - vec3(0.02320775, 0.15936245, 0.53520021), 0.0, 1.0);',
     '}',
     'void main(){',
+    '  float keep = clear_();',
+    '  if (keep < 0.002) discard;',
     '  float u = vUV.x, v = vUV.y;',
     '  float t = 1.0 - u * u;',
     // a sliver: widest in the middle, pointed at both ends
@@ -211,7 +228,7 @@
     '    float rim = exp(-pow(sqrt(r2) - 0.42, 2.0) * 40.0) * 0.35;',
     '    float halo = exp(-r2 * 1.4) * 0.22;',
     '    vec3 c = vec3(1.0, 0.96, 0.88) * (spot * 1.5 + halo * 1.3) + spectrum(clamp(sqrt(r2) * 1.4, 0.0, 1.0)) * rim * 1.4;',
-    '    o = vec4(c * vI, 0.0);',
+    '    o = vec4(c * vI * keep, 0.0);',
     '    return;',
     '  }',
     '  if (uMode > 0.5) {',
@@ -219,11 +236,11 @@
     '    float halo = exp(-r2 * 0.9) * 0.18;',
     '    float core = exp(-q * q * 9.0) * smoothstep(0.2, 0.8, t);',
     '    vec3 c = fire * body * 1.5 + vec3(1.0, 0.98, 0.94) * core * 0.8 + mix(vec3(0.85, 0.9, 1.0), fire, 0.35) * halo * 1.4;',
-    '    o = vec4(c * vI, 0.0);',
+    '    o = vec4(c * vI * keep, 0.0);',
     '  } else {',
     // on paper: the sliver, and a faint coloured spill around it
     '    float spill = exp(-(u * u * 0.8 + v * v * 0.9) * 2.2) * 0.075;',
-    '    float a = (body * 0.9 + spill) * vI;',
+    '    float a = (body * 0.9 + spill) * vI * keep;',
     '    if (a < 0.003) discard;',
     '    vec3 c = mix(fire, vec3(1.0), 0.06);',
     '    o = vec4(c * a, a);',
@@ -246,7 +263,7 @@
     gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FS));
     gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
-    ['uRes', 'uCenter', 'uR', 'uFan', 'uNear', 'uIgnite', 'uFlat', 'uReach', 'uKind', 'uTime', 'uMode', 'uPx'].forEach(function (n) { loc[n] = gl.getUniformLocation(prog, n); });
+    ['uRes', 'uCenter', 'uR', 'uFan', 'uNear', 'uIgnite', 'uFlat', 'uReach', 'uKind', 'uTime', 'uMode', 'uPx', 'uFeather', 'uKeep', 'uKeepN'].forEach(function (n) { loc[n] = gl.getUniformLocation(prog, n); });
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     sources.forEach(upload);
@@ -287,6 +304,7 @@
     gl.uniform2f(loc.uRes, canvas.width, canvas.height);
     gl.uniform1f(loc.uTime, reduced ? 0 : clock);
     gl.uniform1f(loc.uPx, dpr);
+    gl.uniform1f(loc.uFeather, 18 * dpr);
     var drift = reduced ? 0 : 1;
     var lx = lamp.x + drift * Math.sin(clock * 0.37) * W * 0.012;
     var ly = lamp.y + drift * Math.cos(clock * 0.29) * H * 0.012;
@@ -313,11 +331,29 @@
       gl.uniform1f(loc.uReach, s.reach);
       gl.uniform1f(loc.uKind, s.kind);
       gl.uniform1f(loc.uMode, s.mode);
+      keepOut(s);
       gl.bindVertexArray(s.vao);
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, s.n);
     }
     gl.disable(gl.SCISSOR_TEST);
     gl.bindVertexArray(null);
+  }
+
+  /* the blocks of words in the stone's section, in drawing-buffer pixels */
+  var KEEP = new Float32Array(32);
+  function keepOut(s) {
+    var n = 0, pad = 8;
+    for (var i = 0; i < s.words.length && n < 8; i++) {
+      var b = s.words[i].getBoundingClientRect();
+      if (!b.width || b.bottom < 0 || b.top > H) continue;
+      KEEP[n * 4] = (b.left - pad) * dpr;
+      KEEP[n * 4 + 1] = (H - b.bottom - pad) * dpr;
+      KEEP[n * 4 + 2] = (b.right + pad) * dpr;
+      KEEP[n * 4 + 3] = (H - b.top + pad) * dpr;
+      n++;
+    }
+    gl.uniform4fv(loc.uKeep, KEEP);
+    gl.uniform1i(loc.uKeepN, n);
   }
 
   function tick(now) {
