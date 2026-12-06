@@ -27,6 +27,9 @@
     { id: 'crater', name: 'Crater', from: 10, to: 30, say: 'Crater. The dome is splitting open.', still: 'img/bloom-20-480.webp' },
     { id: 'settle', name: 'Settle', from: 30, to: 45, say: 'Settle. The bed is sinking.', still: 'img/bloom-40-480.webp' }
   ];
+  // the line under the clock stays plain while the film runs; the phase itself
+  // is shown in the labelled How to brew timeline and read out to screen readers
+  var RUNNING_NOTE = 'Playing in real time. Press Pause to stop the clock.';
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   /* ---------------------------------------------------------------- */
@@ -163,7 +166,7 @@
       lastPhase = ph;
       if (state !== 'done') {
         announce(ph.say);
-        note.textContent = ph.say;
+        note.textContent = RUNNING_NOTE;
       }
       chipPhase.textContent = ph.name;
       if (fallback) showStill(ph.still);
@@ -210,7 +213,7 @@
     wallOffset = Math.min(DURATION, film.currentTime || 0);
     wallStart = performance.now();
     showStill(phaseAt(wallOffset).still);
-    if (state === 'running') note.textContent = phaseAt(wallOffset).say;
+    if (state === 'running') note.textContent = RUNNING_NOTE;
   }
 
   function start(fromZero) {
@@ -239,7 +242,7 @@
     setState('paused');
     cancelAnimationFrame(raf);
     render();
-    note.textContent = 'Paused at ' + fmt(now()) + '. The coffee wouldn’t wait, but we will.';
+    note.textContent = 'Paused at ' + fmt(now()) + '.';
   }
 
   function finish() {
@@ -249,7 +252,7 @@
     render();
     setClock('0:45');
     ruler.style.setProperty('--p', '1');
-    note.textContent = 'Settled. Now pour the rest.';
+    note.textContent = 'That is a fresh bloom. Now pour the rest of the water.';
     chipPhase.textContent = 'Bloomed';
     announce('Forty-five seconds. The bloom has settled. Now pour the rest.');
   }
@@ -268,7 +271,7 @@
   }, true);
   // a stall stops the clock with the picture; resuming picks it back up
   film.addEventListener('waiting', function () { if (state === 'running') note.textContent = 'Loading the film…'; });
-  film.addEventListener('playing', function () { if (state === 'running' && lastPhase) note.textContent = lastPhase.say; });
+  film.addEventListener('playing', function () { if (state === 'running') note.textContent = RUNNING_NOTE; });
 
   // warm the first seconds once the page has settled, so Pour starts at once
   window.addEventListener('load', function () {
@@ -381,6 +384,39 @@
   });
 
   renderOrder();
+
+  /* ---------------------------------------------------------------- */
+  /* Depth: below the film, photographs and colour blocks drift at     */
+  /* different speeds. data-depth > 0 lags the scroll, < 0 leads it.   */
+  /* data-depth-fit keeps the shift inside the figure's spare height.  */
+  /* Off under reduced motion.                                         */
+  /* ---------------------------------------------------------------- */
+
+  var layers = $$('[data-depth]');
+  var depthTicking = false;
+  function frameOf(el) { return el.parentElement.closest('figure') || el.parentElement; }
+  function depth() {
+    depthTicking = false;
+    var vh = window.innerHeight;
+    layers.forEach(function (el) {
+      if (reduceMotion.matches) { el.style.transform = ''; return; }
+      var r = frameOf(el).getBoundingClientRect();
+      if (r.bottom < -vh * 0.5 || r.top > vh * 1.5) return;
+      var y = -((r.top + r.height / 2) - vh / 2) * +el.getAttribute('data-depth');
+      if (el.hasAttribute('data-depth-fit')) {
+        var spare = Math.max(0, (el.offsetHeight - r.height) / 2);
+        y = Math.max(-spare, Math.min(spare, y));
+      }
+      el.style.transform = 'translate3d(0,' + y.toFixed(1) + 'px,0)';
+    });
+  }
+  function queueDepth() { if (!depthTicking) { depthTicking = true; requestAnimationFrame(depth); } }
+  if (layers.length) {
+    window.addEventListener('scroll', queueDepth, { passive: true });
+    window.addEventListener('resize', queueDepth);
+    if (reduceMotion.addEventListener) reduceMotion.addEventListener('change', queueDepth);
+    queueDepth();
+  }
 
   window.CRATER = { catalogue: CATALOGUE, roast: roast, readOrder: readOrder, state: function () { return { state: state, t: now(), fallback: fallback }; } };
 })();

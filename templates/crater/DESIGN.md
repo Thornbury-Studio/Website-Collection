@@ -18,6 +18,7 @@ colors:
   ash: "#6B5D54"         # secondary text — 5.4:1 on pumice, 5.9:1 on paper
   line: "#8A7B70"        # input and choice borders (non-text UI)
   rule: "#D9CFC2"        # hairlines, decorative only
+  crema: "#E9E0D4"       # second ground: full-bleed bands behind Why and Brew; ash on it 4.8:1
 type:
   family: "Mona Sans (variable: wdth 75–125, wght 200–900), self-hosted latin subset, 98 KB, SIL OFL"
   wordmark: "wdth 75, wght 860, uppercase — matches the condensed grotesque printed on the bag's label"
@@ -25,7 +26,7 @@ type:
   headings: "wdth 108, wght 560, -0.028em, sentence case"
   body: "wdth 100, wght 400, 17px / 1.6"
 radius: "4px on buttons, inputs and panels (the die-cut corner of the bag's label); 50% only on things that are round in life — the porthole, the Pour button, the phase stills; 0 on photographs"
-motion: "one clock. The 45-second film, the ticking digits, the ruler's ink and the header chip all read the film's currentTime. Nothing else on the page moves unprompted."
+motion: "one clock in the hero: the 45-second film, the ticking digits, the ruler's ink and the header chip all read the film's currentTime. Below the hero, photographs and colour blocks drift at different scroll speeds (data-depth); off under prefers-reduced-motion."
 ---
 
 # CRATER — design tokens and brand rules
@@ -134,14 +135,22 @@ throughout; nothing is centred except the porthole on phones.
   45-second ruler across all 12. The ruler's three phases are laid out to
   scale — `grid-template-columns: 10fr 20fr 15fr` — so one continuous ink
   line can fill it by time. The porthole is sized from the viewport
-  (`min(100%, 100svh − 304px, 600px)`) so the whole instrument fits one
+  (`min(100%, 100svh − 344px, 600px)`) so the whole instrument fits one
   screen at 1440×900.
 - **Hero (< 960px):** porthole, then the clock and the Pour button on one row
   (grid areas), then the headline. The ruler turns vertical and each phase
   fills its own stretch of track, because stacked rows are not drawn to time
   scale.
-- Section rhythm: more space above a heading than below it; 72–150px between
-  sections, hairline `rule` or a 1px espresso rule at the head of each list.
+- **How to brew block:** the instruction ("Pour 36 g of water at 94 °C over
+  18 g…") and the three phases sit together under one visible heading,
+  "How to brew: the bloom", so nothing beside the film reads as decoration.
+  The line under the clock stays plain ("Playing in real time…"); the phase
+  shows in the block, the header chip and the screen-reader announcement.
+- **Header:** the wordmark (40px, 34px on phones) is the biggest thing; Buy is
+  a small outlined button (32px high, 13px type) that fills on hover.
+- Section rhythm: two grounds alternate — pumice, then a full-bleed crema band
+  (Why, Brew) — with 48–96px of padding, tighter than before. No captions under
+  photographs; alt text carries the description.
 
 ## 6. Elevation & depth
 
@@ -149,6 +158,11 @@ throughout; nothing is centred except the porthole on phones.
   plus a soft drop shadow below — the only place depth is literal.
 - The Pour button carries a soft offset shadow in its own red.
 - The order panel is paper on pumice with a long, low shadow.
+- Two layers below the hero: the ground (pumice or crema bands) and a
+  foreground of photographs and colour — a clay-red block behind the beans,
+  the cherries overlapping the volcano, a bloom still across the Brew band's
+  edge. Each drifts at its own scroll speed; the Fuego photograph is taller
+  than its frame and lags the page.
 - No glass, no blur. The bag photograph's studio backdrop is feathered into
   the page with a radial mask (solid core over the bag and beans) instead of
   being boxed.
@@ -180,8 +194,11 @@ throughout; nothing is centred except the porthole on phones.
   calendar (`?today=YYYY-MM-DD` pins it for screenshots).
 - **Do** keep the film at 1× — if a cut changes, the phase boundaries in
   `PHASES` (0, 10, 30, 45) and `tools/film.sh` must move together.
-- **Don't** add a second moving thing. No fade-up reveals, no parallax, no
-  marquee: the clock is the motion.
+- **Don't** add a second moving thing to the hero. Below it, layered parallax
+  (images and colour at different speeds) is the only other motion; no fade-up
+  reveals, no marquee. Respect `prefers-reduced-motion`.
+- **Don't** put a caption under a photograph unless it tells the visitor
+  something they need.
 - **Don't** explain the double meaning in copy, and don't draw a volcano.
 - **Don't** caption a photograph with a place it wasn't taken. Two aerial
   craters (Fuerteventura, Iceland) were rejected for exactly that.

@@ -63,35 +63,40 @@
       <h1 class="bloom__title" id="bloom-title">The proof takes forty-five seconds.</h1>
       <p class="lede">Hot water on fresh coffee sets off the bloom: the grounds rise, split and settle as the gas from roasting escapes. <span translate="no">CRATER</span> is one coffee from Acatenango, Guatemala, roasted on Mondays and sold whole.</p>
       <div class="pour">
-        <button class="pour__btn" type="button" data-pour aria-describedby="pour-note" hidden><span data-pour-label>Pour</span></button>
-        <p class="pour__note" id="pour-note">36&nbsp;g of water at 94&nbsp;°C on 18&nbsp;g of fresh grounds. Then hands off.</p>
+        <button class="pour__btn" type="button" data-pour aria-describedby="howto-step" hidden><span data-pour-label>Pour</span></button>
       </div>
       <p class="sr" role="status" aria-live="polite" data-status></p>
     </div>
 
-    <div class="ruler" data-ruler>
-      <div class="ruler__track" aria-hidden="true"><span class="ruler__ink" data-ink></span></div>
-      <ol class="ruler__phases" aria-label="The forty-five seconds, in order">
-        <li class="phase" data-phase="rise" data-from="0" data-to="10">
-          <p class="phase__time"><time datetime="PT0S">0:00</time></p>
-          <img class="phase__still" src="img/bloom-5-480.webp" alt="" width="480" height="480" loading="lazy" decoding="async">
-          <h2 class="phase__name">Rise</h2>
-          <p class="phase__text">The bed swells into a dome, lifted by gas left over from the roast.</p>
-        </li>
-        <li class="phase" data-phase="crater" data-from="10" data-to="30">
-          <p class="phase__time"><time datetime="PT10S">0:10</time></p>
-          <img class="phase__still" src="img/bloom-20-480.webp" alt="" width="480" height="480" loading="lazy" decoding="async">
-          <h2 class="phase__name">Crater</h2>
-          <p class="phase__text">The dome splits. Bubbles break through, burst, and break through again.</p>
-        </li>
-        <li class="phase" data-phase="settle" data-from="30" data-to="45">
-          <p class="phase__time"><time datetime="PT30S">0:30</time></p>
-          <img class="phase__still" src="img/bloom-40-480.webp" alt="" width="480" height="480" loading="lazy" decoding="async">
-          <h2 class="phase__name">Settle</h2>
-          <p class="phase__text">The gas runs out. The bed sinks, goes still, and waits for the rest.</p>
-          <p class="phase__end"><time datetime="PT45S">0:45</time></p>
-        </li>
-      </ol>
+    <div class="howto">
+      <div class="howto__head">
+        <h2 class="howto__title" id="howto-title">How to brew: the bloom</h2>
+        <p class="howto__step" id="howto-step">Pour 36&nbsp;g of water at 94&nbsp;°C over 18&nbsp;g of fresh grounds, then leave it for 45 seconds. This is what you should see. <a class="howto__more" href="#brew">Full recipe</a></p>
+      </div>
+      <div class="ruler" data-ruler>
+        <div class="ruler__track" aria-hidden="true"><span class="ruler__ink" data-ink></span></div>
+        <ol class="ruler__phases" aria-labelledby="howto-title">
+          <li class="phase" data-phase="rise" data-from="0" data-to="10">
+            <p class="phase__time"><time datetime="PT0S">0:00</time></p>
+            <img class="phase__still" src="img/bloom-5-480.webp" alt="" width="480" height="480" loading="lazy" decoding="async">
+            <h3 class="phase__name">Rise</h3>
+            <p class="phase__text">The bed swells into a dome, lifted by gas left over from the roast.</p>
+          </li>
+          <li class="phase" data-phase="crater" data-from="10" data-to="30">
+            <p class="phase__time"><time datetime="PT10S">0:10</time></p>
+            <img class="phase__still" src="img/bloom-20-480.webp" alt="" width="480" height="480" loading="lazy" decoding="async">
+            <h3 class="phase__name">Crater</h3>
+            <p class="phase__text">The dome splits. Bubbles break through, burst, and break through again.</p>
+          </li>
+          <li class="phase" data-phase="settle" data-from="30" data-to="45">
+            <p class="phase__time"><time datetime="PT30S">0:30</time></p>
+            <img class="phase__still" src="img/bloom-40-480.webp" alt="" width="480" height="480" loading="lazy" decoding="async">
+            <h3 class="phase__name">Settle</h3>
+            <p class="phase__text">The gas runs out. The bed sinks, goes still, and waits for the rest.</p>
+            <p class="phase__end"><time datetime="PT45S">0:45</time></p>
+          </li>
+        </ol>
+      </div>
     </div>
   </section>
 
@@ -103,6 +108,7 @@
       <p>It also clears the way for the brew. While gas streams out, water can’t get in, so forty-five seconds of waiting lets the rest of the water reach every ground evenly.</p>
     </div>
     <figure class="why__still">
+      <span class="why__block" aria-hidden="true" data-depth="0.07"></span>
       <img src="img/beans-800.webp" srcset="img/beans-800.webp 800w, img/beans-1200.webp 1200w" sizes="(min-width: 960px) 38vw, 92vw" alt="Two roasted coffee beans lying on a pale surface." width="1200" height="846" loading="lazy" decoding="async">
     </figure>
     <div class="age">
@@ -124,9 +130,8 @@
     <figure class="plate plate--wide">
       <picture>
         <source media="(max-width: 699px)" srcset="img/fuego-dawn-800.webp 800w, img/fuego-dawn-1200.webp 1200w" sizes="100vw" width="1200" height="1500">
-        <img src="img/fuego-1600.webp" srcset="img/fuego-1000.webp 1000w, img/fuego-1600.webp 1600w, img/fuego-2400.webp 2400w" sizes="100vw" alt="Volcán de Fuego sending a column of grey ash into a clear sky, its cone rising above a layer of cloud." width="2400" height="1372" loading="lazy" decoding="async">
+        <img src="img/fuego-1600.webp" srcset="img/fuego-1000.webp 1000w, img/fuego-1600.webp 1600w, img/fuego-2400.webp 2400w" sizes="100vw" alt="Volcán de Fuego sending a column of grey ash into a clear sky, its cone rising above a layer of cloud." width="2400" height="1372" loading="lazy" decoding="async" data-depth="0.1" data-depth-fit>
       </picture>
-      <figcaption>Fuego from the slopes of Acatenango.</figcaption>
     </figure>
     <div class="origin__body">
       <div class="origin__text">
@@ -143,13 +148,11 @@
       </dl>
     </div>
     <div class="origin__pair">
-      <figure class="plate plate--slope">
-        <img src="img/slope-1000.webp" srcset="img/slope-1000.webp 1000w, img/slope-1600.webp 1600w" sizes="(min-width: 960px) 58vw, 100vw" alt="The upper cone of Volcán de Fuego, its flank lit a deep rust red, with a small plume of ash at the summit." width="1600" height="862" loading="lazy" decoding="async">
-        <figcaption>Fuego’s upper cone, seen from Acatenango.</figcaption>
+      <figure class="plate plate--slope" data-depth="0.04">
+        <img src="img/slope-1000.webp" srcset="img/slope-1000.webp 1000w, img/slope-1600.webp 1600w" sizes="(min-width: 960px) 66vw, 100vw" alt="The upper cone of Volcán de Fuego, its flank lit a deep rust red, with a small plume of ash at the summit." width="1600" height="862" loading="lazy" decoding="async">
       </figure>
-      <figure class="plate plate--cherries">
-        <img src="img/cherries-800.webp" srcset="img/cherries-800.webp 800w, img/cherries-1200.webp 1200w" sizes="(min-width: 960px) 30vw, 70vw" alt="Coffee cherries ripening on a branch, most still green, a few turned red and orange." width="1200" height="1333" loading="lazy" decoding="async">
-        <figcaption>Cherries ripening in the Guatemalan highlands.</figcaption>
+      <figure class="plate plate--cherries" data-depth="-0.08">
+        <img src="img/cherries-800.webp" srcset="img/cherries-800.webp 800w, img/cherries-1200.webp 1200w" sizes="(min-width: 960px) 30vw, 60vw" alt="Coffee cherries ripening on a branch, most still green, a few turned red and orange." width="1200" height="1333" loading="lazy" decoding="async">
       </figure>
     </div>
   </section>
@@ -176,6 +179,7 @@
   </section>
 
   <section class="brew" id="brew" aria-labelledby="brew-title">
+    <img class="brew__still" src="img/bloom-20-480.webp" alt="" width="480" height="480" loading="lazy" decoding="async" data-depth="-0.06">
     <div class="brew__head">
       <h2 class="brew__title" id="brew-title">See it in your own cup.</h2>
       <ul class="kit">
