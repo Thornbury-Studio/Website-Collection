@@ -7,7 +7,7 @@
 <meta name="description" content="Underlight is a Singapore jewellery house that cuts and sets stones for the light they throw, and shows them by appointment under one lamp.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src 'self' blob:; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="theme-color" content="#F6F6F3">
+<meta name="theme-color" content="#1C2230">
 <meta name="color-scheme" content="light">
 <link rel="canonical" href="https://templates.thornburystudio.com/templates/jewellery-underlight/">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
@@ -21,7 +21,7 @@
 <meta property="og:image" content="https://templates.thornburystudio.com/templates/jewellery-underlight/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A round cut stone on white card, its shadow holding a star of light and a rainbow running from it, beside the line Jewellery cut for the light it throws.">
+<meta property="og:image:alt" content="A round cut stone standing on a black mirror, its facets lit by one lamp, beside the line Jewellery cut for the light it throws.">
 <meta property="og:locale" content="en_SG">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Underlight — Jewellery cut for the light it throws.">
@@ -62,57 +62,43 @@
 <main id="main">
 
   <section class="hero" id="hero" aria-labelledby="hero-h">
+    <div class="hero__film">
+      <picture>
+        <source media="(orientation: portrait) and (max-width: 900px)" srcset="img/turn-tall-720.avif" type="image/avif" width="720" height="1280">
+        <source media="(orientation: portrait) and (max-width: 900px)" srcset="img/turn-tall-720.webp" type="image/webp" width="720" height="1280">
+        <source srcset="img/turn-wide-1280.avif 1280w, img/turn-wide-1920.avif 1920w" sizes="100vw" type="image/avif">
+        <img class="hero__still" src="img/turn-wide-1280.webp" srcset="img/turn-wide-1280.webp 1280w, img/turn-wide-1920.webp 1920w" sizes="100vw"
+          alt="A round cut stone standing on a black mirror under one lamp, its facets lit and its reflection beneath it." width="1920" height="1080" fetchpriority="high" decoding="async">
+      </picture>
+      <video class="hero__turn" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+    </div>
     <h1 class="hero__head display" id="hero-h">Jewellery cut for the light it&nbsp;throws.</h1>
     <div class="hero__foot">
       <p>A jewellery house in Singapore. We cut and set stones here, and show them by&nbsp;appointment.</p>
     </div>
+    <p class="hero__hint">Move across the stone to turn&nbsp;it.</p>
+  </section>
+
+  <section class="throw" id="throw" aria-labelledby="throw-h">
+    <div class="throw__copy">
+      <h2 class="h2 rise" id="throw-h">Where the light&nbsp;goes</h2>
+      <p class="rise">Inside a diamond, light slows to about <span class="num">124,000&nbsp;km</span> a second, a refractive index of <span class="num">2.42</span>. A ray that meets an inner face more than <span class="num">24.4°</span> from straight on cannot get out; placed right, the faces send it back up through the top, each colour bent a little differently. Jewellers call that fire. What gets through lands in the stone&rsquo;s shadow as a star, its colours pulled&nbsp;apart.</p>
+    </div>
     <div class="relight" role="img" aria-label="A round cut stone resting on white card under one lamp. Its shadow holds a star of light, and a narrow rainbow runs from it across the card.">
       <picture>
         <source srcset="img/relight-shade.avif" type="image/avif">
-        <img class="relight__shade" src="img/relight-shade.webp" alt="" width="849" height="1227" decoding="async">
+        <img class="relight__shade" src="img/relight-shade.webp" alt="" width="849" height="1227" loading="lazy" decoding="async">
       </picture>
       <picture>
         <source srcset="img/relight-light.avif" type="image/avif">
-        <img class="relight__light" src="img/relight-light.webp" alt="" width="849" height="1227" decoding="async">
+        <img class="relight__light" src="img/relight-light.webp" alt="" width="849" height="1227" loading="lazy" decoding="async">
       </picture>
       <picture>
         <source srcset="img/relight-stone.avif" type="image/avif">
-        <img class="relight__stone" src="img/relight-stone.webp" alt="" width="1014" height="726" fetchpriority="high" decoding="async">
+        <img class="relight__stone" src="img/relight-stone.webp" alt="" width="1014" height="726" loading="lazy" decoding="async">
       </picture>
     </div>
-    <p class="hero__hint">Your pointer is the&nbsp;lamp.</p>
-  </section>
-
-  <section class="under" id="under" aria-labelledby="under-h">
-    <div class="under__stage">
-      <div class="under__film-wrap">
-        <picture>
-          <source media="(max-width: 760px)" srcset="img/stones-720.avif" type="image/avif">
-          <source media="(max-width: 760px)" srcset="img/stones-720.webp" type="image/webp">
-          <source srcset="img/stones-1080.avif" type="image/avif">
-          <img class="under__still" src="img/stones-1080.webp" alt="Two diamond rings, an oval and an emerald cut, standing on a black mirror; each stone hangs upside down in the mirror beneath it." width="1080" height="1080" loading="lazy" decoding="async">
-        </picture>
-        <video class="under__film" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-      </div>
-      <div class="under__copy">
-        <div class="beat">
-          <h2 class="h2" id="under-h">Look under it.</h2>
-          <p class="lede">Stand a stone on a black mirror and it shows you its underside: the lower facets that catch the light coming in through the top and send it back&nbsp;up.</p>
-        </div>
-        <div class="beat">
-          <p class="lede">Turn it, and each flash is one of those faces lining up with your eye. The cut decides where it lands. We cut for the light, not the&nbsp;weight.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="optics" aria-labelledby="optics-h">
-    <div class="optics__grid">
-      <h2 class="h2 rise" id="optics-h">Why a cut stone throws&nbsp;light</h2>
-      <div class="optics__text">
-        <p class="rise">Inside a diamond, light slows to about <span class="num">124,000&nbsp;km</span> a second, a refractive index of <span class="num">2.42</span>. A ray that meets an inner face more than <span class="num">24.4°</span> from straight on cannot get out; placed right, the faces send it back up through the top, each colour bent a little differently. Jewellers call that&nbsp;fire.</p>
-      </div>
-    </div>
+    <p class="throw__hint">Your pointer is the&nbsp;lamp.</p>
   </section>
 
   <section class="pieces" aria-labelledby="pieces-h">

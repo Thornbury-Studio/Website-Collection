@@ -11,27 +11,29 @@ and the original photographs show physical evidence of a real shoot (dust,
 a maker's stamp inside the band).
 
 The raw downloads are not in this repository. The scripts in `tools/`
-(`relight.py`, `stones.py`, `bench.py`, `photos.py`, `crop.py`) rebuild every
+(`turn.py`, `relight.py`, `bench.py`, `photos.py`, `crop.py`) rebuild every
 file below from the originals (`https://www.pexels.com/download/video/<id>/`,
 and the photo pages below).
 
-## Footage — Kat IE (@kat-ie-2156765516), published 2025-10-19
+## Footage — whiterecord (@whiterecord), published 2021-07-29
 
 | Used as | Pexels ID | Pexels title | Source |
 |---|---|---|---|
-| `video/stones-*.mp4`, `img/stones-*` (the landing's mirror scene, turned by the scroll: two rings on a black mirror; colour kept, blacks set to black; `tools/stones.py`) | 34369898 | Elegant Diamond Rings Reflecting Light | https://www.pexels.com/video/elegant-diamond-rings-reflecting-light-34369898/ |
+| `video/turn-*.mp4`, `img/turn-wide-*`, `img/turn-tall-*` (the landing hero: one round stone on a black mirror, turned by the pointer; 3.6–7.44 s of the 4K original, a 16:9 window for screens and a 9:16 window for phones; green and blue lifted a little against the lamp's pink cast, the deepest blacks set to black; `tools/turn.py`) | 8971888 | A Footage of Luxurious Diamond Gemstone | https://www.pexels.com/video/a-footage-of-luxurious-diamond-gemstone-8971888/ |
 
-The Pexels page carries no AI, 3D or render label. Frame by frame at full
-size the claws hold their shape through the turn, hallmarks are stamped inside
-both bands, and the colour flashes move with the facets: a real turntable
-shoot. The page calls them diamond rings; nothing on this site says they are
-Underlight's.
+The Pexels page carries no AI, 3D or render label. The clip is a real
+turntable shoot in 4K: the camera settles and racks focus in its first
+seconds (cut), dust sits on the stone's facets and on the mirror, and the
+reflection under the stone moves with it frame by frame. No person appears.
+The page calls it a diamond; nothing on this site says it is Underlight's.
+No frame is generated or painted: the page only chooses which real frame to
+show, by where the pointer is.
 
 ## Photograph — Evie Shaffer (@evie-shaffer-1259279), published 2020-08-01
 
 | Used as | Pexels ID | Pexels title | Source |
 |---|---|---|---|
-| `img/relight-stone.*`, `img/relight-shade.*`, `img/relight-light.*` (the landing card) | 4997547 | Diamond On White Surface | https://www.pexels.com/photo/4997547/ |
+| `img/relight-stone.*`, `img/relight-shade.*`, `img/relight-light.*` (the landing's card scene, below the hero) | 4997547 | Diamond On White Surface | https://www.pexels.com/photo/4997547/ |
 
 One photograph, split three ways by `tools/relight.py`. The card's uneven
 light is divided out (a smooth surface fitted to the empty card), so the

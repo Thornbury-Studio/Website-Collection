@@ -104,35 +104,40 @@ const light = () => evaluate('window.Light ? window.Light.state() : null');
 // ── index ──────────────────────────────────────────────────────────────
 if (only.includes('index')) {
   await goto('index.html', 200);
+  out.pages.index = {};
   await shot('00-first-paint');
+  const stone = () => evaluate(`(() => { const v = document.querySelector('.hero__turn'); const h = document.querySelector('.hero');
+    return { t: +v.currentTime.toFixed(2), rolling: h.classList.contains('is-rolling'), turned: h.classList.contains('is-turned'),
+      src: (v.currentSrc || '').slice(0, 24), still: document.querySelector('.hero__still').currentSrc.split('/').pop() }; })()`);
   await sleep(1400);
-  await shot('01-falling');
-  await sleep(2600);
-  out.pages.index = await audit();
+  await shot('01-turning'); out.pages.index.t1 = await stone();
+  await sleep(1800);
+  out.pages.index = Object.assign(await audit(), { t1: out.pages.index.t1 });
+  await shot('02-turned'); out.pages.index.t2 = await stone();
+  if (!vp.mobile) {
+    await glide(300, 500, 1300, 480, 20); await sleep(900); await shot('03-turn-right'); out.pages.index.right = await stone();
+    await glide(1300, 480, 200, 520, 24); await sleep(900); await shot('04-turn-left'); out.pages.index.left = await stone();
+    await sleep(7000); await shot('04c-idle'); out.pages.index.idle = await stone();
+  } else {
+    const touch = (type, x, y) => send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+    await touch('touchStart', 60, 420);
+    for (let i = 1; i <= 16; i++) { await touch('touchMove', 60 + i * 18, 424); await sleep(30); }
+    await touch('touchEnd'); await sleep(900); await shot('03-drag'); out.pages.index.drag = await stone();
+  }
   const card = () => evaluate(`(() => { const c = document.querySelector('.relight'); const s = getComputedStyle(c);
     return { rot: s.getPropertyValue('--rot').trim(), len: s.getPropertyValue('--len').trim(), glint: s.getPropertyValue('--glint').trim(),
       imgs: [...c.querySelectorAll('img')].map(i => i.currentSrc.split('/').pop() + ' ' + i.naturalWidth + ' ' + getComputedStyle(i).mixBlendMode) }; })()`);
-  out.pages.index.hero = await card();
-  out.pages.index.light0 = await light();
-  await shot('02-landed');
+  const tTop = await topOf('.throw');
+  await scrollTo(Math.round(tTop - vp.height * 0.4), 1400); await shot('05-throw-entry');
+  await scrollTo(tTop, 600); await sleep(2400); await shot('06-throw'); out.pages.index.card = await card();
   if (!vp.mobile) {
-    await glide(700, 400, 1400, 300); await sleep(1600); await shot('03-lamp-right'); out.pages.index.heroRight = await card();
-    await glide(1400, 300, 120, 500, 20); await sleep(1600); await shot('04-lamp-left'); out.pages.index.heroLeft = await card();
-    await glide(120, 500, 1000, 880); await sleep(1600); await shot('04b-lamp-low');
-    await sleep(6000); await shot('04c-idle'); out.pages.index.heroIdle = await card();
+    await glide(700, 400, 1400, 300); await sleep(1600); await shot('07-lamp-right'); out.pages.index.cardRight = await card();
+    await glide(1400, 300, 120, 500, 20); await sleep(1600); await shot('08-lamp-left'); out.pages.index.cardLeft = await card();
+  } else {
+    await scrollTo(tTop + 360, 1600); await shot('07-throw-card');
   }
-  const uTop = await topOf('.under');
-  const uH = await evaluate(`document.querySelector('.under').offsetHeight`);
-  const span = uH - vp.height;
-  out.pages.index.under = {};
-  for (const [name, f] of [['05-under-entry', -0.35], ['06-under-10', 0.1], ['07-under-40', 0.4], ['08-under-62', 0.62], ['09-under-92', 0.92], ['10-under-100', 1]]) {
-    const y = f < 0 ? uTop + vp.height * f : uTop + span * f;
-    await scrollTo(Math.round(y), 1400);
-    out.pages.index.under[name] = await evaluate(`(() => { const v = document.querySelector('.under__film'); const u = document.querySelector('.under');
-      return { t: +v.currentTime.toFixed(2), rolling: u.classList.contains('is-rolling'), b0: getComputedStyle(document.querySelectorAll('.beat')[0]).opacity, b1: getComputedStyle(document.querySelectorAll('.beat')[1]).opacity, light: window.Light && window.Light.state().lit, src: v.currentSrc.slice(0, 30) }; })()`);
-    await shot(name);
-  }
-  for (const [name, sel, off] of [['11-optics', '.optics', 0], ['12-pieces', '.pieces', 0], ['13-pieces-cards', '.piece--band', -60], ['14-lamp', '.lamp', 0]]) {
+  out.pages.index.light0 = await light();
+  for (const [name, sel, off] of [['12-pieces', '.pieces', 0], ['13-pieces-cards', '.piece--band', -60], ['14-lamp', '.lamp', 0]]) {
     const t = await topOf(sel);
     if (t === null) continue;
     await scrollTo(Math.max(0, t + off), 900);
