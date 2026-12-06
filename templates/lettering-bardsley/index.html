@@ -4,25 +4,25 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'">
-  <title>Nell Bardsley — Lettering Artist &amp; Type Designer, Leith</title>
-  <meta name="description" content="Hand-lettered shopfront fascias, gilded glass and four retail typefaces, drawn from a first-floor room in Leith. A letter is the record of a tool.">
+  <title>Nell Bardsley — Hand-painted shop signs, gilded glass and typefaces, Leith</title>
+  <meta name="description" content="Nell Bardsley paints shop signs, gilds glass by hand and designs typefaces, from a studio in Leith, Edinburgh. Commission a sign or license a typeface.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://templates.thornburystudio.com/templates/lettering-bardsley/index.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Nell Bardsley">
-  <meta property="og:title" content="Nell Bardsley — Lettering Artist &amp; Type Designer">
-  <meta property="og:description" content="A letter is the record of a tool. Signwriting, gilded glass and four retail families, drawn in Leith.">
+  <meta property="og:title" content="Nell Bardsley — Shop signs, gilded glass and typefaces">
+  <meta property="og:description" content="Hand-painted shop signs, gold-leaf glass and typefaces, made in Leith, Edinburgh.">
   <meta property="og:url" content="https://templates.thornburystudio.com/templates/lettering-bardsley/index.html">
   <meta property="og:image" content="https://templates.thornburystudio.com/templates/lettering-bardsley/img/og.webp">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Nell Bardsley — Lettering Artist &amp; Type Designer">
-  <meta name="twitter:description" content="A letter is the record of a tool. Signwriting, gilded glass and four retail families, drawn in Leith.">
+  <meta name="twitter:title" content="Nell Bardsley — Shop signs, gilded glass and typefaces">
+  <meta name="twitter:description" content="Hand-painted shop signs, gold-leaf glass and typefaces, made in Leith, Edinburgh.">
   <meta name="twitter:image" content="https://templates.thornburystudio.com/templates/lettering-bardsley/img/og.webp">
   <meta name="theme-color" content="#e6e3dc">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23e6e3dc'/><path d='M7 24 L20 7 L25 11 L12 28 Z' fill='%23131211'/><path d='M7 24 L12 28 L8 29 Z' fill='%23131211'/></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='3' fill='%231e3f33'/><text x='16' y='23' text-anchor='middle' font-family='Georgia,serif' font-size='20' font-weight='700' fill='%23d9a944'>B</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..900,0..100,0..1;1,9..144,300..900,0..100,0..1&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..900,0..100,0..1;1,9..144,300..900,0..100,0..1&display=swap">
   <link rel="stylesheet" href="css/style.css">
   <script src="js/boot.js"></script>
 </head>
@@ -30,26 +30,125 @@
 
 <a class="skip" href="#main">Skip to content</a>
 
-<!-- ======================== the loader ========================
-     The wordmark, written by the same engine the rest of the page uses.
-     Hidden in CSS until boot.js adds `.js`, so a failed script leaves a
-     readable page rather than a blank sheet. -->
-<div class="load" id="load" tabindex="-1" role="status" aria-label="Loading">
-  <div class="load__in">
-    <canvas class="load__c" id="loadCanvas" aria-hidden="true"></canvas>
-    <p class="load__hint mono"><span id="loadAngle">30</span>&deg; &middot; move to turn the nib</p>
-  </div>
-</div>
+<!-- Shared paint and materials for every drawn sign on the page: gold leaf,
+     glass, enamel, brass and stone. Defined once, referenced by id. -->
+<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff0b5"/>
+      <stop offset=".28" stop-color="#e3b551"/>
+      <stop offset=".5" stop-color="#9a6a1c"/>
+      <stop offset=".62" stop-color="#f1cd6e"/>
+      <stop offset=".82" stop-color="#c8953a"/>
+      <stop offset="1" stop-color="#8a5c16"/>
+    </linearGradient>
+    <linearGradient id="goldMatte" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#c9a24f"/>
+      <stop offset=".5" stop-color="#b48a3a"/>
+      <stop offset="1" stop-color="#a37a2e"/>
+    </linearGradient>
+    <linearGradient id="brass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f4dc95"/>
+      <stop offset=".5" stop-color="#a77d2c"/>
+      <stop offset="1" stop-color="#5e4212"/>
+    </linearGradient>
+    <linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f4f4f2"/>
+      <stop offset=".45" stop-color="#9a9a98"/>
+      <stop offset=".55" stop-color="#5d5d5b"/>
+      <stop offset="1" stop-color="#c9c9c6"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3b4b52"/>
+      <stop offset=".45" stop-color="#22303a"/>
+      <stop offset=".7" stop-color="#34444c"/>
+      <stop offset="1" stop-color="#1a242b"/>
+    </linearGradient>
+    <linearGradient id="glassDark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#26302f"/>
+      <stop offset=".5" stop-color="#0f1515"/>
+      <stop offset="1" stop-color="#1d2524"/>
+    </linearGradient>
+    <radialGradient id="pubGlow" cx=".5" cy=".95" r=".7">
+      <stop offset="0" stop-color="#e7a64c" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#e7a64c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="enamelGreen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2c5747"/>
+      <stop offset=".18" stop-color="#21483a"/>
+      <stop offset="1" stop-color="#173528"/>
+    </linearGradient>
+    <linearGradient id="enamelNavy" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a3d63"/>
+      <stop offset=".2" stop-color="#1e2e4d"/>
+      <stop offset="1" stop-color="#141f36"/>
+    </linearGradient>
+    <linearGradient id="enamelMaroon" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8a2a31"/>
+      <stop offset=".25" stop-color="#6e1f26"/>
+      <stop offset="1" stop-color="#4c1419"/>
+    </linearGradient>
+    <linearGradient id="enamelBlack" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#34322f"/>
+      <stop offset=".2" stop-color="#191816"/>
+      <stop offset="1" stop-color="#0d0c0b"/>
+    </linearGradient>
+    <linearGradient id="mahogany" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4a2316"/>
+      <stop offset=".5" stop-color="#5e2e1c"/>
+      <stop offset="1" stop-color="#3c1c11"/>
+    </linearGradient>
+    <linearGradient id="wallLight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".16"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity=".14"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="ashlar" width="160" height="44" patternUnits="userSpaceOnUse">
+      <rect width="160" height="44" fill="#c8bba2"/>
+      <rect x="1" y="1" width="78" height="20" fill="#cdc0a8"/>
+      <rect x="81" y="1" width="78" height="20" fill="#c3b59b"/>
+      <rect x="41" y="23" width="78" height="20" fill="#cbbea5"/>
+      <path d="M0 .5H160M0 22.5H160M80 0V22M40 22V44M120 22V44" stroke="#a99b81" stroke-width="1.4"/>
+    </pattern>
+    <pattern id="brick" width="60" height="24" patternUnits="userSpaceOnUse">
+      <rect width="60" height="24" fill="#8e8579"/>
+      <rect x="1" y="1" width="28" height="10" fill="#9b5a43"/>
+      <rect x="31" y="1" width="28" height="10" fill="#a4634a"/>
+      <rect x="-14" y="13" width="28" height="10" fill="#a0614a"/>
+      <rect x="16" y="13" width="28" height="10" fill="#93533e"/>
+      <rect x="46" y="13" width="28" height="10" fill="#9a5c45"/>
+    </pattern>
+    <pattern id="tiles" width="22" height="22" patternUnits="userSpaceOnUse">
+      <rect width="22" height="22" fill="#b9b6ae"/>
+      <rect x="1" y="1" width="20" height="20" fill="#eeebe3"/>
+    </pattern>
+    <filter id="cast" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#1b140c" flood-opacity=".38"/>
+    </filter>
+    <filter id="castSoft" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="2" dy="4" stdDeviation="3" flood-color="#000" flood-opacity=".35"/>
+    </filter>
+    <!-- Weathering for the painted wall sign: paint lost where the brick shows through. -->
+    <filter id="weather" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".035 .08" numOctaves="4" seed="7" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.2 2.55" result="m"/>
+      <feComposite in="SourceGraphic" in2="m" operator="in"/>
+    </filter>
+  </defs>
+</svg>
 
 <header class="top">
   <div class="wrap top__in">
     <a class="top__mark" href="#top">Nell&nbsp;Bardsley</a>
     <nav aria-label="Sections">
-      <a href="#hand">The hand</a>
-      <a href="#faces">Releases</a>
-      <a href="#glass">Signwriting</a>
+      <a href="#signs">Signs and glass</a>
+      <a href="#typefaces">Typefaces</a>
       <a href="#about">About</a>
-      <a class="top__cta" href="#commission">Commissions</a>
+      <a class="top__cta" href="#commission">Commission a sign</a>
     </nav>
   </div>
 </header>
@@ -58,298 +157,417 @@
 
   <!-- ============================ hero ============================ -->
   <section class="hero wrap" id="top">
-    <h1 class="wipe">A letter is<br>the record<br>of a tool</h1>
-
-    <div class="hero__foot">
-      <p class="hero__role wipe">
-        <b>Nell Bardsley</b><br>
-        Lettering artist<br>
-        &amp; type designer<br>
-        <span class="mono">Leith, Edinburgh</span>
+    <div class="hero__text">
+      <h1 class="wipe">A letter is<br>the record<br>of a tool</h1>
+      <p class="hero__lede wipe">Nell Bardsley paints shop signs and gilds glass by hand,
+        and designs typefaces, from a studio in Leith, Edinburgh.</p>
+      <p class="hero__cta wipe">
+        <a class="btn" href="#commission">Commission a sign</a>
+        <a class="link" href="#signs">See the work</a>
       </p>
-
-      <p class="lede wipe">Shopfront fascias in one-shot enamel, gilded glass for
-        interiors, and four retail families drawn from the same hand. Scroll on and
-        the letters stop being a typeface: below this, a nib is dragged along a
-        skeleton and the shape is worked out live, in the browser.</p>
-
-      <!-- Prop one of three. The nib belongs in the hero because the whole
-           argument of the site is that it is the thing doing the drawing.
-           It appears once. -->
-      <div class="prop prop--nib" aria-hidden="true">
-        <svg viewBox="0 0 120 260" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M44 250h32l6-96c0-26 12-44 12-70 0-38-16-72-34-72S26 46 26 84c0 26 12 44 12 70z"/>
-          <path d="M44 250h32" stroke-width="4"/>
-          <path d="M57 24v92" />
-          <ellipse cx="57" cy="134" rx="11" ry="13"/>
-          <path d="M46 134h22"/>
-          <path d="M38 178h38M40 200h34"/>
-        </svg>
-      </div>
     </div>
 
-    <p class="hero__scroll mono" aria-hidden="true">Scroll to write</p>
+    <figure class="hero__art" data-parallax>
+      <svg class="scene" viewBox="0 0 720 620" role="img"
+           aria-label="A bakery shopfront painted by Nell Bardsley: a green fascia board reading Ovenstone and Reid in gold leaf, and the shop window gilded with Bread, Cakes, Rolls.">
+        <!-- back: the sandstone tenement above the shop -->
+        <g class="layer" data-speed="-0.08">
+          <rect x="-20" y="-120" width="760" height="860" fill="url(#ashlar)"/>
+          <rect x="-20" y="-120" width="760" height="860" fill="url(#wallLight)"/>
+          <g>
+            <rect x="118" y="-70" width="124" height="150" fill="#ece5d4"/>
+            <rect x="128" y="-60" width="104" height="130" fill="url(#glass)"/>
+            <path d="M128 5h104M180 -60v130" stroke="#ece5d4" stroke-width="5"/>
+            <rect x="110" y="80" width="140" height="12" fill="#d6cab1"/>
+            <rect x="478" y="-70" width="124" height="150" fill="#ece5d4"/>
+            <rect x="488" y="-60" width="104" height="130" fill="url(#glass)"/>
+            <path d="M488 5h104M540 -60v130" stroke="#ece5d4" stroke-width="5"/>
+            <rect x="470" y="80" width="140" height="12" fill="#d6cab1"/>
+          </g>
+        </g>
+
+        <!-- middle: the shopfront itself -->
+        <g class="layer" data-speed="0">
+          <g filter="url(#cast)">
+            <!-- cornice -->
+            <rect x="26" y="110" width="668" height="12" fill="#14291f"/>
+            <rect x="34" y="122" width="652" height="18" fill="#22473a"/>
+            <rect x="34" y="122" width="652" height="3" fill="#3d6d5a"/>
+            <!-- fascia board -->
+            <rect x="56" y="140" width="608" height="98" fill="url(#enamelGreen)"/>
+            <rect x="56" y="140" width="608" height="10" fill="#0d1f17" opacity=".35"/>
+            <rect x="67" y="151" width="586" height="76" fill="none" stroke="url(#gold)" stroke-width="1.8"/>
+            <text class="t-fascia" x="363.5" y="200.5" text-anchor="middle" fill="#0a1812">Ovenstone &amp; Reid</text>
+            <text class="t-fascia" x="360" y="197" text-anchor="middle" fill="url(#gold)" stroke="#4a3410" stroke-width=".6">Ovenstone &amp; Reid</text>
+            <text class="t-caps" x="360" y="219" text-anchor="middle" fill="#eadfc0">BAKERS · CONSTITUTION STREET · SINCE 1931</text>
+            <!-- console brackets -->
+            <rect x="30" y="140" width="26" height="104" fill="#1b3a2e"/>
+            <circle cx="43" cy="246" r="11" fill="#1b3a2e" stroke="#2f5c4a" stroke-width="2"/>
+            <circle cx="43" cy="246" r="3" fill="url(#gold)"/>
+            <rect x="664" y="140" width="26" height="104" fill="#1b3a2e"/>
+            <circle cx="677" cy="246" r="11" fill="#1b3a2e" stroke="#2f5c4a" stroke-width="2"/>
+            <circle cx="677" cy="246" r="3" fill="url(#gold)"/>
+            <!-- pilasters -->
+            <rect x="34" y="258" width="36" height="362" fill="#21463a"/>
+            <rect x="42" y="276" width="20" height="320" fill="none" stroke="#2f5c4b" stroke-width="2"/>
+            <rect x="650" y="258" width="36" height="362" fill="#21463a"/>
+            <rect x="658" y="276" width="20" height="320" fill="none" stroke="#2f5c4b" stroke-width="2"/>
+            <!-- window -->
+            <rect x="70" y="250" width="410" height="296" fill="#1c3d31"/>
+            <rect x="84" y="262" width="382" height="54" fill="url(#glass)"/>
+            <rect x="84" y="324" width="382" height="208" fill="url(#glass)"/>
+            <!-- what is in the window, behind the glass -->
+            <rect x="84" y="494" width="382" height="9" fill="#6b4a2a"/>
+            <ellipse cx="128" cy="484" rx="26" ry="13" fill="#a8692f"/>
+            <ellipse cx="124" cy="479" rx="16" ry="5" fill="#cf9150"/>
+            <ellipse cx="186" cy="486" rx="22" ry="10" fill="#b77836"/>
+            <ellipse cx="240" cy="482" rx="27" ry="14" fill="#9e602a"/>
+            <ellipse cx="236" cy="476" rx="15" ry="5" fill="#c98a49"/>
+            <path d="M300 494v-26h50v26" fill="#e8dcc6"/>
+            <ellipse cx="325" cy="466" rx="28" ry="6" fill="#f2e8d6"/>
+            <ellipse cx="404" cy="485" rx="30" ry="12" fill="#ad6d31"/>
+            <!-- gold leaf on the glass, outlined in black as gilders do -->
+            <text class="t-glass" x="275" y="298" text-anchor="middle" fill="url(#gold)" stroke="#0c0c0c" stroke-width="1" paint-order="stroke">Tea Room</text>
+            <path id="heroArc" d="M150 434 Q300 350 450 434" fill="none"/>
+            <text class="t-gild" fill="url(#gold)" stroke="#0c0c0c" stroke-width="1.6" paint-order="stroke">
+              <textPath href="#heroArc" startOffset="50%" text-anchor="middle">Bread · Cakes · Rolls</textPath>
+            </text>
+            <text class="t-gild-small" x="300" y="458" text-anchor="middle" fill="url(#gold)" stroke="#0c0c0c" stroke-width=".6" paint-order="stroke">baked in Leith every morning</text>
+            <!-- reflection on the glass -->
+            <polygon points="84,324 210,324 84,470" fill="#fff" opacity=".07"/>
+            <polygon points="250,324 290,324 150,532 110,532" fill="#fff" opacity=".05"/>
+            <!-- stallriser -->
+            <rect x="70" y="546" width="410" height="74" fill="#1b392e"/>
+            <rect x="86" y="560" width="378" height="46" fill="none" stroke="#2c5646" stroke-width="2"/>
+            <!-- door -->
+            <rect x="490" y="250" width="152" height="370" fill="#1c3d31"/>
+            <rect x="502" y="262" width="128" height="36" fill="url(#glass)"/>
+            <text class="t-glass" x="566" y="288" text-anchor="middle" fill="url(#gold)" stroke="#0c0c0c" stroke-width=".8" paint-order="stroke">No. 14</text>
+            <rect x="502" y="306" width="128" height="314" fill="#234a3c"/>
+            <rect x="514" y="318" width="104" height="150" fill="url(#glass)"/>
+            <polygon points="514,318 560,318 514,400" fill="#fff" opacity=".07"/>
+            <text class="t-door" x="566" y="400" text-anchor="middle" fill="#efe6cf">Open</text>
+            <rect x="514" y="482" width="104" height="56" fill="#20443a" stroke="#2f5f4c" stroke-width="2"/>
+            <rect x="514" y="548" width="104" height="58" fill="#20443a" stroke="#2f5f4c" stroke-width="2"/>
+            <rect x="538" y="506" width="56" height="8" rx="2" fill="url(#brass)"/>
+            <circle cx="608" cy="474" r="6" fill="url(#brass)"/>
+          </g>
+          <rect x="-20" y="612" width="760" height="12" fill="#8c8273"/>
+        </g>
+
+        <!-- front: the hanging bracket sign -->
+        <g class="layer" data-speed="0.14">
+          <g filter="url(#cast)">
+            <path d="M0 262H168" stroke="#161616" stroke-width="5"/>
+            <path d="M0 300q40 0 58-38" stroke="#161616" stroke-width="3" fill="none"/>
+            <path d="M18 262q14-20 34 0q14 16 30 0" stroke="#161616" stroke-width="2" fill="none"/>
+            <path d="M34 262v16M146 262v16" stroke="#161616" stroke-width="2"/>
+            <rect x="18" y="278" width="146" height="92" rx="8" fill="#efe4c8" stroke="#183428" stroke-width="5"/>
+            <rect x="27" y="287" width="128" height="74" rx="4" fill="none" stroke="url(#gold)" stroke-width="1.8"/>
+            <text class="t-hang" x="91" y="318" text-anchor="middle" fill="#1d3b30">Hot</text>
+            <text class="t-hang t-hang--big" x="91" y="350" text-anchor="middle" fill="#1d3b30">rolls</text>
+          </g>
+        </g>
+      </svg>
+      <figcaption>Fascia and window for Ovenstone &amp; Reid, bakers, Constitution Street. Enamel and 23-carat gold leaf.</figcaption>
+    </figure>
   </section>
 
-  <!-- ============================ 01 · the hand ============================ -->
-  <section class="hand" id="hand">
+  <!-- ============================ signs and glass ============================ -->
+  <section class="signs" id="signs" data-parallax>
+    <!-- a large, slow letter behind the work: the background layer -->
+    <p class="signs__ghost" aria-hidden="true" data-speed="-0.18">&amp;</p>
+
     <div class="wrap">
-      <p class="movement mono"><span>01</span> The hand</p>
-      <h2 class="wipe">Turn the nib.<br>You are turning<br>the typeface.</h2>
-      <p class="section-lede wipe">Nothing below is an outline. Each letter is stored
-        as the path the pen travelled &mdash; a skeleton &mdash; and the shape is worked
-        out by sweeping a straight edge along it. The edge is held at one angle
-        the whole way, which is why some strokes come out thick and some come out
-        as hairlines. Move the angle and the thicks and thins move with it.
-        Same skeleton. Different letter.</p>
-    </div>
+      <h2 class="wipe">Signs and glass</h2>
+      <p class="section-lede wipe">Shop fronts are painted by hand in enamel. Windows and doors are
+        gilded with real gold leaf on the back of the glass, so the letters shine from the street.
+        About twenty jobs a year, with six to ten weeks&rsquo; notice.</p>
 
-    <!-- The instrument. Pinned on desktop, where scroll is the pen; an
-         ordinary block on small screens, where it writes itself on arrival. -->
-    <div class="rig" id="rig">
-      <div class="rig__pin">
-        <div class="rig__sheet">
-          <canvas class="rig__c" id="handCanvas" role="img"
-                  aria-label="A word written by a broad-edge nib, redrawn live as the pen angle and nib width change."></canvas>
-          <p class="rig__scrub mono" id="handScrub" aria-hidden="true">Scroll writes it</p>
-        </div>
+      <div class="work">
+        <!-- Halkett Fishmongers -->
+        <figure class="piece piece--wide" data-parallax><div class="piece__in" data-speed="0.03">
+          <svg viewBox="0 0 800 300" role="img" aria-label="A navy fascia reading Halkett Fishmongers in cream letters with a red shadow, above a tiled stallriser.">
+            <rect width="800" height="300" fill="url(#ashlar)"/>
+            <rect width="800" height="300" fill="url(#wallLight)"/>
+            <g filter="url(#cast)">
+              <rect x="16" y="18" width="768" height="14" fill="#101a2e"/>
+              <rect x="28" y="32" width="744" height="122" fill="url(#enamelNavy)"/>
+              <rect x="40" y="44" width="720" height="98" fill="none" stroke="#c9a04a" stroke-width="1.6"/>
+              <text class="t-fish" x="405" y="113" text-anchor="middle" fill="#2a0e0b">Halkett Fishmongers</text>
+              <text class="t-fish" x="403" y="111" text-anchor="middle" fill="#9a2f25">Halkett Fishmongers</text>
+              <text class="t-fish" x="400" y="108" text-anchor="middle" fill="#f1e7cf">Halkett Fishmongers</text>
+              <text class="t-caps" x="400" y="132" text-anchor="middle" fill="url(#gold)">FISH · GAME · POULTRY · NEWHAVEN</text>
+              <rect x="28" y="154" width="744" height="146" fill="#16233c"/>
+              <rect x="44" y="166" width="712" height="64" fill="url(#glass)"/>
+              <polygon points="44,166 160,166 100,230 44,230" fill="#fff" opacity=".07"/>
+              <text class="t-glass" x="400" y="206" text-anchor="middle" fill="url(#gold)" stroke="#0c0c0c" stroke-width=".8" paint-order="stroke">Fresh from the boats each morning</text>
+              <rect x="44" y="240" width="712" height="60" fill="url(#tiles)"/>
+              <rect x="44" y="240" width="712" height="6" fill="#16233c"/>
+            </g>
+          </svg>
+          <figcaption><b>Halkett Fishmongers</b>, Newhaven. Fascia in enamel, blocked and shaded by hand.</figcaption>
+        </div></figure>
 
-        <div class="rig__panel">
-          <div class="rig__word">
-            <label class="mono" for="handWord">Write</label>
-            <input id="handWord" type="text" value="hamburgevons" maxlength="14"
-                   spellcheck="false" autocomplete="off" autocapitalize="off">
-            <p class="rig__note mono" id="handNote">The control word. Lowercase only &mdash; this nib is cut for minuscules.</p>
-          </div>
+        <!-- The Persevere -->
+        <figure class="piece" data-parallax><div class="piece__in" data-speed="-0.03">
+          <svg viewBox="0 0 400 500" role="img" aria-label="A pub window gilded with The Persevere in an arc of gold leaf, above Ales, Wines, Spirits.">
+            <rect width="400" height="500" fill="url(#mahogany)"/>
+            <rect x="28" y="28" width="344" height="444" fill="url(#glassDark)"/>
+            <rect x="28" y="28" width="344" height="444" fill="url(#pubGlow)"/>
+            <path id="pubArc" d="M66 200 Q200 92 334 200" fill="none"/>
+            <text class="t-pub" fill="#000" opacity=".8" transform="translate(2.5 2.5)"><textPath href="#pubArc" startOffset="50%" text-anchor="middle">The Persevere</textPath></text>
+            <text class="t-pub" fill="url(#gold)" stroke="#000" stroke-width="1.2" paint-order="stroke"><textPath href="#pubArc" startOffset="50%" text-anchor="middle">The Persevere</textPath></text>
+            <path d="M120 236H185M215 236H280" stroke="url(#gold)" stroke-width="2"/>
+            <path d="M200 228l8 8-8 8-8-8z" fill="url(#gold)"/>
+            <text class="t-pub-small" x="200" y="290" text-anchor="middle" fill="url(#gold)" stroke="#000" stroke-width=".6" paint-order="stroke">Ales · Wines · Spirits</text>
+            <text class="t-pub-it" x="200" y="330" text-anchor="middle" fill="url(#gold)">Bonnington</text>
+            <polygon points="28,28 150,28 28,230" fill="#fff" opacity=".06"/>
+            <polygon points="250,28 290,28 120,472 80,472" fill="url(#sheen)"/>
+            <rect x="28" y="420" width="344" height="52" fill="#000" opacity=".25"/>
+          </svg>
+          <figcaption><b>The Persevere</b>, Bonnington. Gold leaf on two pub windows.</figcaption>
+        </div></figure>
 
-          <div class="dials">
-            <div class="dial">
-              <label class="mono" for="handAngle">Pen angle</label>
-              <input id="handAngle" type="range" min="0" max="90" step="1" value="30">
-              <output class="mono" id="handAngleOut" for="handAngle">30&deg;</output>
-            </div>
-            <div class="dial">
-              <label class="mono" for="handNib">Nib width</label>
-              <input id="handNib" type="range" min="24" max="130" step="1" value="72">
-              <output class="mono" id="handNibOut" for="handNib">x-height 6.9 nibs</output>
-            </div>
-          </div>
+        <!-- Mearns Bindery -->
+        <figure class="piece" data-parallax><div class="piece__in" data-speed="0.03">
+          <svg viewBox="0 0 400 500" role="img" aria-label="A black door with a glass panel gilded with Mearns Bindery in gold leaf.">
+            <rect width="400" height="500" fill="#2b2825"/>
+            <rect x="0" y="0" width="400" height="500" fill="url(#wallLight)"/>
+            <rect x="44" y="36" width="312" height="272" fill="#1c1a18"/>
+            <rect x="52" y="44" width="296" height="256" fill="url(#glassDark)"/>
+            <text class="t-bind" x="200" y="150" text-anchor="middle" fill="url(#goldMatte)" stroke="#0a0a0a" stroke-width="2" paint-order="stroke">Mearns</text>
+            <text class="t-bind" x="200" y="150" text-anchor="middle" fill="none" stroke="#fff3c2" stroke-width=".7" opacity=".7">Mearns</text>
+            <text class="t-bind" x="200" y="214" text-anchor="middle" fill="url(#goldMatte)" stroke="#0a0a0a" stroke-width="2" paint-order="stroke">Bindery</text>
+            <text class="t-bind" x="200" y="214" text-anchor="middle" fill="none" stroke="#fff3c2" stroke-width=".7" opacity=".7">Bindery</text>
+            <text class="t-caps" x="200" y="252" text-anchor="middle" fill="url(#gold)">BOOKBINDERS · SINCE 1889</text>
+            <polygon points="52,44 170,44 52,200" fill="#fff" opacity=".06"/>
+            <rect x="44" y="326" width="146" height="150" fill="#262421" stroke="#3b3733" stroke-width="3"/>
+            <rect x="210" y="326" width="146" height="150" fill="#262421" stroke="#3b3733" stroke-width="3"/>
+            <rect x="320" y="300" width="14" height="60" rx="5" fill="url(#brass)"/>
+            <rect x="240" y="392" width="86" height="14" rx="3" fill="url(#brass)"/>
+          </svg>
+          <figcaption><b>Mearns Bindery</b>, Canongate. Door glass in matt and bright gold.</figcaption>
+        </div></figure>
 
-          <div class="rig__row">
-            <div class="seg" role="group" aria-label="Nib shape">
-              <button type="button" class="seg__b is-on" id="nibBroad" aria-pressed="true">Broad edge</button>
-              <button type="button" class="seg__b" id="nibRound" aria-pressed="false">Monoline</button>
-            </div>
-            <label class="tick mono"><input type="checkbox" id="handGuides"> Guides &amp; nib</label>
-            <button type="button" class="ghost-b mono" id="handAgain">Write again</button>
-          </div>
+        <!-- Somerville Removals -->
+        <figure class="piece piece--mid" data-parallax><div class="piece__in" data-speed="-0.02">
+          <svg viewBox="0 0 600 360" role="img" aria-label="The maroon cab door of a removals lorry, lettered Somerville, Removals and Storage, with a gold line around it.">
+            <rect width="600" height="360" fill="#5a5f63"/>
+            <rect x="16" y="16" width="568" height="344" rx="26" fill="url(#enamelMaroon)"/>
+            <rect x="54" y="32" width="320" height="104" rx="12" fill="url(#glass)"/>
+            <polygon points="54,32 140,32 80,136 54,136" fill="#fff" opacity=".1"/>
+            <rect x="420" y="128" width="78" height="14" rx="5" fill="url(#chrome)"/>
+            <rect x="52" y="160" width="496" height="166" rx="12" fill="none" stroke="#d8b25c" stroke-width="2.4"/>
+            <rect x="60" y="168" width="480" height="150" rx="8" fill="none" stroke="#d8b25c" stroke-width=".9"/>
+            <text class="t-lorry" x="303" y="250" text-anchor="middle" fill="#2b0b0e">Somerville</text>
+            <text class="t-lorry" x="300" y="247" text-anchor="middle" fill="#f0e4c6">Somerville</text>
+            <text class="t-caps t-caps--lg" x="300" y="282" text-anchor="middle" fill="url(#gold)">REMOVALS &amp; STORAGE</text>
+            <text class="t-caps" x="300" y="304" text-anchor="middle" fill="#f0e4c6">SEAFIELD · LEITH</text>
+            <path d="M16 150H584" stroke="#3d0f13" stroke-width="2" opacity=".6"/>
+          </svg>
+          <figcaption><b>Somerville Removals</b>, Seafield. Two lorries, lettered by hand.</figcaption>
+        </div></figure>
 
-          <dl class="readout mono">
-            <div><dt>Strokes</dt><dd id="roStrokes">&mdash;</dd></div>
-            <div><dt>Pen travel</dt><dd id="roTravel">&mdash;</dd></div>
-            <div><dt>Contrast</dt><dd id="roContrast">&mdash;</dd></div>
-          </dl>
-        </div>
+        <!-- Kirkgate Baths -->
+        <figure class="piece piece--wide" data-parallax><div class="piece__in" data-speed="0.02">
+          <svg viewBox="0 0 800 220" role="img" aria-label="A black fascia reading Kirkgate Baths in gold capitals, repainted from old photographs.">
+            <rect width="800" height="220" fill="url(#ashlar)"/>
+            <rect width="800" height="220" fill="url(#wallLight)"/>
+            <g filter="url(#cast)">
+              <rect x="12" y="34" width="776" height="12" fill="#2a2826"/>
+              <rect x="22" y="46" width="756" height="122" fill="url(#enamelBlack)"/>
+              <rect x="22" y="168" width="756" height="10" fill="#2a2826"/>
+              <rect x="36" y="58" width="728" height="98" fill="none" stroke="#7d6430" stroke-width="1.2"/>
+              <text class="t-baths" x="398.5" y="124.5" text-anchor="middle" fill="#000">KIRKGATE BATHS</text>
+              <text class="t-baths" x="401.5" y="127.5" text-anchor="middle" fill="#fbe9a6" opacity=".35">KIRKGATE BATHS</text>
+              <text class="t-baths" x="400" y="126" text-anchor="middle" fill="url(#gold)">KIRKGATE BATHS</text>
+              <text class="t-caps" x="400" y="148" text-anchor="middle" fill="#b8975a">PUBLIC BATHS · 1928</text>
+            </g>
+          </svg>
+          <figcaption><b>Kirkgate Baths</b>, Leith. The 1928 sign, repainted from old photographs.</figcaption>
+        </div></figure>
       </div>
-    </div>
 
+      <p class="signs__how wipe">How it is done: the letters are drawn full size on paper first, pricked
+        through, and dusted onto the board. Then they are painted freehand with a long brush, resting on
+        a stick. Gold on glass goes on from the inside, one leaf at a time, and the edges are trimmed
+        with a blade so they stay sharp.</p>
+    </div>
+  </section>
+
+  <!-- ============================ typefaces ============================ -->
+  <section class="faces" id="typefaces">
     <div class="wrap">
-      <ul class="tenets wipe">
-        <li><b>0&deg;</b> is a flat nib. Verticals come out at full width, horizontals
-          vanish. It is the stress of a slab, and it is almost unwritable by hand.</li>
-        <li><b>30&deg;</b> is where a hand actually sits. Diagonal stress, a thin on the
-          top-left of every bowl. Every humanist face in the world is downstream of it.</li>
-        <li><b>90&deg;</b> reverses the contrast: horizontals go heavy, stems go thin. Fine
-          for a fascia, and wrong for a paragraph.</li>
+      <h2 class="wipe">Typefaces</h2>
+      <p class="section-lede wipe">Four typefaces you can license for print and web, drawn from the same
+        hand that paints the signs. Each licence is a one-off payment and includes your website.</p>
+
+      <ul class="face-list">
+        <li class="face">
+          <div class="use use--poster" aria-hidden="true">
+            <span class="poster__top">Leith</span>
+            <span class="poster__big">Print<br>Fair</span>
+            <span class="poster__foot">The Shore &middot; 14&ndash;16 March &middot; free entry</span>
+          </div>
+          <div class="face__body">
+            <h3>Quoin</h3>
+            <p>Sharp and high in contrast, for posters, book covers and headlines. Use it big; it is
+              too fine for small print.</p>
+          </div>
+        </li>
+
+        <li class="face">
+          <div class="use use--menu" aria-hidden="true">
+            <span class="menu__name">Ovenstone &amp; Reid</span>
+            <span class="menu__sub">Served until noon</span>
+            <span class="menu__row"><span>Morning roll, butter</span><span>1.20</span></span>
+            <span class="menu__row"><span>Bridie, from the oven</span><span>2.80</span></span>
+            <span class="menu__row"><span>Fruit loaf, a thick slice</span><span>1.90</span></span>
+            <span class="menu__row"><span>Pot of tea for one</span><span>2.10</span></span>
+          </div>
+          <div class="face__body">
+            <h3>Gansey</h3>
+            <p>Calm and easy to read for menus, timetables, reports and books. The family has fourteen
+              weights and styles.</p>
+          </div>
+        </li>
+
+        <li class="face">
+          <div class="use use--board">
+            <canvas class="face__c" role="img" aria-label="The word chandlers in Mullion: heavy horizontal strokes, light upright ones, in cream on a red board."
+                    data-word="chandlers" data-angle="80" data-nib="92" data-color="#f1e6c8"></canvas>
+          </div>
+          <div class="face__body">
+            <h3>Mullion</h3>
+            <p>Heavy across and light up and down, taken from old shop signs on Great Junction Street.
+              Made for boards and awnings that have to be read from across the road.</p>
+          </div>
+        </li>
+
+        <li class="face">
+          <div class="use use--window">
+            <canvas class="face__c" role="img" aria-label="The words coffee and rolls in Ligger, an even rounded script, in white on a cafe window."
+                    data-word="coffee &amp; rolls" data-angle="45" data-nib="58" data-round="1" data-color="#f4f1ea"></canvas>
+          </div>
+          <div class="face__body">
+            <h3>Ligger</h3>
+            <p>An even, rounded script for caf&eacute; windows, packaging and anything friendly.
+              Two weights.</p>
+          </div>
+        </li>
       </ul>
     </div>
   </section>
 
-  <!-- ============================ 02 · releases ============================ -->
-  <section class="faces" id="faces">
+  <!-- ============================ try the pen ============================ -->
+  <section class="hand" id="pen">
     <div class="wrap">
-      <p class="movement mono"><span>02</span> Releases</p>
-      <h2 class="wipe">Four families,<br>one hand.</h2>
-      <p class="section-lede wipe">Each of these started as the same skeleton at a
-        different tool setting, which is why the diagnostic letter beside each one
-        is drawn by the engine above rather than set in the finished font. Licensing
-        is per-family, perpetual, with the web licence included.</p>
-
-      <ol class="face-list">
-        <li class="face wipe">
-          <canvas class="face__c" role="img" aria-label="A lowercase g drawn at a 22 degree pen angle with a narrow nib."
-                  data-letter="g" data-angle="22" data-nib="46"></canvas>
-          <div class="face__body">
-            <h3>Quoin</h3>
-            <p class="face__meta mono">2023 &middot; 6 styles &middot; display serif</p>
-            <p>A narrow nib held close to flat, so the contrast is severe and the
-              serifs come out as the natural end of a stroke rather than as a
-              bracket bolted on. Cut for headlines at 40&nbsp;pt and up. Below that
-              the thins close up and it stops being readable, which is a feature
-              of the drawing and not a fault of the printing.</p>
-          </div>
-        </li>
-
-        <li class="face wipe">
-          <canvas class="face__c" role="img" aria-label="A lowercase a drawn at a 30 degree pen angle with a medium nib."
-                  data-letter="a" data-angle="30" data-nib="76"></canvas>
-          <div class="face__body">
-            <h3>Gansey</h3>
-            <p class="face__meta mono">2021 &middot; 14 styles &middot; text family</p>
-            <p>The workhorse. Thirty degrees, medium nib, nothing clever &mdash;
-              a face for annual reports, timetables and the small print on the back
-              of a ticket. Fourteen styles because a text family that cannot set a
-              footnote and a running head from the same drawing is not finished.</p>
-          </div>
-        </li>
-
-        <li class="face wipe">
-          <canvas class="face__c" role="img" aria-label="A lowercase e drawn at an 80 degree pen angle with a wide nib."
-                  data-letter="e" data-angle="80" data-nib="96"></canvas>
-          <div class="face__body">
-            <h3>Mullion</h3>
-            <p class="face__meta mono">2024 &middot; 5 styles &middot; fascia display</p>
-            <p>Reverse contrast, pulled off a set of pre-war shopfronts on Great
-              Junction Street where the horizontals carry all the weight. It reads
-              at forty metres and it is unkind at ten point. Made for boards,
-              awnings and the top of a window.</p>
-          </div>
-        </li>
-
-        <li class="face wipe">
-          <canvas class="face__c" role="img" aria-label="An ampersand drawn with a round monoline nib."
-                  data-letter="&amp;" data-angle="45" data-nib="64" data-round="1"></canvas>
-          <div class="face__body">
-            <h3>Ligger</h3>
-            <p class="face__meta mono">2025 &middot; 2 styles &middot; brush script</p>
-            <p>A round nib rather than an edge, so there is no contrast at all and
-              every join has to be earned by the drawing instead. Two weights, 380
-              contextual alternates, and an ampersand that does most of the work on
-              its own.</p>
-          </div>
-        </li>
-      </ol>
+      <h2 class="wipe">Try the pen</h2>
+      <p class="section-lede wipe">Every letter on this page starts with a flat-edged pen. Type a word,
+        then turn the pen with the slider: the thick and thin strokes move as you do.</p>
     </div>
-  </section>
 
-  <!-- ============================ 03 · signwriting ============================ -->
-  <section class="glass" id="glass">
-    <div class="wrap">
-      <p class="movement mono"><span>03</span> On the wall</p>
-      <h2 class="wipe">Enamel, gold,<br>and a steady arm.</h2>
-
-      <div class="glass__grid">
-        <div class="glass__text wipe">
-          <p>Fascias are painted in one-shot enamel with a sable quill, freehand,
-            off a full-size pounce pattern. Glass is gilded from the back: loose
-            leaf floated onto gelatine size, backed up, then the letter cut through
-            with a scalpel so the edge is glass-sharp rather than brush-sharp.
-            Neither can be undone, which is the reason both are still worth paying
-            for.</p>
-          <p>Lead time is six to ten weeks. I letter about twenty jobs a year and
-            turn down rather more, usually because the sign wanted was really a
-            vinyl cut and would be better and cheaper as one.</p>
+    <div class="rig" id="rig">
+      <div class="rig__pin">
+        <div class="rig__sheet">
+          <canvas class="rig__c" id="handCanvas" role="img"
+                  aria-label="Your word, written in gold by a flat-edged pen on a green sign board. It redraws as you turn the pen."></canvas>
         </div>
 
-        <!-- Prop two of three: the mahlstick, and the gilder's tip and knife.
-             Placed here because this is the only section about work done
-             standing at a wall. -->
-        <div class="prop prop--stick" aria-hidden="true">
-          <svg viewBox="0 0 320 200" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <!-- the mahlstick: a rod with a padded ball that rests on the glass -->
-            <path d="M16 24 L252 128"/>
-            <path d="M16 24 l0 0"/>
-            <circle cx="266" cy="134" r="14"/>
-            <path d="M252 128 l14 6"/>
-            <!-- the gilder's knife: long straight blade, riveted handle -->
-            <path d="M22 96 h150 l22 5 -22 5 H22z"/>
-            <path d="M22 90 h44 v22 H22z"/>
-            <circle cx="34" cy="101" r="2.4"/>
-            <circle cx="54" cy="101" r="2.4"/>
-            <!-- the gilder's tip: a fan of hair set in card -->
-            <path d="M92 150 h26 v34 H92z"/>
-            <path d="M118 152 c26 4 46 10 66 16 -20 6 -40 12 -66 16" stroke-width="1"/>
-            <path d="M118 156 l58 11M118 163 l60 6M118 170 l58 6M118 177 l52 2" stroke-width=".8"/>
-          </svg>
+        <div class="rig__panel">
+          <div class="rig__word">
+            <label for="handWord">Your word</label>
+            <input id="handWord" type="text" value="signwriter" maxlength="14"
+                   spellcheck="false" autocomplete="off" autocapitalize="off">
+            <p class="rig__note" id="handNote">Small letters only, up to 14.</p>
+          </div>
+
+          <div class="dial">
+            <label for="handAngle">Turn the pen</label>
+            <input id="handAngle" type="range" min="0" max="90" step="1" value="30">
+            <p class="dial__ends" aria-hidden="true"><span>Flat</span><span>Upright</span></p>
+            <output id="handAngleOut" for="handAngle">Held at a natural slant: thick and thin strokes, like handwriting.</output>
+          </div>
+
+          <div class="presets">
+            <p id="presetLabel">Or set it like one of the typefaces</p>
+            <div class="presets__b" role="group" aria-labelledby="presetLabel">
+              <button type="button" data-angle="22" data-nib="46">Quoin</button>
+              <button type="button" data-angle="30" data-nib="72" class="is-on">Gansey</button>
+              <button type="button" data-angle="80" data-nib="92">Mullion</button>
+              <button type="button" data-angle="45" data-nib="58" data-round="1">Ligger</button>
+            </div>
+          </div>
+
+          <button type="button" class="ghost-b" id="handAgain">Write it again</button>
         </div>
       </div>
-
-      <table class="jobs">
-        <caption class="mono">Recent lettering</caption>
-        <thead>
-          <tr><th scope="col">Job</th><th scope="col">Where</th><th scope="col">Work</th><th scope="col">Year</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>Ovenstone &amp; Reid</td><td>Constitution Street</td><td>Fascia, 4.2&thinsp;m, one-shot enamel</td><td class="mono">2025</td></tr>
-          <tr><td>The Persevere</td><td>Bonnington</td><td>Gilded glass, two windows, 23&thinsp;ct</td><td class="mono">2025</td></tr>
-          <tr><td>Halkett Fishmongers</td><td>Newhaven</td><td>Fascia and stall riser, blocked</td><td class="mono">2024</td></tr>
-          <tr><td>Mearns Bindery</td><td>Canongate</td><td>Door glass, gilded and matted</td><td class="mono">2024</td></tr>
-          <tr><td>Somerville Removals</td><td>Seafield</td><td>Two lorries, hand-lettered</td><td class="mono">2023</td></tr>
-          <tr><td>Kirkgate Baths</td><td>Leith</td><td>Reinstated 1928 fascia, from photographs</td><td class="mono">2023</td></tr>
-        </tbody>
-      </table>
     </div>
   </section>
 
-  <!-- ============================ 04 · about ============================ -->
+  <!-- ============================ about ============================ -->
   <section class="about" id="about">
     <div class="wrap about__grid">
+      <figure class="about__art" data-parallax>
+        <svg class="scene" viewBox="0 0 560 520" role="img" aria-label="The studio's own sign, painted in cream on a brick wall in Leith: N. Bardsley, Signwriter and Letterer, First Floor.">
+          <g class="layer" data-speed="-0.07">
+            <rect x="-20" y="-80" width="600" height="680" fill="url(#brick)"/>
+            <rect x="-20" y="-80" width="600" height="680" fill="url(#wallLight)"/>
+            <g filter="url(#weather)">
+              <rect x="50" y="70" width="460" height="300" fill="#e9dfc6" opacity=".92"/>
+              <rect x="66" y="86" width="428" height="268" fill="none" stroke="#7c2b23" stroke-width="4"/>
+              <text class="t-wall-small" x="280" y="132" text-anchor="middle" fill="#7c2b23">N.</text>
+              <text class="t-wall" x="280" y="210" text-anchor="middle" fill="#1d1b19">Bardsley</text>
+              <text class="t-wall-mid" x="280" y="262" text-anchor="middle" fill="#7c2b23">Signwriter &amp; Letterer</text>
+              <path d="M150 288H410" stroke="#1d1b19" stroke-width="3"/>
+              <text class="t-wall-small" x="280" y="330" text-anchor="middle" fill="#1d1b19">FIRST FLOOR · RING TWICE</text>
+            </g>
+          </g>
+          <g class="layer" data-speed="0.12">
+            <!-- a cast-iron downpipe in front of the wall -->
+            <rect x="500" y="-80" width="22" height="680" fill="#24302c"/>
+            <rect x="500" y="-80" width="6" height="680" fill="#3e4f49"/>
+            <rect x="494" y="120" width="34" height="12" fill="#1a2320"/>
+            <rect x="494" y="420" width="34" height="12" fill="#1a2320"/>
+          </g>
+        </svg>
+        <figcaption>The studio sign, on the wall by the door in Leith.</figcaption>
+      </figure>
+
       <div class="about__text">
-        <p class="movement mono"><span>04</span> About</p>
-        <h2 class="wipe">First floor,<br>above a chandler&rsquo;s.</h2>
-        <p class="wipe">I trained as a signwriter before I ever drew a typeface, which
-          is the wrong way round according to most people and the right way round
-          according to me. Four years holding a quill against a wall teaches you
-          what a stroke is for. Six years since, drawing them at 2,000&nbsp;units to
-          the em, has mostly been an argument with what the brush already knew.</p>
-        <p class="wipe">The room has a north window, a plan chest of pounce patterns going
-          back to 1961 that came with the lease, and a wall of gouache that is
-          arranged by nothing at all. I teach a broad-nib evening class twice a
-          year and it fills in about an hour, which says something cheerful about
-          the state of things.</p>
+        <h2 class="wipe">About Nell</h2>
+        <p class="wipe">I trained as a signwriter for four years before I ever drew a typeface. Holding a
+          brush against a wall teaches you what each stroke is for, and the typefaces came out of that.</p>
+        <p class="wipe">The studio is a first-floor room above a ship&rsquo;s chandler in Leith, with a north
+          window and a plan chest of old sign patterns going back to 1961. Twice a year I teach an evening
+          class in pen lettering. It usually fills within the hour.</p>
 
-        <!-- Prop three of three: a sable quill, worn. In About because this is
-             the section about the person rather than the output. -->
-        <div class="prop prop--quill" aria-hidden="true">
-          <svg viewBox="0 0 260 90" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M10 45 h130"/>
-            <path d="M10 38 h130 v14 h-130z" stroke-width="1"/>
-            <path d="M140 32 h34 v26 h-34z"/>
-            <path d="M146 32 v26M154 32 v26M162 32 v26M170 32 v26" stroke-width="1"/>
-            <path d="M174 36 c22 2 40 6 58 9 -18 3 -36 7 -58 9z"/>
-            <path d="M22 38 v14M34 38 v14" stroke-width="1"/>
-          </svg>
-        </div>
+        <dl class="facts">
+          <div><dt>Trained</dt><dd>Signwriting apprenticeship, four years</dd></div>
+          <div><dt>Studio</dt><dd>Leith, Edinburgh</dd></div>
+          <div><dt>Notice needed</dt><dd>Six to ten weeks for a sign</dd></div>
+          <div><dt>Classes</dt><dd>Pen lettering, spring and autumn</dd></div>
+        </dl>
       </div>
-
-      <dl class="facts mono">
-        <div><dt>Trained</dt><dd>Signwriting, 4-year indenture</dd></div>
-        <div><dt>Studio</dt><dd>Leith, Edinburgh</dd></div>
-        <div><dt>Released</dt><dd>4 families, 27 styles</dd></div>
-        <div><dt>Teaches</dt><dd>Broad nib, twice a year</dd></div>
-        <div><dt>Lead time</dt><dd>6&ndash;10 weeks</dd></div>
-        <div><dt>Takes on</dt><dd>~20 lettering jobs a year</dd></div>
-      </dl>
     </div>
   </section>
 
-  <!-- ============================ 05 · commissions ============================ -->
+  <!-- ============================ commission ============================ -->
   <section class="commission" id="commission">
     <div class="wrap commission__grid">
       <div>
-        <p class="movement mono"><span>05</span> Commissions</p>
-        <h2 class="wipe">Tell me what<br>it says.</h2>
-        <p class="wipe">Fascias, glass, vehicles, a mark for something, or a face
-          drawn from scratch. The useful first message is short: what the words
-          are, roughly how big, and when you need it up.</p>
+        <h2 class="wipe">Commission a sign</h2>
+        <p class="wipe">Shop fronts, windows, doors, vans, a logo, or a typeface drawn from scratch. A short
+          first message is best: what the words are, roughly how big, and when you need it up.</p>
 
-        <table class="avail mono">
-          <caption>Booking</caption>
+        <table class="avail">
+          <caption>Next free dates</caption>
           <tbody>
-            <tr><th scope="row">Lettering</th><td>From March</td></tr>
-            <tr><th scope="row">Gilded glass</th><td>From May</td></tr>
-            <tr><th scope="row">Custom type</th><td>One slot, autumn</td></tr>
-            <tr><th scope="row">Teaching</th><td>Waitlist</td></tr>
+            <tr><th scope="row">Painted signs</th><td>From March</td></tr>
+            <tr><th scope="row">Gold leaf on glass</th><td>From May</td></tr>
+            <tr><th scope="row">A custom typeface</th><td>One place, autumn</td></tr>
+            <tr><th scope="row">Evening class</th><td>Waiting list</td></tr>
           </tbody>
         </table>
       </div>
@@ -368,11 +586,11 @@
         <div class="field">
           <label for="c-kind">What kind of job</label>
           <select id="c-kind" name="kind">
-            <option>Shopfront fascia</option>
-            <option>Gilded glass</option>
-            <option>Vehicle lettering</option>
-            <option>A wordmark</option>
-            <option>Custom typeface</option>
+            <option>Shop front sign</option>
+            <option>Gold leaf on glass</option>
+            <option>Van or lorry lettering</option>
+            <option>A logo</option>
+            <option>A custom typeface</option>
             <option>Something else</option>
           </select>
         </div>
@@ -381,7 +599,7 @@
           <textarea id="c-brief" name="brief" rows="4"></textarea>
           <p class="field__err" id="e-brief" role="alert"></p>
         </div>
-        <button class="send" type="submit">Send it over</button>
+        <button class="btn" type="submit">Send it over</button>
         <p class="sent" id="sent" hidden></p>
       </form>
     </div>
@@ -392,14 +610,14 @@
 <footer class="foot">
   <div class="wrap foot__in">
     <p class="foot__mark">Nell Bardsley</p>
-    <p class="mono">Lettering &amp; type &middot; Leith, Edinburgh</p>
-    <p class="mono">&copy; <span data-year>2026</span> Nell Bardsley. Typefaces licensed per family.</p>
+    <p>Shop signs, gilded glass and typefaces &middot; Leith, Edinburgh</p>
+    <p>&copy; <span data-year>2026</span> Nell Bardsley</p>
   </div>
 </footer>
 
 <script src="js/nib.js"></script>
-<script src="js/loader.js"></script>
 <script src="js/stage.js"></script>
+<script src="js/parallax.js"></script>
 <script src="js/ui.js"></script>
 </body>
 </html>

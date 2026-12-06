@@ -1,9 +1,8 @@
 /* NELL BARDSLEY — the nib.
 
-   One engine, three uses: the loader writes the wordmark with it, the
-   instrument in THE HAND writes whatever you type into it, and the four
-   release cards each render their diagnostic letter through it at that
-   family's own tool setting.
+   Two uses: "Try the pen" writes whatever the visitor types with it, and
+   the Mullion and Ligger typeface boards are drawn through it at those
+   typefaces' own pen settings.
 
    The idea it implements is the oldest one in the trade: a letter is the
    record of a tool. Nothing here stores an outline. Every glyph is a
