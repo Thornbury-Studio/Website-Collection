@@ -58,11 +58,10 @@
 <main id="main">
 
   <section class="bay bay--tight">
-    <div class="wrap head">
+    <div class="wrap"><div class="head">
       <p class="label">Start with your plan</p>
       <h1>Tick the rooms. Watch the number.</h1>
-      <p class="lede">Pick your flat, tick the rooms you want touched, and choose how far each one goes. The estimate rebuilds itself from the plan's own measurements and prints the working underneath. Then send it to us exactly as it is.</p>
-    </div>
+    </div></div>
   </section>
 
   <section class="wrap q bay bay--top0 est-bar--pad">
@@ -72,11 +71,7 @@
       <form id="pickForm" novalidate>
         <section class="step">
           <div class="step__head">
-            <span class="n">01</span>
-            <div>
-              <h2>Your flat</h2>
-              <p>The plans are typical for each type. We measure yours on the first visit and the number becomes fixed then.</p>
-            </div>
+            <h2>Your flat</h2>
           </div>
           <div class="types">
             <label class="type"><input type="radio" name="flat" value="hdb3"><span><b>3-room</b><small>HDB · about 70 m²</small></span></label>
@@ -88,11 +83,7 @@
 
         <section class="step">
           <div class="step__head">
-            <span class="n">02</span>
-            <div>
-              <h2>Tick the rooms on the plan</h2>
-              <p>Click a room, or tick it in the list. Then choose how far it goes.</p>
-            </div>
+            <h2>Tick the rooms</h2>
           </div>
           <div class="pick">
             <div class="pick__plan" id="pickPlan">
@@ -122,11 +113,7 @@
 
       <section class="step">
         <div class="step__head">
-          <span class="n">03</span>
-          <div>
-            <h2>Send it as it is</h2>
-            <p>Opens WhatsApp with the message below already written. Nothing is sent until you press send there.</p>
-          </div>
+          <h2>Send it to us</h2>
         </div>
         <form class="form" id="sendForm" novalidate>
           <div class="grid-2">
@@ -167,10 +154,10 @@
           </div>
           <div class="form__actions">
             <button class="btn" type="submit" id="sendBtn">Send on WhatsApp</button>
+            <span class="form__hint">Opens WhatsApp</span>
             <a class="btn btn--ghost" id="sendMail" href="mailto:hello@chalkline.sg?subject=Start%20with%20my%20plan">Email it instead</a>
           </div>
           <div class="preview">
-            <p class="label">The message, as it will arrive</p>
             <pre id="msgPreview">Hi CHALKLINE, I’d like to start with my plan.</pre>
           </div>
         </form>
@@ -194,7 +181,7 @@
           <summary>Show the working</summary>
           <div class="work" id="estWork"></div>
         </details>
-        <p class="est__note">A band, not a price. Material grades and what we find under the old tiles move it a few percent either way. It becomes a fixed sum once we have drawn your flat.</p>
+        <p class="est__note">A range, not a price. It becomes a fixed sum once we have measured your flat.</p>
         <div class="btn-row">
           <a class="btn" id="sendWa" href="https://wa.me/6582242558?text=Hi%20CHALKLINE%2C%20I%27d%20like%20to%20start%20with%20my%20plan.">Send on WhatsApp</a>
         </div>

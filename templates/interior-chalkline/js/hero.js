@@ -40,16 +40,27 @@
     if (hint) hint.hidden = true;
   }
 
-  /* the tour: one room every 2.6 s, starting after the plan has drawn */
+  /* the tour: one room every 2.6 s, starting once the plan is on screen
+     and has drawn itself */
+  function startTour() {
+    setTimeout(function () {
+      if (touched || timer) return;
+      step();
+      timer = setInterval(step, 2600);
+    }, 1500);
+  }
   if (tourable.length) {
     if (reduce) {
       setActive(tourable[0]);
+    } else if (root.IntersectionObserver) {
+      var seen = new IntersectionObserver(function (en) {
+        if (!en[0].isIntersecting) return;
+        seen.disconnect();
+        startTour();
+      }, { threshold: 0.3 });
+      seen.observe(stage);
     } else {
-      setTimeout(function () {
-        if (touched) return;
-        step();
-        timer = setInterval(step, 2600);
-      }, 1500);
+      startTour();
     }
   }
 

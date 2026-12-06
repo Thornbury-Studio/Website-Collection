@@ -37,11 +37,20 @@ Three design-reference principles, none of them surface:
 
 ## The signature: the plan is the interface
 
-The hero has no photograph until you touch it. It is a measured floor plan
-of a real 4-room layout, drawn in ink, and hovering (or tapping, or tabbing
-to) a room fills that room's outline with the photograph of the room as it
-was finished. Rooms the studio did not touch stay plaster. The caption
-under the plan prints that room's scope and its price.
+The hero is one line and one photograph (revised Dec 2026 after the human
+review: the old hero carried bullets and a label strip and read as
+crowded). Each hero photograph opens on the room as found, and a chalk-blue
+line wipes it to the room as finished; four rooms rotate (`js/show.js`).
+
+Directly below, the measured floor plan of a real 4-room layout: hovering
+(or tapping, or tabbing to) a room fills its outline with the finished
+photograph. Rooms the studio did not touch stay plaster. The table under
+the plan prints each room's scope and price.
+
+Reveals that hold photographs wait until the photographs are decoded before
+fading in (`js/ui.js`), and lazy images are started a screen and a half
+early. Without this, a fast scroll on a real connection faded in empty or
+half-loaded before/after frames.
 
 The same plan module is the quote tool: on `quote.html` you pick your flat
 type, the plan redraws, you tick rooms *on the plan*, choose how far each

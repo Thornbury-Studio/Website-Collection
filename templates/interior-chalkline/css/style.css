@@ -218,15 +218,71 @@ strong, b { font-weight: 600; }
    7. Hero
    -------------------------------------------------------------------------- */
 
-.hero { padding-block: clamp(2.5rem, 6vw, 5rem) clamp(2.5rem, 5vw, 4rem); }
-.hero__grid {
-  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: clamp(2rem, 5vw, 5rem); align-items: start;
+/* one line above, one photograph below; the text never sits on the image */
+.hero { padding-top: clamp(2rem, 5vw, 4rem); }
+.hero__text { padding-bottom: clamp(1.5rem, 3vw, 2.5rem); }
+.hero__line { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1.25rem 3rem; }
+.hero__line h1 { margin: 0; max-width: 14em; }
+.hero__line .btn { flex: none; }
+
+/* the hero sequence: each slide is a finished room with its "before" laid
+   over it; --x is how much of the "before" still shows. */
+@property --x { syntax: '<percentage>'; inherits: true; initial-value: 0%; }
+.show {
+  position: relative; overflow: hidden; background: var(--screed);
+  height: clamp(22rem, 72vh, 52rem);
 }
-.hero__text { padding-top: clamp(.5rem, 2vw, 2rem); }
-@media (min-width: 64rem) { .hero__text { position: sticky; top: 6rem; } }
-.hero__text h1 { margin-bottom: 1.2rem; max-width: 9.5em; }
-.hero__text .lede { margin-bottom: .4rem; }
+.show__slide { position: absolute; inset: 0; display: block; opacity: 0; transition: opacity 1s var(--ease); --x: 0%; }
+.show__slide.is-on { opacity: 1; z-index: 2; }
+.show__slide.is-off { opacity: 1; z-index: 1; }
+.show__slide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.show__before { clip-path: inset(0 calc(100% - var(--x)) 0 0); }
+.show__slide::after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: var(--x); width: 3px; margin-left: -1.5px;
+  background: var(--chalk-line); box-shadow: 0 0 18px 2px rgba(59, 91, 255, .55);
+  opacity: 0; pointer-events: none; z-index: 3;
+}
+.js-anim .show__slide.is-wipe { animation: show-wipe 2s cubic-bezier(.65, 0, .25, 1) .9s both; }
+.js-anim .show__slide.is-wipe::after { animation: show-line 2s linear .9s both; }
+/* the very first room wipes on load even before show.js arrives */
+.js-anim .show__slide:first-child.is-on { animation: show-wipe 2s cubic-bezier(.65, 0, .25, 1) .9s both; }
+.js-anim .show__slide:first-child.is-on::after { animation: show-line 2s linear .9s both; }
+@keyframes show-wipe { from { --x: 100%; } to { --x: 0%; } }
+@keyframes show-line { 0% { opacity: 0; } 8% { opacity: 1; } 88% { opacity: 1; } 100% { opacity: 0; } }
+.show__dots { position: absolute; right: var(--gutter); bottom: 1.1rem; z-index: 4; display: flex; gap: .4rem; }
+.show__dots i { width: 1.6rem; height: 3px; background: rgba(255, 255, 255, .5); }
+.show__dots i.is-on { background: var(--white); }
+html:not(.js-anim) .show__dots { display: none; }
+@media (max-width: 40rem) { .show { height: auto; aspect-ratio: 4 / 3.4; } }
+
+.plan-bay { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(2rem, 5vw, 5rem); align-items: start; }
+.plan-bay__text h2 { margin-bottom: 1rem; }
+@media (min-width: 64rem) { .plan-bay__text { position: sticky; top: 7rem; } }
+@media (max-width: 63.99rem) { .plan-bay { grid-template-columns: 1fr; } }
+
+.feat__cost { font-family: var(--mono); font-size: .85rem; color: var(--muted); margin-top: .9rem; }
+
+/* the strip of finished rooms: two rows that drift apart on scroll */
+.strip { overflow: hidden; display: grid; gap: var(--gap); padding-block: .5rem 2rem; }
+.strip__row { display: flex; gap: var(--gap); width: max-content; will-change: transform; }
+.tile { position: relative; display: block; flex: none; width: clamp(15rem, 34vw, 31rem); aspect-ratio: 16 / 9; overflow: hidden; background: var(--screed); }
+.tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .5s var(--ease), transform .8s var(--ease); }
+.tile__before { opacity: 0; }
+@media (hover: hover) {
+  .tile:hover .tile__before, .tile:focus-visible .tile__before { opacity: 1; }
+  .tile:hover img { transform: scale(1.03); }
+}
+.tile:focus-visible { outline: 3px solid var(--chalk); outline-offset: 3px; }
+.strip-bay .btn-row { margin: .5rem auto 0; }
+
+.process__img { margin: 0; }
+.process__img .drift { overflow: hidden; aspect-ratio: 4 / 5; background: var(--screed); }
+.process__img img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.14); }
+.process__img figcaption { margin-top: .8rem; font-weight: 500; }
+@media (max-width: 63.99rem) { .process__img .drift { aspect-ratio: 16 / 10; } }
+
+.form__hint { font-size: .88rem; color: var(--muted); }
+
 .facts {
   display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; margin: 2rem 0 0; padding: 0; list-style: none;
   font-family: var(--mono); font-size: .8rem; color: var(--muted); letter-spacing: .02em;
@@ -238,10 +294,6 @@ strong, b { font-weight: 600; }
 .plan-stage .label b { color: var(--ink); font-weight: 400; }
 .plan { background: var(--plaster); }
 
-@media (max-width: 63.99rem) {
-  .hero__grid { grid-template-columns: 1fr; }
-  .hero__text h1 { max-width: none; }
-}
 
 /* --------------------------------------------------------------------------
    8. The plan (shared by hero, quote and work pages)
@@ -663,9 +715,11 @@ html:not(.js) .pair__tag--b { top: .7rem; }
 .js-anim .reveal.d1 { transition-delay: .08s; }
 .js-anim .reveal.d2 { transition-delay: .16s; }
 
-/* the plan draws itself once, on load, then holds still */
+/* the plan draws itself once, when it comes into view, then holds still */
 .js-anim .plan-svg--hero .plan-wall, .js-anim .plan-svg--hero .plan-leaf, .js-anim .plan-svg--hero .plan-swing, .js-anim .plan-svg--hero .plan-win {
   stroke-dasharray: 2400; stroke-dashoffset: 2400;
+}
+.js-anim .in .plan-svg--hero .plan-wall, .js-anim .in .plan-svg--hero .plan-leaf, .js-anim .in .plan-svg--hero .plan-swing, .js-anim .in .plan-svg--hero .plan-win {
   animation: draw 1.4s var(--ease) forwards;
 }
 .js-anim .plan-svg--hero .plan-swing { animation-delay: .5s; stroke-dasharray: 2400; }
@@ -677,5 +731,9 @@ html:not(.js) .pair__tag--b { top: .7rem; }
   .js-anim .plan-svg--hero .plan-wall, .js-anim .plan-svg--hero .plan-leaf, .js-anim .plan-svg--hero .plan-swing, .js-anim .plan-svg--hero .plan-win {
     animation: none; stroke-dasharray: none; stroke-dashoffset: 0;
   }
-  .room__photo, .room__floor, .room__edge, .btn, .flats a, .est__line::after { transition: none; }
+  .room__photo, .room__floor, .room__edge, .btn, .flats a, .est__line::after, .show__slide, .tile img { transition: none; }
+  .js-anim .show__slide.is-wipe, .js-anim .show__slide:first-child.is-on,
+  .js-anim .show__slide.is-wipe::after, .js-anim .show__slide:first-child.is-on::after { animation: none; }
+  .show__dots { display: none; }
+  .strip { overflow-x: auto; }
 }
