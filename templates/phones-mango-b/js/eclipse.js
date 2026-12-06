@@ -89,7 +89,7 @@
   uniform vec2 uBoxMin, uBoxSize, uRot, uFrameMm, uStrips, uMoonVec, uBeadPx;
   uniform vec4 uCopy, uPool;
   uniform vec3 uAlbedo, uSkyCol;
-  uniform float uSun, uSky, uCorona, uChromo, uBands, uExposure, uMotion, uGlint, uBloom, uMoonR, uHasCrop, uZoom;
+  uniform float uNight, uSun, uSky, uCorona, uChromo, uBands, uExposure, uMotion, uGlint, uBloom, uMoonR, uHasCrop, uZoom;
   out vec4 o;
   const vec2 MOD = vec2(0.0, -48.7), DIA = vec2(10.265, -57.313), WIDE = vec2(-4.2, -45.3), CROPC = vec2(2.6, -51.1);
   const vec2 SUNDIR = vec2(0.7071, -0.7071);
@@ -168,6 +168,7 @@
     float sand = vnoise(g * 3.3) * 0.6 + vnoise(g * 8.1 + 3.0) * 0.4;
     vec3 alb = uAlbedo * (0.86 + 0.22 * mott);
     vec3 ground = alb * (uSkyCol * uSky * 0.30 * ao + sunCol * uSun * (dSoft * 0.49 * gr.r * (0.82 + 0.36 * sand) + bounce * 0.10 * ao));
+    ground += alb * vec3(1.0, 0.62, 0.34) * 0.011 * ao * uNight * (0.8 + 0.4 * mott);          // the horizon glow at totality
     // the phone: shade pass under the sky and the bounce, plus the direct pass where crisp light lands on glass
     vec3 direct = max(ps.rgb - sh.rgb, 0.0);
     vec3 warm = mix(vec3(1.0), uAlbedo * 1.6, 0.22);
@@ -182,6 +183,32 @@
     float sde = length(max(qe, 0.0)) + min(max(qe.x, qe.y), 0.0) - 11.0;
     float sheen = smoothstep(-6.5, -1.4, sde) * (1.0 - smoothstep(-1.4, -0.5, sde));
     phone += vec3(1.0, 0.72, 0.42) * sheen * (uSky * 0.22 + (bounce * 0.6 + halo * 0.5) * uSun) * 0.32 * (1.0 - uCorona);
+    // v3, realism: what a real satin back and a polished frame show that a clean render does not
+    vec2 en = abs(L) - vec2(35.6, 74.2) + 11.0;                                        // outward normal of the outline
+    vec2 nrm = sign(L + 1e-4) * (en.x > 0.0 && en.y > 0.0 ? normalize(en) : (en.x > en.y ? vec2(1.0, 0.0) : vec2(0.0, 1.0)));
+    float facing = dot(nrm, SUNDIR);
+    float onBack = a * (1.0 - smoothstep(-1.9, -1.0, sde)) * smoothstep(RING_OUT + 0.5, RING_OUT + 1.4, length(L - MOD));
+    // the back mirrors the sky through the canopy: one broad soft gradient, brighter toward the sun, broken by leaves,
+    // with a faint haze of handling marks where the coating is thinner
+    vec2 rq = L / vec2(35.6, 74.2);
+    float skyGrad = smoothstep(-1.3, 1.1, dot(rq, vec2(0.62, -0.78))) * (0.55 + 0.45 * smoothstep(0.32, 0.62, fbm(L * 0.045 + vec2(4.0, 9.0))));
+    float marks = 0.75 + 0.5 * smoothstep(0.45, 0.8, fbm(L * vec2(0.28, 0.5) + 11.0)) * fbm(L * 1.7);
+    phone += vec3(1.0, 0.9, 0.78) * onBack * skyGrad * marks * uSky * 0.06 * (1.0 - uNight);
+    // dust: a few specks on the glass that only show where a crisp spot of sun lands on them
+    vec2 dc = floor(L * 2.2); float dh = h21(dc + 17.0);
+    float speck = step(0.995, dh) * (1.0 - smoothstep(0.08, 0.2, length(fract(L * 2.2) - 0.5 - (h21(dc) - 0.5) * 0.4)));
+    phone += vec3(1.0, 0.92, 0.8) * speck * onBack * dSharp * 0.4 * uSun;
+    // the polished chamfer: one crisp line all the way round, bright on the side facing the light, never gone
+    float chamf = exp(-pow((sde + 0.42) / 0.2, 2.0)) * a;
+    phone += vec3(1.0, 0.88, 0.7) * chamf * (uSky * (0.16 + 0.22 * max(facing, 0.0)) + halo * 0.25 * uSun) * (1.0 - uNight);
+    // at totality the only light left is the sunset on every horizon and the corona overhead: the frame keeps a thin
+    // warm line all round (brightest on the side away from the module, where it sees the most horizon), the back
+    // glass keeps a dim gradient from the dark sky above to the orange band low down, and the ground beside it stays a
+    // shade lighter than the phone, so the outline never sinks into the dark
+    float lowSide = 0.45 + 0.55 * smoothstep(-0.6, 0.9, dot(nrm, vec2(-0.3, 0.95)));
+    phone += vec3(1.0, 0.56, 0.24) * chamf * lowSide * 0.05 * uNight;
+    phone += vec3(1.0, 0.62, 0.3) * sheen * lowSide * 0.012 * uNight;
+    phone += onBack * uNight * (vec3(0.05, 0.055, 0.07) * 0.012 + vec3(1.0, 0.5, 0.2) * 0.0045 * smoothstep(-0.2, 1.0, length(rq * vec2(1.0, 0.7))) * marks);
     // the frame's edge catches the light on the side facing the sun
     float behind = texture(uSunTex, (L + SUNDIR * 0.8) / uFrameMm + 0.5).a, rim = a * (1.0 - behind);
     phone += vec3(1.0, 0.86, 0.66) * rim * (dSharp * 2.2 + uSky * 0.5) * uSun;
@@ -544,6 +571,7 @@
     const dusk = smooth(0.35, 0.0, f);
     gl.uniform3f(C.u.uSkyCol, 0.96 + 0.04 * dusk, 0.92 - 0.36 * dusk, 0.84 - 0.46 * dusk);
     gl.uniform1f(C.u.uSun, 1.0);
+    gl.uniform1f(C.u.uNight, smooth(0.2, 0.0, f));
     gl.uniform1f(C.u.uSky, 0.46 * (0.03 + 0.97 * Math.pow(f, 0.8)));
     gl.uniform1f(C.u.uCorona, cor * (0.35 + 0.65 * zoom)); gl.uniform1f(C.u.uChromo, state === 'total' ? 0.6 : g);
     gl.uniform1f(C.u.uBands, smooth(0.925, 0.975, p) * (1 - smooth(0.990, 0.997, p)));

@@ -166,7 +166,8 @@ def make_materials(finish):
         'seam': principled('seam', (0.006, 0.005, 0.005), 0.7),
         'frame_pol': with_antenna(principled('frame_polish_' + finish, f['frame'], 0.07, metal=1.0), f['ant']),
         'frame_sat': with_antenna(principled('frame_satin_' + finish, f['frame'], 0.30, metal=1.0, aniso=0.55), f['ant']),
-        'button': principled('button_' + finish, f['frame'], 0.26, metal=1.0, aniso=0.4),
+        'button': principled('button_' + finish, f['frame'], 0.30, metal=1.0, aniso=0.55),        # the same satin as the band it sits in
+        'button_pol': principled('button_pol_' + finish, f['frame'], 0.08, metal=1.0),
         'gold_sun': gold_sun,
         'gold_pol': principled('gold_polish', GOLD, 0.06, metal=1.0),
         'moon_glass': principled('moon_glass', (0.006, 0.0055, 0.005), 0.05, coat=1.0, coat_rough=0.01, spec=0.5),
@@ -328,30 +329,41 @@ def module(M):
     disc('sensor', SENS_C, SENS_R, z + MOON_UP - 0.2, z + MOON_UP + 0.03, 0.03, (M['gunmetal'], M['sensor']))
     disc('mic', MIC_C, 0.45, z - 0.2, z + 0.005, 0.0, (M['hole'], M['hole']), seg=32)
 
-def side_button(name, x_side, y, length, M, round_btn=False):
+def side_button(name, x_side, y, length, M, proud=0.42, height=2.5, mat='button'):
+    """a real phone key: a pill seen from the side (round ends, radius half its height), standing a fraction of a
+    millimetre proud of the flat satin band, with a small rounded edge where its face meets its sides. v3: the v2 keys
+    were boxes 0.6 mm proud with square ends, and a round 4.2 mm stud for the shutter, which read as toy parts."""
     sgn = 1 if x_side > 0 else -1
-    depth, height = 0.6, 2.7 if not round_btn else 5.8
-    zc = T / 2
-    if round_btn:
-        bpy.ops.mesh.primitive_cylinder_add(vertices=96, radius=2.1 * MM, depth=depth * 2 * MM,
-                                            location=(sgn * (W / 2) * MM, y * MM, zc * MM), rotation=(0, math.pi / 2, 0))
-    else:
-        bpy.ops.mesh.primitive_cube_add(size=1, location=(sgn * (W / 2) * MM, y * MM, zc * MM))
-        bpy.context.active_object.scale = (depth * 2 * MM, length * MM, height * MM)
-        bpy.ops.object.transform_apply(scale=True)
-    ob = bpy.context.active_object; ob.name = name
-    bv = ob.modifiers.new('bevel', 'BEVEL'); bv.width = 0.35 * MM; bv.segments = 4; bv.limit_method = 'ANGLE'
-    ob.data.materials.append(M['button'])
+    r = height / 2; n = 16; pts = []
+    for i in range(n + 1):                                   # top end, then bottom end: a stadium in the y-z plane
+        a = math.pi * i / n; pts.append((length / 2 - r + r * math.sin(a), r * math.cos(a)))
+    for i in range(n + 1):
+        a = math.pi * i / n; pts.append((-(length / 2 - r) - r * math.sin(a), -r * math.cos(a)))
+    bm = bmesh.new()
+    inner, outer = sgn * (W / 2 - 0.5), sgn * (W / 2 + proud)
+    vin = [bm.verts.new((inner * MM, (y + py) * MM, (T / 2 + pz) * MM)) for py, pz in pts]
+    vout = [bm.verts.new((outer * MM, (y + py) * MM, (T / 2 + pz) * MM)) for py, pz in pts]
+    k = len(pts)
+    for i in range(k):
+        j = (i + 1) % k
+        bm.faces.new((vin[i], vin[j], vout[j], vout[i]) if sgn > 0 else (vin[j], vin[i], vout[i], vout[j]))
+    bm.faces.new(vout if sgn > 0 else list(reversed(vout))); bm.faces.new(list(reversed(vin)) if sgn > 0 else vin)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    ob = link(bpy.data.objects.new(name, me))
+    bv = ob.modifiers.new('bevel', 'BEVEL'); bv.width = min(0.2, proud * 0.45) * MM; bv.segments = 5; bv.limit_method = 'ANGLE'; bv.angle_limit = math.radians(40)
+    ob.data.materials.append(M[mat])
     for p in ob.data.polygons: p.use_smooth = True
+    finish_mesh(me, 40.0)
     return ob
 
 def build_phone(M):
     body = lathe_body(M)
     module(M)
-    side_button('power', 1, 22.0, 17.0, M)
-    side_button('shutter', 1, -30.0, 0, M, round_btn=True)
-    side_button('vol_up', -1, 30.0, 10.0, M)
-    side_button('vol_dn', -1, 17.0, 10.0, M)
+    side_button('power', 1, 22.0, 15.0, M)
+    side_button('shutter', 1, -32.0, 9.0, M, proud=0.12, mat='button_pol')   # a near-flush camera key, polished, not a stud
+    side_button('vol_up', -1, 30.0, 10.5, M)
+    side_button('vol_dn', -1, 17.5, 10.5, M)
     return body
 
 # ---------------------------------------------------------------- scene

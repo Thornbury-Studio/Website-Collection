@@ -14,6 +14,28 @@
     reveals.forEach((el) => io.observe(el));
   }
 
+  // Layered depth: inside a [data-parallax] section each [data-depth] plane moves up or down at its own speed
+  // (a share of the scroll), and [data-drift] planes also slide sideways. Only while the section is on screen, one
+  // transform per plane per frame, and nothing at all when motion is reduced.
+  const pSecs = [...document.querySelectorAll('[data-parallax]')];
+  if (pSecs.length && !reduce.matches && 'IntersectionObserver' in window) {
+    const live = new Set(); let raf = 0;
+    const paint = () => {
+      raf = 0; const vh = window.innerHeight;
+      live.forEach((sec) => {
+        const b = sec.getBoundingClientRect(), d = (b.top + b.height / 2) - vh / 2;     // px from the middle of the screen
+        sec.querySelectorAll('[data-depth]').forEach((el) => {
+          const y = d * Number(el.dataset.depth), x = d * Number(el.dataset.drift || 0);
+          el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+        });
+      });
+    };
+    const ask = () => { if (!raf && live.size) raf = requestAnimationFrame(paint); };
+    const io = new IntersectionObserver((es) => { es.forEach((e) => (e.isIntersecting ? live.add(e.target) : live.delete(e.target))); ask(); }, { rootMargin: '200px 0px' });
+    pSecs.forEach((s) => io.observe(s));
+    window.addEventListener('scroll', ask, { passive: true }); window.addEventListener('resize', ask);
+  }
+
   // Small screens: the four pages fold into a menu.
   const menuBtn = document.querySelector('.menu-btn');
   if (menuBtn && nav) {

@@ -66,7 +66,7 @@ a { color: inherit; }
 /* ---------------------------------------------------------------- hero */
 .hero { position: relative; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; background: #3a2508; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; cursor: default; }
 .hero canvas, .hero .poster { position: absolute; inset: 0; width: 100%; height: 100%; }
-.hero .poster { object-fit: cover; object-position: 66% 50%; opacity: 1; transition: opacity 0.8s var(--ease); }
+.hero .poster { -webkit-user-drag: none; object-fit: cover; object-position: 66% 50%; opacity: 1; transition: opacity 0.8s var(--ease); }
 .hero.gl-ready .poster { opacity: 0; }
 .hero.no-gl canvas { display: none; }
 .hero::after { /* quiet scrim behind the words only; the scene keeps the far side clean */
@@ -118,6 +118,11 @@ a { color: inherit; }
 .hero-hint { position: absolute; z-index: 2; right: var(--pad); bottom: clamp(1.2rem, 4vh, 2.6rem); margin: 0; font-size: 0.82rem; color: var(--ink-2); }
 .hero-hint kbd { font: inherit; padding: 0.1rem 0.4rem; border: 1px solid var(--line); border-radius: 5px; }
 .hero[data-state="total"] .hero-hint, .hero[data-state="total"] .hero-readout span:last-child { opacity: 0; transition: opacity 0.6s; }
+/* what you are looking at, said once, beside the phone */
+.hero-cap { position: absolute; z-index: 2; right: var(--pad); bottom: calc(clamp(1.2rem, 4vh, 2.6rem) + 2.2rem); margin: 0; max-width: 19rem; font-size: 0.85rem; line-height: 1.45;
+  color: var(--ink); text-align: right; text-shadow: 0 1px 14px rgba(18, 13, 8, 0.9), 0 0 3px rgba(18, 13, 8, 0.7); transition: opacity 0.6s; }
+.hero-cap::before { content: ""; display: block; width: 2rem; height: 1.5px; margin: 0 0 0.6rem auto; background: var(--sun); }
+.hero[data-state="total"] .hero-cap, .hero[data-state="after"] .hero-cap { opacity: 0; }
 
 .menu-btn { display: none; }
 @media (max-width: 759px) {
@@ -141,6 +146,8 @@ a { color: inherit; }
   .hold { position: absolute; left: 50%; bottom: max(1.1rem, env(safe-area-inset-bottom)); transform: translateX(-50%); margin: 0; z-index: 3; }
   .hero.is-holding .hold, .hold:active { transform: translateX(-50%) scale(0.97); }
   .hero-readout, .hero-hint { display: none; }
+  .hero-cap { left: var(--pad); right: var(--pad); bottom: calc(max(1.1rem, env(safe-area-inset-bottom)) + 4.4rem); max-width: none; text-align: center; font-size: 0.8rem; }
+  .hero-cap::before { margin: 0 auto 0.5rem; }
   .hero-total { left: 0; right: 0; text-align: center; bottom: 6.2rem; }
   .hero::after { background: linear-gradient(180deg, rgba(18, 13, 8, 0.62), rgba(18, 13, 8, 0) 50%); }
 }
@@ -185,7 +192,8 @@ html.js-reveal [data-reveal].is-in { opacity: 1; transform: none; }
 .pano { position: relative; background: #07050a; }
 /* the words sit in the dark sky of the picture itself; drags pass through them to the view */
 .pano-copy { position: absolute; z-index: 2; left: 0; top: 0; padding: clamp(5.5rem, 10vw, 9rem) var(--pad) 0; max-width: 56rem; pointer-events: none; text-shadow: 0 1px 28px rgba(7, 5, 10, 0.7); }
-.pano-view { position: relative; isolation: isolate; height: clamp(600px, 100svh, 1000px); cursor: grab; touch-action: pan-y; outline-offset: -4px; overflow: hidden; }
+.pano-view { position: relative; isolation: isolate; height: clamp(600px, 100svh, 1000px); cursor: grab; touch-action: pan-y; outline-offset: -4px; overflow: hidden;
+  -webkit-user-select: none; user-select: none; -webkit-user-drag: none; -webkit-touch-callout: none; }
 .pano-view::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(130% 100% at 50% 62%, rgba(4, 2, 4, 0) 52%, rgba(4, 2, 4, 0.6)); }
 .pano-view.is-drag { cursor: grabbing; }
 /* the picture turns on the compositor: two copies of the strip side by side, moved as one */
@@ -197,10 +205,20 @@ html.js-reveal [data-reveal].is-in { opacity: 1; transform: none; }
 .vf i { position: absolute; width: 22px; height: 22px; border: 0 solid rgba(246, 236, 220, 0.55); }
 .vf i:nth-child(1) { left: 0; top: 0; border-width: 1.5px 0 0 1.5px; } .vf i:nth-child(2) { right: 0; top: 0; border-width: 1.5px 1.5px 0 0; }
 .vf i:nth-child(3) { left: 0; bottom: 0; border-width: 0 0 1.5px 1.5px; } .vf i:nth-child(4) { right: 0; bottom: 0; border-width: 0 1.5px 1.5px 0; }
-.pano-meta { position: absolute; left: clamp(2rem, 5vw, 3.6rem); bottom: clamp(1.8rem, 4.4vw, 3.2rem); margin: 0; display: flex; gap: 1.2rem; font-size: 0.8rem; color: var(--ink-2); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
-.pano-meta b { color: var(--ink); font-weight: 560; display: inline-block; min-width: 2.2em; }
-.pano-hint { position: absolute; right: clamp(2rem, 5vw, 3.6rem); bottom: clamp(1.8rem, 4.4vw, 3.2rem); margin: 0; font-size: 0.8rem; color: var(--ink-2); transition: opacity 0.6s; }
-.pano-view.was-dragged .pano-hint { opacity: 0; }
+/* one plain caption, and a compass tape that slides as the horizon turns: the cue is the thing itself */
+.pano-cap { position: absolute; left: clamp(2rem, 5vw, 3.6rem); bottom: clamp(1.8rem, 4.4vw, 3.2rem); margin: 0; max-width: 22rem; font-size: 0.85rem; color: var(--ink-2); }
+.pano-compass { position: absolute; left: 50%; bottom: clamp(1.5rem, 4vw, 2.8rem); transform: translateX(-50%); display: flex; align-items: center; gap: 0.5rem; pointer-events: none; }
+.pc-win { position: relative; display: block; width: 234px; height: 34px; overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent); mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent); }
+.pc-win::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 1.5px; height: 9px; margin-left: -0.75px; background: var(--sun); border-radius: 1px; }
+.pc-tape { position: absolute; left: 0; top: 0; display: flex; will-change: transform; }
+.pc-tape i { flex: none; width: 26px; height: 24px; display: grid; place-items: center; font-style: normal; font-size: 0.72rem; font-weight: 560; letter-spacing: 0.02em; color: var(--ink); }
+.pc-tape i:empty::before { content: ""; width: 1px; height: 6px; background: rgba(246, 236, 220, 0.45); }
+.pc-arrow { width: 9px; height: 9px; border: solid rgba(246, 236, 220, 0.75); border-width: 1.5px 1.5px 0 0; transition: opacity 0.8s; }
+.pc-l { transform: rotate(-135deg); animation: pc-l 2.4s var(--ease) infinite; } .pc-r { transform: rotate(45deg); animation: pc-r 2.4s var(--ease) infinite; }
+@keyframes pc-l { 50% { transform: translateX(-5px) rotate(-135deg); } }
+@keyframes pc-r { 50% { transform: translateX(5px) rotate(45deg); } }
+.pano-view.was-dragged .pc-arrow { opacity: 0; }
 
 /* finishes: one phone, three skins; the room takes the colour of the one you pick */
 .finishes { --glow: rgba(214, 160, 86, 0.10); position: relative; display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); align-items: center; gap: 2rem;
@@ -272,14 +290,28 @@ html.js-reveal [data-reveal].is-in { opacity: 1; transform: none; }
 .shade.is-total .ls-time { color: #fff; text-shadow: 0 0 1.2cqw rgba(255, 250, 240, 0.9), 0 0 6cqw rgba(255, 236, 206, 0.6); }
 /* the next eclipse */
 .next { position: relative; padding: clamp(6rem, 13vw, 11rem) var(--pad); text-align: center; background: #0d0a08; overflow: hidden; }
-.next::before { content: ""; position: absolute; left: 50%; top: 50%; width: min(78vw, 760px); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
-  background: radial-gradient(closest-side, #0d0a08 64%, rgba(255, 214, 160, 0.20) 65.5%, rgba(255, 200, 140, 0.06) 72%, rgba(13, 10, 8, 0) 100%); }
-.next > * { position: relative; }
+.next { padding-bottom: clamp(14rem, 26vw, 22rem); }
+/* layered depth, three planes at three speeds: the corona far off and slow, a hazy far bank drifting right to left,
+   a darker near bank drifting faster; the words stay put. Transforms are set by js/site.js, none if motion is reduced. */
+.nx-depth { position: absolute; inset: 0; pointer-events: none; }
+.nx-depth > * { will-change: transform; }
+.nx-corona { position: absolute; left: 50%; top: 44%; width: min(118vw, 1500px); max-width: none; height: auto; margin: 0; translate: -64% -49%; opacity: 0.5;   /* the moon sits at 64% across the frame */
+  -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent); mask-image: radial-gradient(closest-side, #000 55%, transparent); }
+.nx-horizon { position: absolute; left: -45vw; right: -45vw; bottom: 0; overflow: hidden; }
+.nx-horizon img { height: 100%; width: auto; max-width: none; }
+.nx-far { height: clamp(180px, 24vw, 300px); bottom: clamp(3rem, 7vw, 6rem); opacity: 0.55; filter: blur(1.2px) saturate(0.8);
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 40%); mask-image: linear-gradient(180deg, transparent, #000 40%); }
+.nx-far img { margin-left: -10vw; }
+.nx-near { height: clamp(240px, 34vw, 460px); bottom: -2.5rem; filter: brightness(0.32) contrast(1.15);
+  -webkit-mask-image: linear-gradient(180deg, transparent 18%, #000 50%); mask-image: linear-gradient(180deg, transparent 18%, #000 50%); }
+.nx-near img { transform: scaleX(-1); margin-left: 0; }
+.next::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(60% 46% at 50% 40%, rgba(13, 10, 8, 0.72), rgba(13, 10, 8, 0) 100%); }
+.next > :not(.nx-depth) { position: relative; z-index: 1; }
 .next .display { font-size: clamp(3rem, 9vw, 8.5rem); }
 .next .body-l { margin-inline: auto; }
 .count { margin: 2rem 0 0; font-size: 1rem; color: var(--ink-2); }
 .count b { font-size: 1.6rem; color: var(--sun); font-weight: 600; font-variant-numeric: tabular-nums; }
-.pinhole { margin: 2.6rem auto 0; max-width: 30rem; font-size: 0.95rem; color: var(--ink-3); }
+.pinhole { margin: 2.6rem auto 0; max-width: 30rem; font-size: 0.95rem; color: var(--ink-2); }
 
 @media (max-width: 899px) {
   .specs { grid-template-columns: 1fr; }
@@ -288,7 +320,7 @@ html.js-reveal [data-reveal].is-in { opacity: 1; transform: none; }
   .handset { order: 0; }
   .shade, .shade[data-light="right"] { background: radial-gradient(130% 70% at 50% 74%, #7a4214, #55290b 52%, #2a1405); }
   .dapple, .shade[data-light="right"] .dapple { -webkit-mask-image: linear-gradient(180deg, transparent 28%, #000 56%); mask-image: linear-gradient(180deg, transparent 28%, #000 56%); }
-  .pano-hint { left: clamp(2rem, 5vw, 3.6rem); right: auto; bottom: calc(clamp(1.8rem, 4.4vw, 3.2rem) + 1.8rem); }
+  .pano-cap { left: var(--pad); right: var(--pad); bottom: calc(clamp(1.5rem, 4vw, 2.8rem) + 3rem); max-width: none; text-align: center; }
 }
 /* ---------------------------------------------------------------- inner pages */
 .p-hero { position: relative; background: #1c1916; overflow: hidden; }
