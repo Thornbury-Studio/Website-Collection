@@ -161,12 +161,11 @@
     var ETCH_LIMIT_UM = 8;      /* below this the etch cannot bite a layer */
     var MAX_DRAWN = 260;        /* beyond this the face is homogeneous anyway */
 
-    var slider = doc.getElementById('foldRange');
+    var MAX_FOLDS = 12;
+    var current = 0;
     var btnFold = doc.getElementById('foldStrike');
     var btnReset = doc.getElementById('foldReset');
-    var outFolds = doc.getElementById('foldCount');
     var outLayers = doc.getElementById('foldLayers');
-    var outLayer = doc.getElementById('foldLayer');
     var note = doc.getElementById('foldNote');
     var cv = doc.getElementById('foldCanvas');
     var ctx = cv.getContext('2d');
@@ -175,13 +174,6 @@
     function layerUm(n) { return (BILLET_MM * 1000) / layersAt(n); }
 
     function fmtCount(v) { return v.toLocaleString('en-GB'); }
-
-    function fmtLayer(um) {
-      if (um >= 1000) return (um / 1000).toFixed(2) + ' mm';
-      if (um >= 100) return Math.round(um) + ' µm';
-      if (um >= 10) return um.toFixed(1) + ' µm';
-      return um.toFixed(2) + ' µm';
-    }
 
     /* Two fixed warps stand in for the ladder: a long bow from drawing the
        billet out, and a shorter one from the grinding grooves. Deterministic,
@@ -246,44 +238,99 @@
       ctx.globalAlpha = 1;
     }
 
+    /* Plain words only: what the visitor sees, and why we stop where we do. */
     function render(n) {
+      current = n;
       var layers = layersAt(n);
       var um = layerUm(n);
-      outFolds.textContent = n;
+      var gone = um < ETCH_LIMIT_UM || layers > MAX_DRAWN;
       outLayers.textContent = fmtCount(layers);
-      outLayer.textContent = fmtLayer(um);
-      outLayer.classList.toggle('past', um < ETCH_LIMIT_UM);
+      outLayers.parentNode.classList.toggle('past', gone);
 
       if (n === 0) {
-        note.innerHTML = 'Seven bars, alternating 1084 and 15N20, forge-welded into one billet 42&nbsp;mm thick. Nothing has been folded yet.';
-      } else if (um >= 120) {
-        note.innerHTML = 'Drawn out, cut, folded back and welded again. The layers are still coarse enough to read across the room.';
-      } else if (um >= ETCH_LIMIT_UM) {
-        note.innerHTML = 'The pattern is at its best here: fine enough to look like weather, coarse enough that the etch still bites every layer.';
+        note.textContent = 'Seven bars stacked into one block. Press Fold it.';
+      } else if (n < 4) {
+        note.textContent = 'Each fold doubles the layers. Keep going.';
+      } else if (!gone) {
+        note.textContent = 'This is the pattern you see on a finished blade. We stop at five folds.';
       } else {
-        note.innerHTML = '<b>' + fmtLayer(um) + ' per layer.</b> Below about 8&nbsp;µm the layers are thinner than the etch can bite. Past ten folds you are not making pattern any more. You are making steel — and every weld you added spent a little more carbon.';
+        note.textContent = 'Too far: the layers are now too thin to see and the pattern has gone. That is why we stop at five.';
       }
 
-      slider.value = n;
-      btnFold.disabled = n >= 14;
+      btnFold.disabled = n >= MAX_FOLDS;
       drawPattern(n);
     }
 
-    slider.addEventListener('input', function () { render(parseInt(slider.value, 10) || 0); });
     btnFold.addEventListener('click', function () {
-      var n = Math.min(14, (parseInt(slider.value, 10) || 0) + 1);
-      render(n);
+      render(Math.min(MAX_FOLDS, current + 1));
+      /* A short dip, like a strike, so the change reads as an event. */
+      if (!reduced) {
+        cv.classList.add('hit');
+        window.requestAnimationFrame(function () {
+          window.requestAnimationFrame(function () { cv.classList.remove('hit'); });
+        });
+      }
     });
     btnReset.addEventListener('click', function () { render(0); });
 
     var rt;
     window.addEventListener('resize', function () {
       clearTimeout(rt);
-      rt = setTimeout(function () { drawPattern(parseInt(slider.value, 10) || 0); }, 180);
+      rt = setTimeout(function () { drawPattern(current); }, 180);
     });
 
-    window.hamonFoldRedraw = function () { drawPattern(parseInt(slider.value, 10) || 0); };
-    render(3);
+    window.hamonFoldRedraw = function () { drawPattern(current); };
+    render(0);
+  }
+
+  /* ---------------------------------------------------------------------
+     Layered parallax
+     Each [data-speed] layer drifts against the scroll by its own amount, so
+     the ghost word, the photograph and the words separate as you move. A
+     photograph frame stays put and the picture slides inside it. Switched off
+     entirely for prefers-reduced-motion.
+     --------------------------------------------------------------------- */
+
+  var layersPx = doc.querySelectorAll('[data-speed]');
+  if (layersPx.length && !reduced) {
+    var items = [];
+    for (var li = 0; li < layersPx.length; li++) {
+      var host = layersPx[li];
+      var inner = host.querySelector('.plate-in > img');
+      items.push({
+        host: host,
+        el: inner || host,
+        speed: parseFloat(host.getAttribute('data-speed')) || 0,
+        framed: !!inner
+      });
+    }
+    var pxTick = false;
+    function paintParallax() {
+      pxTick = false;
+      var vh = window.innerHeight;
+      for (var j = 0; j < items.length; j++) {
+        var it = items[j];
+        var r = it.host.getBoundingClientRect();
+        if (r.bottom < -vh * 0.5 || r.top > vh * 1.5) continue;
+        /* Layers that start on the first screen (the hero) sit at rest at
+           the top of the page; the rest are at rest when centred. */
+        var offset = (r.top + window.scrollY < vh) ? -window.scrollY : (r.top + r.height / 2) - vh / 2;
+        var y = -offset * it.speed;
+        /* A framed picture only has 12% spare above and below. */
+        if (it.framed) {
+          var lim = r.height * 0.11;
+          y = Math.max(-lim, Math.min(lim, y));
+        }
+        it.el.style.transform = 'translate3d(0,' + y.toFixed(1) + 'px,0)';
+      }
+    }
+    window.addEventListener('scroll', function () {
+      if (pxTick) return;
+      pxTick = true;
+      window.requestAnimationFrame(paintParallax);
+    }, { passive: true });
+    window.addEventListener('resize', paintParallax);
+    paintParallax();
   }
 
   /* ---------------------------------------------------------------------
@@ -303,67 +350,50 @@
       bunka: { name: 'Bunka', std: 175, ratio: 0.2571, spine: 3.1, handle: 55, base: 560, min: 160, max: 200 },
       sujihiki: { name: 'Sujihiki', std: 270, ratio: 0.1407, spine: 2.6, handle: 70, base: 620, min: 210, max: 300 }
     };
+    /* Steel in the words a buyer uses. The shop's own grade names stay in
+       the e-mail only as a note for the forge. */
     var STEEL = {
-      '26c3': { name: '26C3', hrc: '63–64 HRC', quench: 'Water, 28 °C, interrupted', add: 0, line: 'A bright, busy hamon. The steel we reach for when the line is the point.' },
-      'w2': { name: 'W2', hrc: '63 HRC', quench: 'Water, 28 °C, interrupted', add: 40, line: 'The most active line of the three — vanadium throws bright flecks above the boundary.' },
-      '1084': { name: '1084', hrc: '60 HRC', quench: 'Fast oil, 50 °C', add: -30, line: 'Tough and forgiving. It will take a line, but a quiet one. Say now if that matters.' },
-      'sanmai': { name: 'San mai — 26C3 core, mild jacket', hrc: '62 HRC at the core', quench: 'Water, 28 °C, interrupted', add: 50, line: 'The jacket protects the core and hides the hamon. A trade, made on purpose.' },
-      'pw': { name: 'Pattern-welded — 1084 / 15N20, 224 layers', hrc: '60 HRC', quench: 'Fast oil, 50 °C', add: 120, line: 'Five folds. Ten is not on the list, for the reason the fold table gives.' }
-    };
-    var GRIND = {
-      flat: { name: 'Full flat, distal taper', behind: 0.24, add: 0 },
-      convex: { name: 'Convex', behind: 0.31, add: 30 },
-      chisel: { name: 'Single bevel, right-handed', behind: 0.18, add: 60 }
+      '26c3': { name: 'Carbon steel, sharpest edge', grade: '26C3', add: 0 },
+      'w2': { name: 'Carbon steel, liveliest line', grade: 'W2', add: 40 },
+      '1084': { name: 'Tough carbon steel, quiet line', grade: '1084', add: -30 },
+      'sanmai': { name: 'Hard core in a soft outer layer', grade: 'san mai', add: 50 },
+      'pw': { name: 'Folded pattern steel', grade: 'pattern-welded, five folds', add: 120 }
     };
 
     var fShape = doc.getElementById('fShape');
     var fSteel = doc.getElementById('fSteel');
     var fLength = doc.getElementById('fLength');
     var fLengthOut = doc.getElementById('fLengthOut');
-    var fGrind = doc.getElementById('fGrind');
     var fHandle = doc.getElementById('fHandle');
     var fName = doc.getElementById('fName');
     var sheet = doc.getElementById('sheet');
     var mailto = doc.getElementById('mailto');
     var copy = doc.getElementById('copy');
     var said = doc.getElementById('said');
-    var advice = doc.getElementById('advice');
     var lengthHint = doc.getElementById('lengthHint');
 
     function spec() {
       var sh = SHAPE[fShape.value];
       var st = STEEL[fSteel.value];
-      var gr = GRIND[fGrind.value];
       var mm = parseInt(fLength.value, 10);
 
       /* Weight straight from the section: a wedge of height × spine × length,
          at 7.85 g/cm³, plus the handle. Same model as the catalogue. */
       var height = Math.round(mm * sh.ratio);
       var grams = Math.round((0.5 * height * sh.spine * mm / 1000) * 7.85 + sh.handle);
-      var price = Math.round((sh.base + st.add + gr.add + (mm - sh.std) * 1.2) / 5) * 5;
+      var price = Math.round((sh.base + st.add + (mm - sh.std) * 1.2) / 5) * 5;
 
       var lines = [
-        'HAMON — SPECIFICATION',
-        'The Fulling Mill, Cleave Ford',
+        'HAMON: MY KNIFE',
         '',
-        'Shape            ' + sh.name,
-        'Edge length      ' + mm + ' mm',
-        'Height at heel   ' + height + ' mm',
-        'Spine at heel    ' + sh.spine.toFixed(1) + ' mm',
-        'Behind the edge  ' + gr.behind.toFixed(2) + ' mm',
-        'Grind            ' + gr.name,
-        '',
-        'Steel            ' + st.name,
-        'Hardening        ' + st.quench,
-        'Hardness         ' + st.hrc,
-        'Temper           200 °C, two cycles of one hour',
-        '',
-        'Handle           ' + fHandle.options[fHandle.selectedIndex].text,
-        'Weight, about    ' + grams + ' g',
-        'Guide price      £' + price,
-        'Lead time        22 weeks from the deposit',
-        '',
-        'For              ' + (fName.value.trim() || '—')
+        'Knife          ' + sh.name,
+        'Blade length   ' + mm + ' mm',
+        'Steel          ' + st.name,
+        'Handle         ' + fHandle.options[fHandle.selectedIndex].text,
+        'Weight         about ' + grams + ' g',
+        'Guide price    £' + price,
+        'Ready in       22 weeks',
+        'For            ' + (fName.value.trim() || '—')
       ];
       return lines.join('\n');
     }
@@ -371,11 +401,11 @@
     /* The shape decides what lengths are sane, so it retunes the slider. */
     function applyShape() {
       var sh = SHAPE[fShape.value];
-      var mm = parseInt(fLength.value, 10);
       fLength.min = sh.min;
       fLength.max = sh.max;
-      if (mm < sh.min || mm > sh.max) fLength.value = sh.std;
-      lengthHint.textContent = 'Standard for this shape is ' + sh.std + ' mm. We make it between ' + sh.min + ' and ' + sh.max + '.';
+      /* A new shape starts at its usual length. */
+      fLength.value = sh.std;
+      lengthHint.textContent = 'Usual ' + sh.std + ' mm · range ' + sh.min + ' to ' + sh.max + ' mm';
       /* A bunka is a san-mai blade here; nothing else is offered in it. */
       if (fShape.value === 'bunka') { fSteel.value = 'sanmai'; }
     }
@@ -384,15 +414,14 @@
       var text = spec();
       sheet.textContent = text;
       fLengthOut.textContent = fLength.value;
-      advice.textContent = STEEL[fSteel.value].line;
       mailto.href = 'mailto:forge@hamonforge.example?subject=' +
-        encodeURIComponent('Commission — ' + SHAPE[fShape.value].name + ' ' + fLength.value + ', ' + STEEL[fSteel.value].name) +
-        '&body=' + encodeURIComponent(text + '\n\n');
+        encodeURIComponent('Commission — ' + SHAPE[fShape.value].name + ' ' + fLength.value + ' mm') +
+        '&body=' + encodeURIComponent(text + '\n(Steel grade: ' + STEEL[fSteel.value].grade + ')\n\n');
       said.textContent = '';
     }
 
     fShape.addEventListener('change', function () { applyShape(); update(); });
-    [fSteel, fGrind, fHandle].forEach(function (el) { el.addEventListener('change', update); });
+    [fSteel, fHandle].forEach(function (el) { el.addEventListener('change', update); });
     fLength.addEventListener('input', update);
     fName.addEventListener('input', update);
     applyShape();

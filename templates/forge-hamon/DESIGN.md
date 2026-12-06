@@ -12,11 +12,10 @@ the palette and the motion all serve that one claim.
 
 | Source | What we took | What we refused |
 |---|---|---|
-| [Blenheim Forge](https://blenheimforge.co.uk/) | That the craft's own vocabulary is the copy — steel designations, austenitising temperatures, HRC, distal taper. A real shop states numbers and lets them do the selling. | Their site, which is an ordinary product-grid shop. No cart, no tiles of knives on white, no "shop now." |
+| [Blenheim Forge](https://blenheimforge.co.uk/) | That a real shop states the numbers a buyer asks about (length, weight, price, wait) and lets them do the selling. Superseded: the craft's codes (grades, HRC) are no longer used as copy, see "Copy rules". | Their site, which is an ordinary product-grid shop. No cart, no tiles of knives on white, no "shop now." |
 | Kramer / Zwilling Damascus (ladder pattern) | Pattern is *arithmetic*: layers double per fold, and the ladder is a real deformation of a real stack. We built the arithmetic rather than a picture of it. | The luxury-object framing. We refuse to imply a folded blade is a better blade — the fold table exists to say the opposite. |
 | [Igloo](https://igloo.inc/) · [Lusion](https://lusion.co/) | Pacing: long quiet holds, one event per viewport, nothing competing. | Their WebGL. There is no canvas here except one small procedural pattern that is doing arithmetic, not atmosphere. |
-| [DIKO](https://diko.paris/) · [teamLab](https://www.teamlab.art/) | Motion restraint — one signature, repeated exactly, never stacked. | Decorative ambient motion. Nothing on this page moves unless it is being revealed or being calculated. |
-| Real temper-oxide charts | Straw / bronze / purple / blue at 200–330 °C, used as a measuring instrument. | Using those colours as a brand palette. They appear once, 18 px tall, each with its °C, and nowhere else. |
+| [DIKO](https://diko.paris/) · [teamLab](https://www.teamlab.art/) | Motion restraint — one signature, repeated exactly, never stacked. | Decorative ambient motion. Nothing moves on its own; the only motion is the reveal and the scroll-linked parallax layers. |
 
 ## Materials
 
@@ -65,49 +64,57 @@ becoming finished*. Polishing says *this was already there and you could not see
 it*. That is the same claim as the hamon.
 
 `prefers-reduced-motion` removes the wipe entirely (content is simply present),
-stops the spine readout travelling, and leaves the fold table fully usable.
+stops the spine readout travelling, turns the parallax off, and leaves the
+fold toy fully usable.
 
-## Structure — temperature, not numbers
+## Copy rules (after the human review, 2026-12)
 
-The home page is one blade from bar to edge in seven stages, and each stage's
-eyebrow is its **real working temperature**, not an index:
+The first version used the craft's vocabulary as copy (steel grades, HRC,
+cycle tables). A human reviewer marked it down as unreadable. The rules now:
 
-`20 °C` stock · `1250 °C` fold-weld · `1100 °C` forge · `900 °C` normalise ·
-`795 °C → 28 °C` harden · `200 °C` temper · `20 °C` edge
+- One headline and **one short line** per section. No paragraph above and below.
+- No steel codes on the page (26C3, W2, 1084, 15N20). Steel is described in
+  buyer's words: "carbon steel, sharpest edge", "hard core in a soft outer
+  layer". The grade only travels in the commission e-mail, for the forge.
+- No captions that repeat the text beside a picture.
+- A number stays only if it answers a buyer's question: length, weight, price,
+  weeks.
+- The hero line is short so the knife in the photograph reads clearly.
 
-A fixed rail at ≥ 1000 px carries the current stage's temperature and mixes
-`--ember` → `--quench` with it. The sequence is the craft's own, so it earns a
-marker; the marker carries information a reader actually needs, which `01 / 02 /
-03` would not.
+## Structure — the making as a short story
 
-## The one authored moment — **the fold table**
+The home page is one blade from bar to edge in seven short stages, told as
+headline + one line, with a photograph or a simple drawing where there is one:
+The bar · Folding · Hammering · Resting · Hardening · Tempering · Polishing.
 
-Sits inside the fold-weld stage. Seven bars in the stack, 42 mm of billet, and
-every fold doubles the count and halves the layer:
+Each stage still carries its **real working temperature** in `data-temp`, and a
+fixed heat bar at ≥ 1000 px shows it (20 °C rising to 1250 °C and back), mixing
+`--ember` → `--quench`. The temperature lives on the heat bar only, not in the
+copy.
 
-| folds | layers | layer |
-|---|---|---|
-| 0 | 7 | 6.00 mm |
-| 5 | 224 | 188 µm |
-| 9 | 3 584 | 11.7 µm |
-| 10 | 7 168 | **5.86 µm** |
-| 14 | 114 688 | 0.37 µm |
+Hardening is shown as a side view of a knife with the hard edge and soft spine
+labelled in plain words, not as a cross-section with dimensions.
 
-Past ten folds the layer is finer than the etch can bite, the drawn pattern goes
-homogeneous, and the table says so in plain words: *you are not making pattern
-any more, you are making steel.* Every number on screen is computed from
-`42 mm / (7 · 2ⁿ)` — nothing is typed.
+## Layered parallax
 
-It is deliberately **not** a quote tool. It costs nothing, asks for nothing, and
-its conclusion argues against the upsell. That is the mechanic: an argument with
-a slider, not a calculator with a price at the bottom.
+On the home page three layers move at three speeds: a faint outline word
+behind each stage (slowest), the photograph sliding inside its fixed frame,
+and the words in front. The hero photograph drifts slower than the hero text.
+All of it is switched off under `prefers-reduced-motion`.
+
+## The fold toy
+
+Sits inside the Folding stage. "Try it: fold the steel": one button folds, a
+counter shows the layers (7, 14, 28 …), and one plain sentence says what is
+happening. Past about ten folds the layers are too thin to see and the pattern
+vanishes, which is why the shop stops at five. Layers are computed as 7 · 2ⁿ.
 
 ## Pages
 
 1. `index.html` — the line, then one blade from bar to edge in seven stages.
-2. `blades.html` — four models, each as a spec table with a drawn section.
+2. `blades.html` — four models, each with one line and a short spec list.
 3. `forge.html` — the shop, the two people, and how to tell a hamon from an etch.
-4. `commission.html` — a written specification you can copy or send. No backend,
+4. `commission.html` — pick knife, blade length, steel and handle; a short sheet you can copy or send. No backend,
    no cart: it composes a spec and hands it to your mail client.
 
 ## What this is not
