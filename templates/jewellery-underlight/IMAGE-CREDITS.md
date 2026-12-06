@@ -10,15 +10,16 @@ endorses the site. None of the Pexels pages carries an AI-generated label,
 and the original photographs show physical evidence of a real shoot (dust,
 a maker's stamp inside the band).
 
-The raw downloads are not in this repository. `tools/grade.py` and
-`tools/photos.py` rebuild every file below from the originals
-(`https://www.pexels.com/download/video/<id>/`, and the photo pages below).
+The raw downloads are not in this repository. The scripts in `tools/`
+(`relight.py`, `stones.py`, `bench.py`, `photos.py`, `crop.py`) rebuild every
+file below from the originals (`https://www.pexels.com/download/video/<id>/`,
+and the photo pages below).
 
 ## Footage — Kat IE (@kat-ie-2156765516), published 2025-10-19
 
 | Used as | Pexels ID | Pexels title | Source |
 |---|---|---|---|
-| `video/stones-*.mp4`, `img/stones-*` (the landing hero: two rings turning on a black mirror; colour kept, blacks set to black, loop crossfaded; `tools/stones.py`) | 34369898 | Elegant Diamond Rings Reflecting Light | https://www.pexels.com/video/elegant-diamond-rings-reflecting-light-34369898/ |
+| `video/stones-*.mp4`, `img/stones-*` (the landing's mirror scene, turned by the scroll: two rings on a black mirror; colour kept, blacks set to black; `tools/stones.py`) | 34369898 | Elegant Diamond Rings Reflecting Light | https://www.pexels.com/video/elegant-diamond-rings-reflecting-light-34369898/ |
 
 The Pexels page carries no AI, 3D or render label. Frame by frame at full
 size the claws hold their shape through the turn, hallmarks are stamped inside
@@ -26,14 +27,37 @@ both bands, and the colour flashes move with the facets: a real turntable
 shoot. The page calls them diamond rings; nothing on this site says they are
 Underlight's.
 
-## Footage — Hanna Pad (@anna-nekrashevich), uploaded 2021-06-27
-
-The stones in this footage are cut display stones, not diamonds. The copy
-never says otherwise.
+## Photograph — Evie Shaffer (@evie-shaffer-1259279), published 2020-08-01
 
 | Used as | Pexels ID | Pexels title | Source |
 |---|---|---|---|
-| `video/under-*.mp4`, `img/under-*` (the scene inside the shadow; 0.3–6.6 s, graded to the two page colours) | 8516639 | A Black and White Mockup of a Variety of Diamonds | https://www.pexels.com/video/a-black-and-white-mockup-of-a-variety-of-diamonds-8516639/ |
+| `img/relight-stone.*`, `img/relight-shade.*`, `img/relight-light.*` (the landing card) | 4997547 | Diamond On White Surface | https://www.pexels.com/photo/4997547/ |
+
+One photograph, split three ways by `tools/relight.py`. The card's uneven
+light is divided out (a smooth surface fitted to the empty card), so the
+card becomes one colour. Then: the stone alone, cut out along an ellipse
+fitted to its outline (`tools/stone_outline.py`); everything the stone makes
+darker than the card (its shadow, the blue in it, the dark side of the
+rainbow); everything it makes brighter (the star's tips, the bright side of
+the rainbow). On the card colour the three add back up to the photograph.
+On the page the two thrown layers are rotated and stretched about the
+stone's foot when the pointer moves. Nothing is painted or generated: every
+pixel comes from the photograph. The page carries no AI, 3D or render label;
+the card's dust and scratches and the star's facet edges are those of a real
+shot.
+
+## Footage — Tima Miroshnichenko, uploaded 2020-12-22
+
+| Used as | Pexels ID | Pexels title | Source |
+|---|---|---|---|
+| `video/bench-file-*.mp4`, `img/bench-file-*` (The Band, "made once, to your size": 4–14 s, cropped 3:2, loop crossfaded; `tools/bench.py`) | 6263163 | Jeweler Wroking on a Ring (sic) | https://www.pexels.com/video/jeweler-wroking-on-a-ring-6263163/ |
+| `video/bench-loupe-*.mp4`, `img/bench-loupe-*` (A viewing, beside "How a viewing works": 2.6–11.6 s, cropped 4:5, loop crossfaded; `tools/bench.py`) | 6263176 | Jeweler with a Magnifying Glass | https://www.pexels.com/video/jeweler-with-a-magnifying-glass-6263176/ |
+
+Neither page carries an AI, 3D or render label. The creator's profile says
+they also produce datasets for AI training; these clips are filmed footage
+(hands, file grain, focus breathing, sensor noise), uploaded in 2020. No face
+or brand is visible. The rings in them are not presented as Underlight's
+pieces; the copy beside them speaks of the bench, not of a named ring.
 
 ## Photographs — Jana Kukebal (@JanaKukebal), uploaded 2025-02-03
 
@@ -42,19 +66,19 @@ on every page.
 
 | Used as | Pexels ID | Pexels title | Source |
 |---|---|---|---|
-| `img/band-hero-*` (backdrop divided out so the ring sits on the page; maker's stamp inside the band removed by classical inpainting, no generative fill) | 30541170 | Elegant Diamond Ring on Minimalist Background | https://www.pexels.com/photo/elegant-diamond-ring-on-minimalist-background-30541170/ |
+| `img/band-full-*` (the whole photograph, cropped 4:5, `tools/crop.py`; maker's stamp inside the band removed by classical inpainting, no generative fill) | 30541170 | Elegant Diamond Ring on Minimalist Background | https://www.pexels.com/photo/elegant-diamond-ring-on-minimalist-background-30541170/ |
 | `img/blade-*` | 30541171 | Elegant Diamond and Gold Ring in Dramatic Light | https://www.pexels.com/photo/elegant-diamond-and-gold-ring-in-dramatic-light-30541171/ |
 | `img/streaks-*` | 30541174 | Elegant Gold and Diamond Ring Close-Up | https://www.pexels.com/photo/elegant-gold-and-diamond-ring-close-up-30541174/ |
 | `img/oval-*` | 30541178 | Elegant Gold and Diamond Ring on Display | https://www.pexels.com/photo/elegant-gold-and-diamond-ring-on-display-30541178/ |
 | `img/band-discs-*` | 30541184 | Elegant Diamond and Gold Ring on Abstract Background | https://www.pexels.com/photo/elegant-diamond-and-gold-ring-on-abstract-background-30541184/ |
 | `img/turn-floor-*` | 30541177 | Elegant Gold and Diamond Rings on Textured Surface | https://www.pexels.com/photo/elegant-gold-and-diamond-rings-on-textured-surface-30541177/ |
-| `img/turn-discs-*` | 30541186 | Luxury Diamond and Gold Rings on Reflective Surface | https://www.pexels.com/photo/luxury-diamond-and-gold-rings-on-reflective-surface-30541186/ |
 | `img/turn-upright-*` | 30541188 | Elegant Gold and Diamond Jewelry Rings | https://www.pexels.com/photo/elegant-gold-and-diamond-jewelry-rings-30541188/ |
 | `img/turn-satin-*` | 30541176 | Elegant Gold and Diamond Ring on Satin Surface | https://www.pexels.com/photo/elegant-gold-and-diamond-ring-on-satin-surface-30541176/ |
 
 ## Light
 
-The spectral flecks, caustic points and lamp pools are drawn live by
-`js/light.js` (WebGL2). They are light only: soft points and streaks placed
-around the real stones in the footage and photographs. No ring, stone or
-setting is drawn.
+The spectral flecks and caustic points over the landing's lamp table and the
+viewing room are drawn live by `js/light.js` (WebGL2), each clipped to its
+own photograph. They are light only: soft points and streaks placed around
+the real stones. No ring, stone or setting is drawn. On white the site draws
+nothing: the landing card's light is the photograph's own.

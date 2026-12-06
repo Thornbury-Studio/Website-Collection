@@ -38,6 +38,11 @@
     pos.x += (aim.x - pos.x) * 0.09;
     pos.y += (aim.y - pos.y) * 0.09;
     paint();
+    /* the ring only throws fire while the pool of light is on it */
+    if (window.Light && photo) {
+      var rr = ring(), far = Math.hypot(pos.x - rr.x, pos.y - rr.y) / Math.min(hero.clientWidth, hero.clientHeight);
+      if (far > 0.26) window.Light.douse(photo, 450); else if (far < 0.2) window.Light.ignite(photo, 900);
+    }
     if (!held && window.Light && !window.Light.lamp.moved) {
       /* the stones' fire follows the swaying lamp, which hangs above and to the left of its pool */
       var b = hero.getBoundingClientRect();

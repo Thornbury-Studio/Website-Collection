@@ -90,26 +90,37 @@ canvas.light {
 .link::after { content: ""; width: 2.4em; height: 1px; background: currentColor; transition: width 0.4s ease; }
 .link:hover::after { width: 3.6em; }
 
-/* ---- landing: the stones turning ------------------------------------------ */
-.page-home { background: var(--shadow); }
-.top--light { color: var(--on-shadow); }
+/* ---- landing: one stone on white card, and the light it throws ---------- */
+/* The card is one photograph split three ways (tools/relight.py): the stone,
+   what it makes darker than the card, what it makes brighter. On the card's
+   own colour the three rebuild the photograph exactly; the two thrown layers
+   turn about the stone's foot on the plane of the card when the lamp moves. */
 .hero {
-  position: relative; height: 100svh; min-height: 600px; max-height: 1200px;
-  overflow: hidden; isolation: isolate; background: var(--shadow); color: var(--on-shadow);
+  --card: #EDEEEB;
+  position: relative; height: 100svh; min-height: 620px; max-height: 1200px;
+  overflow: hidden; isolation: isolate; background: var(--card); color: var(--shadow);
 }
-/* screen: the footage's black becomes the page's slate, its light stays light */
-.hero__stones {
-  --s: min(108svh, 62vw);
-  position: absolute; width: var(--s); height: var(--s);
-  right: calc(var(--m) * 0.6); top: calc(50% - var(--s) * 0.5);
-  mix-blend-mode: screen;
+.relight {
+  --h: min(88svh, 1040px);
+  position: absolute; height: var(--h); width: calc(var(--h) * 0.5638);
+  left: 57%; top: calc(50% - var(--h) * 0.43);
 }
-.hero__still, .hero__film { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.hero__film { opacity: 0; transition: opacity 0.8s ease; }
-.hero.is-playing .hero__film { opacity: 1; }
-.hero__head { position: absolute; z-index: 2; left: var(--m); top: clamp(120px, 24vh, 240px); max-width: 6.4em; }
+.relight img { position: absolute; max-width: none; }
+.relight__shade, .relight__light {
+  left: 8.905%; top: 25.77%; width: 91.09%; height: 74.23%;
+  transform-origin: 36% 2.6%;
+  transform: scaleY(0.7) rotate(var(--rot, 0deg)) scaleY(calc(var(--len, 1) / 0.7));
+}
+.relight__shade { mix-blend-mode: multiply; }
+.relight__light { mix-blend-mode: plus-lighter; opacity: var(--glint, 0.125); }
+.relight__stone { left: 0; top: 0; width: 71.89%; height: 29.04%; }
+.hero__head { position: absolute; z-index: 2; left: var(--m); top: clamp(132px, 27vh, 260px); max-width: 6.4em; }
 .hero__foot { position: absolute; z-index: 2; left: var(--m); bottom: clamp(28px, 7vh, 72px); }
-.hero__foot p { max-width: 21em; font-size: 1rem; line-height: 1.55; color: var(--on-shadow-2); }
+.hero__foot p { max-width: 21em; font-size: 1rem; line-height: 1.55; color: var(--ink-2); }
+.hero__hint {
+  position: absolute; z-index: 2; right: var(--m); bottom: clamp(28px, 7vh, 72px);
+  font: italic 300 1rem/1.4 var(--serif); color: var(--ink-2);
+}
 .tilt {
   appearance: none; border: 0; background: transparent; color: inherit;
   min-height: 44px; padding: 0; border-radius: 0;
@@ -118,43 +129,35 @@ canvas.light {
 }
 .tilt[hidden] { display: none; }
 
-/* ---- landing: under the stone (sticky scene) ---------------------------- */
-.under {
-  position: relative; height: 330vh; background: var(--shadow); color: var(--on-shadow);
-  clip-path: polygon(0 16vh, 100% 0, 100% 100%, 0 100%);
+/* ---- landing: under it (sticky scene, the scroll turns the rings) ------- */
+.under { position: relative; height: 320vh; background: var(--shadow); color: var(--on-shadow); }
+.under__stage { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; background: var(--shadow); }
+/* screen: the footage's black becomes the page's slate, its light stays light */
+.under__film-wrap {
+  --s: min(100vh, 58vw);
+  position: absolute; width: var(--s); height: var(--s);
+  right: clamp(0px, 4vw, 72px); top: calc(50% - var(--s) * 0.5);
+  mix-blend-mode: screen;
 }
-.under__stage { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; }
-.under__film, .under__still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.under__still { z-index: 0; }
-.under__film { z-index: 1; opacity: 0; transition: opacity 0.4s ease; }
+.under__still, .under__film { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.under__film { opacity: 0; transition: opacity 0.4s ease; }
 .under.is-rolling .under__film { opacity: 1; }
-.under__shade {
-  position: absolute; inset: 0; z-index: 2; pointer-events: none;
-  background: linear-gradient(100deg, var(--shadow) 0%, rgba(28, 34, 48, 0.92) 36%, rgba(28, 34, 48, 0) 66%);
-  opacity: var(--shade, 0.9);
-}
-
 .under__copy {
   position: absolute; z-index: 3; left: var(--m); top: 50%; transform: translateY(-50%);
-  width: min(30em, 44vw);
+  width: min(30em, 36vw);
 }
 .beat { position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 100%; }
 .beat + .beat { opacity: 0; }
 .beat p { margin-top: 1.1em; color: var(--on-shadow); max-width: 26em; }
 
-/* ---- landing: why it throws light (inside the shadow) -------------------- */
-.optics {
-  position: relative; z-index: 1; background: var(--shadow); color: var(--on-shadow);
-  padding: calc(clamp(96px, 16vh, 168px) + 18vh) var(--m) clamp(120px, 20vh, 200px);
-  margin-top: -18vh; clip-path: polygon(0 18vh, 100% 0, 100% 100%, 0 100%);
-}
-.optics__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: 64px; }
-.optics__grid > h2 { grid-column: 1 / span 6; grid-row: 1; }
+/* ---- landing: why it throws light ------------------------------------------ */
+.optics { position: relative; background: var(--paper); color: var(--shadow); padding: clamp(112px, 18vh, 184px) var(--m) clamp(40px, 6vh, 72px); }
+.optics__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: 40px; }
+.optics__grid > h2 { grid-column: 1 / span 5; grid-row: 1; }
 .optics__grid > .optics__text { grid-column: 7 / span 5; grid-row: 1; padding-top: 0.6em; }
 .optics__text p + p { margin-top: 1.2em; }
-.optics__text p { color: var(--on-shadow-2); }
-.optics__text strong { font-weight: 300; color: var(--on-shadow); }
 .num { font-feature-settings: "lnum", "tnum"; white-space: nowrap; }
+.optics + .pieces { padding-top: clamp(64px, 10vh, 112px); }
 
 /* ---- landing: the pieces ------------------------------------------------- */
 .pieces { position: relative; padding: clamp(112px, 18vh, 184px) var(--m) clamp(96px, 14vh, 160px); background: var(--paper); }
@@ -208,16 +211,11 @@ canvas.light {
   position: relative; height: 100svh; min-height: 600px; max-height: 1200px;
   overflow: hidden; isolation: isolate; background: var(--paper);
 }
-.bh__img {
-  --w: min(124vh, 112vw);
-  position: absolute; width: var(--w); height: var(--w);
-  left: calc(66% - var(--w) * 0.48); top: calc(52% - var(--w) * 0.46);
-  mix-blend-mode: multiply;
-}
-.bh__img img { width: 100%; height: 100%; }
+.bh__photo { position: absolute; top: 0; right: 0; bottom: 0; width: min(52vw, 80svh); }
+.bh__photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; }
 .bh__copy {
   position: absolute; z-index: 2; left: var(--m); top: 50%; transform: translateY(-42%);
-  max-width: min(27rem, 36vw);
+  max-width: min(27rem, 38vw);
 }
 .bh__copy .lede { margin-top: 0.9em; }
 .bh__copy .link { margin-top: 1.4em; }
@@ -243,8 +241,13 @@ canvas.light {
 .shot.is-on figcaption { opacity: 1; }
 .is-scrubbed .shot + .shot picture {
   --a: -30%;
-  -webkit-mask-image: linear-gradient(105deg, #000 calc(var(--a) - 22%), transparent var(--a));
-  mask-image: linear-gradient(105deg, #000 calc(var(--a) - 22%), transparent var(--a));
+  -webkit-mask-image: linear-gradient(105deg, #000 calc(var(--a) - 3%), transparent var(--a));
+  mask-image: linear-gradient(105deg, #000 calc(var(--a) - 3%), transparent var(--a));
+}
+/* the edge of the sweep catches the light, like the rim of a moving lamp's beam */
+.is-scrubbed .shot + .shot picture::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
+  background: linear-gradient(105deg, transparent calc(var(--a) - 9%), rgba(255, 250, 240, 0.5) calc(var(--a) - 1.5%), transparent var(--a));
 }
 /* reduced motion and no script: the three lights side by side */
 .lights.is-static, .lights:not(.is-scrubbed) { height: auto; }
@@ -266,7 +269,7 @@ canvas.light {
 .size__grid > .size__img { grid-column: 1 / span 6; grid-row: 1 / span 2; }
 .size__grid > h2 { grid-column: 8 / span 5; grid-row: 1; padding-top: 0.4em; }
 .size__grid > .size__text { grid-column: 8 / span 4; grid-row: 2; }
-.size__img img { width: 100%; height: auto; }
+.size__img { aspect-ratio: 3 / 2; }
 .size__text p + p { margin-top: 1.1em; }
 
 /* ---- enquiry --------------------------------------------------------------- */
@@ -274,6 +277,13 @@ canvas.light {
 .ask__inner { max-width: 40em; }
 .ask .lede { margin-top: 1em; }
 .ask__actions { margin-top: 2.2em; display: flex; flex-wrap: wrap; align-items: center; gap: 18px 36px; }
+.ask--card { background: #EDEEEB; color: var(--shadow); }
+
+/* ---- quiet loops of real footage (poster first, film over it) ------------ */
+.loop { position: relative; overflow: hidden; }
+.loop img, .loop video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.loop video { position: absolute; inset: 0; opacity: 0; transition: opacity 0.6s ease; }
+.loop.is-playing video { opacity: 1; }
 
 /* ---- a viewing: the dark room and the lamp ------------------------------- */
 body.is-dark { background: var(--shadow); }
@@ -302,8 +312,9 @@ body.is-dark { background: var(--shadow); }
 .how { background: var(--paper); color: var(--shadow); padding: clamp(112px, 18vh, 184px) var(--m); }
 .how__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: 48px; align-items: start; }
 .how__grid > h2 { grid-column: 1 / span 5; grid-row: 1; }
-.how__grid > .how__text { grid-column: 7 / span 5; grid-row: 1; padding-top: 0.5em; }
-.how__grid > .how__note { grid-column: 7 / span 4; grid-row: 2; }
+.how__grid > .how__text { grid-column: 7 / span 5; grid-row: 1 / span 2; padding-top: 0.5em; }
+.how__grid > .how__note { grid-column: 7 / span 4; grid-row: 3; }
+.how__grid > .how__film { grid-column: 1 / span 4; grid-row: 2 / span 2; align-self: start; aspect-ratio: 4 / 5; }
 .how__text p + p { margin-top: 1.15em; }
 .how__note { border-top: 1px solid rgba(79, 86, 102, 0.35); padding-top: 22px; }
 .how__note p { font-style: italic; color: var(--ink-2); max-width: 26em; }
@@ -316,20 +327,27 @@ body.is-dark { background: var(--shadow); }
   body { font-size: 1.0625rem; }
   .nav { gap: 18px; }
   .nav a { letter-spacing: 0.14em; }
-  .hero__stones { --s: 108vw; right: auto; left: -4vw; top: calc(50% - var(--s) * 0.42); }
-  .hero__head { top: 100px; max-width: 8.6em; }
-  .hero__foot { right: var(--m); }
+  .hero { height: auto; min-height: 100svh; max-height: none; display: flex; flex-direction: column; padding: 100px var(--m) 28px; }
+  .hero__head, .hero__foot, .hero__hint { position: static; }
+  .hero__head { max-width: 8.6em; }
+  .hero__foot { margin-top: 14px; }
   .hero__foot p { font-size: 0.9375rem; max-width: 19em; }
-  .under__copy { width: auto; right: var(--m); top: auto; bottom: 0; height: 58%; transform: none; }
-  .under__shade { background: linear-gradient(0deg, var(--shadow) 0%, rgba(28, 34, 48, 0.95) 52%, rgba(28, 34, 48, 0) 86%); }
-  .beat { top: 0; transform: none; }
+  .relight { --cw: min(70vw, 330px); position: relative; left: auto; top: auto; flex: none; width: var(--cw); height: calc(var(--cw) / 0.5638); margin: 30px 0 0 calc(50% - var(--cw) * 0.3585); }
+  .hero__hint { margin-top: 8px; text-align: center; font-size: 0.9375rem; }
+  .under__stage { --ft: max(48px, calc(50% - 50vw - 120px)); }
+  .under__film-wrap { --s: 100vw; right: 0; top: var(--ft); }
+  .under__copy { width: auto; right: var(--m); top: calc(var(--ft) + 100vw); bottom: 0; transform: none; }
+  .beat { top: 12px; transform: none; }
+  .beat .h2 { font-size: 2.1rem; }
+  .beat .lede { font-size: 1.0625rem; }
   .optics__grid > h2 { grid-column: 1 / -1; grid-row: 1; }
   .optics__grid > .optics__text { grid-column: 1 / -1; grid-row: 2; }
   .pieces__grid > h2 { grid-column: 1 / -1; grid-row: 1; }
   .pieces__grid > .piece--band { grid-column: 1 / -1; grid-row: 2; }
   .pieces__grid > .piece--oval { grid-column: 3 / -1; grid-row: 3; margin-top: 24px; }
-  .bh__img { --w: 150vw; left: calc(50% - var(--w) * 0.48); top: calc(38% - var(--w) * 0.46); }
-  .bh__copy { top: auto; bottom: clamp(28px, 6vh, 56px); right: var(--m); transform: none; max-width: none; }
+  .bh { height: auto; min-height: 0; max-height: none; }
+  .bh__photo { position: relative; width: 100%; height: auto; aspect-ratio: 4 / 5; }
+  .bh__copy { position: relative; left: auto; top: auto; transform: none; max-width: none; padding: 32px var(--m) 56px; }
   .lights__stage { grid-template-columns: minmax(0, 1fr); align-content: center; row-gap: 22px; padding-top: 72px; }
   .lights__copy { grid-column: 1; grid-row: 1; }
   .lights__copy .h2 { font-size: 1.85rem; }
@@ -342,7 +360,9 @@ body.is-dark { background: var(--shadow); }
   .vh__copy { right: var(--m); max-width: none; bottom: clamp(28px, 6vh, 56px); }
   .how__grid > h2 { grid-column: 1 / -1; grid-row: 1; }
   .how__grid > .how__text { grid-column: 1 / -1; grid-row: 2; padding-top: 0; }
-  .how__grid > .how__note { grid-column: 1 / -1; grid-row: 3; }
+  .how__grid { row-gap: 36px; }
+  .how__grid > .how__note { grid-column: 1 / -1; grid-row: 4; }
+  .how__grid > .how__film { grid-column: 1 / -1; grid-row: 3; margin-top: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -352,6 +372,7 @@ body.is-dark { background: var(--shadow); }
 
 /* ---- reduced motion: the shadow scene as one settled frame ---------------- */
 .under.is-static { height: auto; }
-.under.is-static .under__stage { position: relative; height: 100vh; min-height: 640px; }
+.under.is-static .under__stage { position: relative; height: auto; min-height: 100vh; }
+.under.is-static .under__copy { position: relative; top: auto; transform: none; padding: clamp(96px, 16vh, 160px) 0; }
 .under.is-static .beat { position: static; transform: none; opacity: 1; }
 .under.is-static .beat + .beat { margin-top: 1.4em; }

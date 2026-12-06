@@ -49,5 +49,32 @@
     }
   }
 
+  /* Quiet loops: the footage loads when it is near, plays while it is seen,
+     and stays a still for reduced motion or when data is being saved. */
+  var saveData = !!(navigator.connection && navigator.connection.saveData);
+  var loops = document.querySelectorAll('[data-loop]');
+  if (loops.length && !reduced && !saveData && 'IntersectionObserver' in window) {
+    var small = window.innerWidth <= 760;
+    var near = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        var v = e.target.querySelector('video');
+        v.src = v.getAttribute(small && v.hasAttribute('data-src-small') ? 'data-src-small' : 'data-src');
+        v.preload = 'auto';
+        v.addEventListener('playing', function () { e.target.classList.add('is-playing'); }, { once: true });
+        near.unobserve(e.target);
+        seen.observe(e.target);
+      });
+    }, { rootMargin: '60% 0px' });
+    var seen = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        var v = e.target.querySelector('video');
+        if (e.isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+        else v.pause();
+      });
+    }, { threshold: 0.15 });
+    loops.forEach(function (l) { near.observe(l); });
+  }
+
   root.classList.add('ready');
 })();

@@ -130,7 +130,7 @@
       if (ea > s.aspect) { var nh = bw / s.aspect; by -= (nh - bh) / 2; bh = nh; }
       else { var nw = bh * s.aspect; bx -= (nw - bw) / 2; bw = nw; }
     }
-    return { x: bx + s.fx * bw, y: by + s.fy * bh, r: s.r * bw, top: b.top, bottom: b.bottom };
+    return { x: bx + s.fx * bw, y: by + s.fy * bh, r: s.r * bw, top: b.top, bottom: b.bottom, left: b.left, right: b.right };
   }
 
   /* --- visibility: render only while a stone is on screen -------------- */
@@ -291,11 +291,17 @@
     var lx = lamp.x + drift * Math.sin(clock * 0.37) * W * 0.012;
     var ly = lamp.y + drift * Math.cos(clock * 0.29) * H * 0.012;
     var diag = Math.hypot(W, H);
+    /* each stone's light stays inside its own photograph */
+    gl.enable(gl.SCISSOR_TEST);
     for (var i = 0; i < sources.length; i++) {
       var s = sources[i];
       if (!onScreen.has(s.el) || s.ignite <= 0.001) continue;
       var p = place(s);
       if (p.bottom < -H * 0.2 || p.top > H * 1.2) continue;
+      var x0 = Math.max(0, Math.floor(p.left * dpr)), x1 = Math.min(canvas.width, Math.ceil(p.right * dpr));
+      var y0 = Math.max(0, Math.floor((H - p.bottom) * dpr)), y1 = Math.min(canvas.height, Math.ceil((H - p.top) * dpr));
+      if (x1 <= x0 || y1 <= y0) continue;
+      gl.scissor(x0, y0, x1 - x0, y1 - y0);
       var fan = Math.atan2(p.y - ly, p.x - lx);
       var near = 1 - Math.min(1, Math.hypot(p.x - lx, p.y - ly) / diag);
       gl.uniform2f(loc.uCenter, p.x * dpr, p.y * dpr);
@@ -310,6 +316,7 @@
       gl.bindVertexArray(s.vao);
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, s.n);
     }
+    gl.disable(gl.SCISSOR_TEST);
     gl.bindVertexArray(null);
   }
 

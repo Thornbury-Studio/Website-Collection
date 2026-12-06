@@ -21,7 +21,7 @@
 <meta property="og:image" content="https://templates.thornburystudio.com/templates/jewellery-underlight/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Two diamond rings turning on a black mirror, beside the line Jewellery cut for the light it throws.">
+<meta property="og:image:alt" content="A round cut stone on white card, its shadow holding a star of light and a rainbow running from it, beside the line Jewellery cut for the light it throws.">
 <meta property="og:locale" content="en_SG">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="The Band — Underlight">
@@ -33,7 +33,6 @@
 </head>
 <body class="page-band">
 <a class="skip" href="#main">Skip to content</a>
-<canvas class="light" aria-hidden="true"></canvas>
 
 <header class="top">
   <a class="mark" href="index.html" aria-label="Underlight, home">UNDERLIGHT</a>
@@ -46,13 +45,12 @@
 <main id="main">
 
   <section class="bh" aria-labelledby="bh-h">
-    <div class="bh__img">
+    <div class="bh__photo">
       <picture>
-        <source type="image/avif" srcset="img/band-hero-760.avif 760w, img/band-hero-1200.avif 1200w, img/band-hero-1800.avif 1800w" sizes="(max-width: 760px) 150vw, 124vh">
-        <img src="img/band-hero-1200.webp" srcset="img/band-hero-760.webp 760w, img/band-hero-1200.webp 1200w, img/band-hero-1800.webp 1800w" sizes="(max-width: 760px) 150vw, 124vh"
-          alt="A gold band set all the way round with square-cut stones, tipped on its edge on white paper, its shadow falling to the right."
-          width="1800" height="1800" fetchpriority="high" decoding="async"
-          data-stone="0.40,0.365,0.085;0.472,0.415,0.085;0.528,0.482,0.085;0.55,0.537,0.085" data-n="56" data-flat="0.55" data-aspect="1" data-lit="auto">
+        <source type="image/avif" srcset="img/band-full-760.avif 760w, img/band-full-1200.avif 1200w, img/band-full-1800.avif 1800w" sizes="(max-width: 760px) 100vw, min(52vw, 80svh)">
+        <img src="img/band-full-1200.webp" srcset="img/band-full-760.webp 760w, img/band-full-1200.webp 1200w, img/band-full-1800.webp 1800w" sizes="(max-width: 760px) 100vw, min(52vw, 80svh)"
+          alt="A gold band set all the way round with square-cut stones, standing on a white ledge in hard light, its shadow falling to the right."
+          width="1200" height="1500" fetchpriority="high" decoding="async">
       </picture>
     </div>
     <div class="bh__copy">
@@ -73,8 +71,7 @@
           <picture>
             <source type="image/avif" srcset="img/turn-floor-760.avif 760w, img/turn-floor-1200.avif 1200w" sizes="(max-width: 760px) 70vw, 52vh">
             <img src="img/turn-floor-760.webp" srcset="img/turn-floor-760.webp 760w, img/turn-floor-1200.webp 1200w" sizes="(max-width: 760px) 70vw, 52vh"
-              alt="The band standing on a pale floor in low window light, beside the oval ring." width="760" height="1138" loading="lazy" decoding="async"
-              data-stone="0.375,0.47,0.11;0.53,0.55,0.05" data-mode="shadow" data-n="64" data-flat="0.5" data-aspect="0.6678">
+              alt="The band standing on a pale floor in low window light, beside the oval ring." width="760" height="1138" loading="lazy" decoding="async">
           </picture>
           <figcaption>Window light, low across a&nbsp;floor.</figcaption>
         </figure>
@@ -82,8 +79,7 @@
           <picture>
             <source type="image/avif" srcset="img/turn-upright-760.avif 760w, img/turn-upright-1200.avif 1200w" sizes="(max-width: 760px) 70vw, 52vh">
             <img src="img/turn-upright-760.webp" srcset="img/turn-upright-760.webp 760w, img/turn-upright-1200.webp 1200w" sizes="(max-width: 760px) 70vw, 52vh"
-              alt="The band standing upright between curved white shapes, the oval ring in front of it." width="760" height="1138" loading="lazy" decoding="async"
-              data-stone="0.575,0.46,0.07;0.53,0.59,0.05" data-n="56" data-flat="0.5" data-aspect="0.6678">
+              alt="The band standing upright between curved white shapes, the oval ring in front of it." width="760" height="1138" loading="lazy" decoding="async">
           </picture>
           <figcaption>Soft light, bounced off white&nbsp;card.</figcaption>
         </figure>
@@ -91,8 +87,7 @@
           <picture>
             <source type="image/avif" srcset="img/turn-satin-760.avif 760w, img/turn-satin-1200.avif 1200w" sizes="(max-width: 760px) 70vw, 52vh">
             <img src="img/turn-satin-760.webp" srcset="img/turn-satin-760.webp 760w, img/turn-satin-1200.webp 1200w" sizes="(max-width: 760px) 70vw, 52vh"
-              alt="The band lying against the oval ring on grey cloth, in light broken into ripples." width="760" height="1138" loading="lazy" decoding="async"
-              data-stone="0.46,0.486,0.09;0.53,0.536,0.05" data-mode="shadow" data-n="64" data-flat="0.5" data-aspect="0.6678">
+              alt="The band lying against the oval ring on grey cloth, in light broken into ripples." width="760" height="1138" loading="lazy" decoding="async">
           </picture>
           <figcaption>Light broken up into&nbsp;ripples.</figcaption>
         </figure>
@@ -102,14 +97,15 @@
 
   <section class="size" aria-labelledby="size-h">
     <div class="size__grid">
-      <div class="size__img rise">
+      <figure class="size__img loop rise" data-loop>
         <picture>
-          <source type="image/avif" srcset="img/turn-discs-760.avif 760w, img/turn-discs-1200.avif 1200w" sizes="(max-width: 760px) 92vw, 50vw">
-          <img src="img/turn-discs-760.webp" srcset="img/turn-discs-760.webp 760w, img/turn-discs-1200.webp 1200w" sizes="(max-width: 760px) 92vw, 50vw"
-            alt="The band and the oval ring on a mirror, in front of two white discs." width="760" height="507" loading="lazy" decoding="async"
-            data-stone="0.405,0.52,0.065;0.55,0.62,0.03" data-n="34" data-flat="0.45" data-aspect="1.499" data-lit="auto">
+          <source media="(max-width: 760px)" srcset="img/bench-file-768.avif" type="image/avif">
+          <source media="(max-width: 760px)" srcset="img/bench-file-768.webp" type="image/webp">
+          <source srcset="img/bench-file-1280.avif" type="image/avif">
+          <img src="img/bench-file-1280.webp" alt="At the bench: a file smoothing the edge of a gold ring held between the fingers." width="1280" height="854" loading="lazy" decoding="async">
         </picture>
-      </div>
+        <video muted playsinline loop preload="none" aria-hidden="true" tabindex="-1" data-src="video/bench-file-1280.mp4" data-src-small="video/bench-file-768.mp4"></video>
+      </figure>
       <h2 class="h2 rise" id="size-h">Made once, to your&nbsp;size</h2>
       <div class="size__text">
         <p class="rise">A band set all the way round can&rsquo;t be made bigger or smaller later. There is no plain gold left to cut or stretch. So we measure your finger at the viewing, and make it once.</p>
@@ -118,7 +114,7 @@
     </div>
   </section>
 
-  <section class="ask on-shadow" id="ask" aria-labelledby="ask-h">
+  <section class="ask ask--card" id="ask" aria-labelledby="ask-h">
     <div class="ask__inner">
       <h2 class="h2 rise" id="ask-h">See it under the lamp</h2>
       <p class="lede rise">Write to us and we will find an hour for a viewing. If you have a ring that fits the finger you have in mind, bring it; it helps.</p>
@@ -149,7 +145,6 @@
 <script src="vendor/gsap.min.js" defer></script>
 <script src="vendor/ScrollTrigger.min.js" defer></script>
 <script src="vendor/lenis.min.js" defer></script>
-<script src="js/light.js" defer></script>
 <script src="js/site.js" defer></script>
 <script src="js/band.js" defer></script>
 </body>

@@ -4,16 +4,16 @@ This project inherits C:\School\Personal\Company\DESIGN-SYSTEM\DARK.md. Below ar
 
 ## Overview & Identity
 
-**Concept, in one sentence.** Underlight is a Singapore jewellery house that cuts stones for the light they throw onto whatever lies under them, and on this site the thing under the stone is the visitor's own screen.
+**Concept, in one sentence.** Underlight is a Singapore jewellery house that cuts stones for the light they throw onto whatever lies under them, and on this site the visitor holds the lamp.
 
 **The physics it rests on (all true).** A cut transparent stone bends the light that passes through it. Under the stone, inside its shadow, that bent light gathers into small bright shapes (opticians call them caustics), and because each colour bends by a different amount, some of it arrives split into spectral flecks (jewellers call this fire). The light a stone throws only shows where there is shadow for it to land in.
 
 **The unstated need behind "a masterpiece to get people looking".** A still photograph cannot sparkle. Sparkle only exists while the light or the eye is moving, so every jeweller online is reduced to the same dead, white, glossy picture. What makes a stranger stop scrolling is light that moves on their own screen because they moved. And the deeper need: nobody can judge a stone through a screen, so the house's honest answer is not a cart but a private viewing under one lamp. The site sells the viewing.
 
 **How the concept carries every page.**
-- Landing (`index.html`): real diamonds turning slowly on a black mirror, the fire in the stones caught in camera. The footage's black is screened into the page's slate, so the stones sit in the page. Move a pointer across them and they turn with your hand; let go and they carry on. Scrolling then walks you into a stone's shadow, where the light it throws gathers into caustics.
-- Product (`band.html`): one real ring, The Band, lying on the page with its real shadow. The pointer is the lamp; moving it walks the fire round the stones. Scroll then shows the same band under three other lights, each new photograph sweeping in across the last the way a lamp moves across a table, and the reason a band set all the way round always has a stone facing the light.
-- Third page (`viewing.html`): the private viewing. A dark room and one lamp; the pointer (or a finger) is the lamp, and the room is lit only where its pool falls. Left alone, the lamp sways slowly over the ring. How a viewing works is told as prose, not numbered steps. The enquiry is a plain `mailto:` link.
+- Landing (`index.html`): one real photograph of a round stone on white card, its shadow holding a star of caustic light and a rainbow running out of it. The photograph is split into the stone and the light it throws (`tools/relight.py`: the card is flat-fielded, then whatever is darker than the card and whatever is brighter become two layers). The pointer is the lamp: the shadow, the star and the rainbow swing round the stone on the plane of the card, longer when the lamp is further off; left alone they drift like a hand-held lamp. Scrolling then turns two real rings on a black mirror (the footage's black screened into the slate), showing the stones' undersides in the mirror.
+- Product (`band.html`): The Band in one full, real photograph (hard light, white ledges), never cut out. Scroll then shows the same band under three other lights, each new photograph sweeping in across the last the way a lamp moves across a table, and the reason a band set all the way round always has a stone facing the light. Then a playing loop of real bench footage beside "made once, to your size".
+- Third page (`viewing.html`): the private viewing. A dark room and one lamp; the pointer (or a finger) is the lamp, and the room is lit only where its pool falls. Left alone, the lamp sways slowly over the ring. The ring only throws fire while the pool of light is on it. How a viewing works is told as prose, not numbered steps, beside a playing loop of a loupe held to a ring. The enquiry is a plain `mailto:` link.
 
 **What it must never become.** A shop. No cart, no prices invented on the page, no counters, no numbered steps, no feature grid. The light effects are the decoration; nothing else is.
 
@@ -24,12 +24,13 @@ One prime colour: **Shadow** — the cool slate of a shadow on white paper. Ever
 | Token | Value | Use |
 |---|---|---|
 | `--paper` | `#F6F6F3` | Page white. Kept just under pure white so thrown light can read brighter than the page. |
+| card | `#EDEEEB` | The landing hero's white card and the band page's enquiry. A touch below paper so the rainbow and the star's tips, which are brighter than the card, still have room to be brighter. |
 | `--shadow` | `#1C2230` | The prime colour. Type on paper, and the only colour allowed in large areas besides white (the shadow band, the viewing room). |
 | `--ink-2` | `#4F5666` | Secondary type on paper. |
 | `--on-shadow` | `#F6F6F3` | Type inside shadow. |
 | `--on-shadow-2` | `#A9B0BF` | Secondary type inside shadow. |
 
-Spectral colour exists only as light drawn by the WebGL layer (red through violet, never a flat fill, never a gradient background). Gold and stone colour come only from the photographs.
+Spectral colour exists only as light: in the photographs, and drawn by the WebGL layer over dark photographs (never a flat fill, never a gradient background). Gold and stone colour come only from the photographs.
 
 **Contrast (WCAG 2.x, computed).** `--shadow` on `--paper` 14.68:1. `--ink-2` on `--paper` 6.79:1. `--on-shadow` on `--shadow` 14.68:1. `--on-shadow-2` on `--shadow` 7.31:1. Text set over video or photographs sits on a plate graded to page white or to shadow, never on raw footage.
 
@@ -52,16 +53,16 @@ Spectral colour exists only as light drawn by the WebGL layer (red through viole
 There are no drop shadows, cards or glass. Depth comes from three layers only:
 1. The page (paper or shadow).
 2. Real footage or photographs, graded so their backdrop is exactly the page colour and they sit in the page rather than on it.
-3. The light layer: one fixed, full-viewport WebGL2 canvas, `pointer-events: none`, drawing thrown light above everything. On paper it draws soft spectral flecks; inside shadow the same flecks glow and caustics appear.
+3. The light layer: one fixed, full-viewport WebGL2 canvas, `pointer-events: none`, drawing thrown light over dark photographs only (the landing's lamp table and the viewing room). Each stone's light is clipped to its own photograph. It is never drawn on white: on white, the landing hero's light is the real light in the photograph.
 
 ## Components & States
 
 - **Wordmark**: UNDERLIGHT in Instrument Sans, 0.32em tracking. Top left, links home.
 - **Nav**: two text links (The Band, A viewing); the wordmark is the way home. Current page underlined with a 1 px rule. Focus: 2 px outline in the current text colour, offset 4 px.
-- **Tilt button** (phones whose browser asks permission for motion, i.e. iOS Safari): a text button "Tilt to move the light" on the landing and viewing heroes. Elsewhere tilt is used without asking; without it the lamp follows the last touch and drifts slowly on its own.
+- **Tilt button** (phones whose browser asks permission for motion, i.e. iOS Safari): a text button "Tilt to move the light" on the viewing hero. On the landing card a finger dragged across the card is the lamp, and tilt is used where the browser allows it without asking; left alone the lamp drifts slowly on its own.
 - **Enquiry**: `mailto:` links with a prefilled subject (and on the band and viewing pages a short prefilled body). No forms, no backend. One outlined button per page, the rest are text links.
 - **Touch targets**: at least 44 × 44 px.
-- **Reduced motion**: no video playback (landed frames are shown as stills), no Lenis, no scroll-scrubbing, no sticky scenes. The shadow scene shows its settled frame with both lines of copy; the band's three lights sit side by side; the viewing lamp stays still on the ring. The light layer draws one still scatter of fire per stone so the story still reads.
+- **Reduced motion**: no video playback (landed frames are shown as stills), no Lenis, no scroll-scrubbing, no sticky scenes. The landing card shows the photograph as taken (the pointer may still move the lamp, nothing moves on its own); the mirror scene shows its first frame with both lines of copy; the bench loops stay posters; the band's three lights sit side by side; the viewing lamp stays still on the ring. The light layer draws one still scatter of fire per stone so the story still reads.
 
 ## Do's and Don'ts
 

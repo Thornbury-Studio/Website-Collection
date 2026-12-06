@@ -1,113 +1,124 @@
-/* Landing: real stones turning under one light; move across them and they turn
-   with your hand. Then the scroll walks you into a stone's shadow. */
+/* Landing: one stone on white card; the pointer is the lamp, and the stone's
+   shadow, its star and its rainbow swing round it the way a lamp would swing
+   them. Then the scroll turns two rings on a black mirror. */
 (function () {
   'use strict';
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var coarse = window.matchMedia('(pointer: coarse)').matches;
   var portrait = window.innerHeight > window.innerWidth * 1.1 && window.innerWidth <= 900;
   var conn = navigator.connection || {};
   var saveData = !!conn.saveData;
-  var Light = window.Light || { ignite: function () {}, douse: function () {}, rescan: function () {} };
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 
-  /* where the stones sit in the shadow scene, for this screen's crop */
-  var under = document.getElementById('under');
-  var stage = under.querySelector('.under__stage');
-  stage.setAttribute('data-stone', stage.getAttribute(portrait ? 'data-tall' : 'data-wide'));
-  stage.setAttribute('data-aspect', portrait ? '0.5625' : '1.7778');
-  Light.rescan();
-
-  /* --- the stones ------------------------------------------------------ */
+  /* --- the card ------------------------------------------------------- */
   var hero = document.getElementById('hero');
-  var film = hero.querySelector('.hero__film');
-  var TURN = [0.2, 6.6];                 // seconds of the clip in which the stones turn one way
-  var FPS = 30;
+  var card = hero.querySelector('.relight');
+  var hint = hero.querySelector('.hero__hint');
+  var MAX = 30;                     // the light swings this far either way, in degrees
+  var GLINT = 0.125;                // the bright layer is stored 8x, shown at 1/8
+  var STONE = [0.3585, 0.1449];     // the stone's centre, as a share of the card box
+  var s = { rot: reduced ? 0 : -24, len: reduced ? 1 : 1.12, aimRot: 0, aimLen: 1, glint: GLINT };
+  var lastHand = -1e9, born = performance.now(), raf = 0, prev = 0, onScreen = true;
 
-  if (!reduced && !saveData) {
-    var start = function () {
-      film.preload = 'auto';
-      film.src = window.innerWidth <= 760 ? 'video/stones-720.mp4' : 'video/stones-1080.mp4';
-      film.addEventListener('playing', function () { hero.classList.add('is-playing'); }, { once: true });
-      var p = film.play();
-      if (p && p.catch) p.catch(function () { /* the still stays */ });
-    };
-    /* after first paint: the still is already there, the film follows */
-    requestAnimationFrame(function () { requestAnimationFrame(function () { window.setTimeout(start, 250); }); });
+  if (coarse && hint) hint.innerHTML = 'Drag across the card. Your finger is the&nbsp;lamp.';
 
-    /* a hand moving across the stones turns them; let go and they carry on */
-    if (fine) {
-      var aim = -1, shown = -1, idle = 0, raf = 0;
-      var step = function () {
-        raf = 0;
-        if (aim < 0 || film.readyState < 2) return;
-        if (shown < 0) shown = film.currentTime;
-        shown += (aim - shown) * 0.16;
-        var want = Math.round(shown * FPS) / FPS + 0.001;
-        if (!film.seeking && Math.abs(film.currentTime - want) > 0.5 / FPS) film.currentTime = want;
-        if (Math.abs(aim - shown) > 0.004) raf = requestAnimationFrame(step);
-      };
-      hero.addEventListener('pointermove', function (e) {
-        if (film.readyState < 2) return;
-        var b = hero.getBoundingClientRect();
-        var f = Math.min(1, Math.max(0, (e.clientX - b.left) / b.width));
-        aim = TURN[0] + f * (TURN[1] - TURN[0]);
-        if (!film.paused) { film.pause(); shown = film.currentTime; }
-        window.clearTimeout(idle);
-        idle = window.setTimeout(function () { aim = -1; shown = -1; film.play().catch(function () {}); }, 1600);
-        if (!raf) raf = requestAnimationFrame(step);
-      }, { passive: true });
-    }
-
-    /* off screen, the film rests */
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (es) {
-        if (!film.src) return;
-        if (es[0].isIntersecting) { if (film.paused) film.play().catch(function () {}); }
-        else film.pause();
-      }).observe(hero);
-    }
+  function aim(x, y) {
+    var b = card.getBoundingClientRect();
+    var sx = b.left + b.width * STONE[0], sy = b.top + b.height * STONE[1];
+    var w = window.innerWidth, h = window.innerHeight;
+    /* a lamp to the right throws the light to the left, and the reverse */
+    s.aimRot = clamp((x - sx) / (w * 0.4), -1, 1) * MAX;
+    /* a lamp further off sits lower, and lower lamps throw longer light */
+    s.aimLen = 0.9 + 0.28 * clamp(Math.hypot((x - sx) / w, (y - sy) / h) / 0.7, 0, 1);
+    lastHand = performance.now();
+    wake();
   }
 
-  /* --- under the stone ------------------------------------------------ */
-  var ufilm = under.querySelector('.under__film');
+  function paint() {
+    card.style.setProperty('--rot', s.rot.toFixed(2) + 'deg');
+    card.style.setProperty('--len', s.len.toFixed(3));
+    card.style.setProperty('--glint', s.glint.toFixed(3));
+  }
+
+  function frame(now) {
+    raf = 0;
+    var dt = prev ? Math.min(0.05, (now - prev) / 1000) : 0.016;
+    prev = now;
+    var tRot = s.aimRot, tLen = s.aimLen;
+    if (!reduced) {
+      /* left alone, the lamp drifts a little, as a hand-held lamp would */
+      var idle = clamp((now - lastHand - 2600) / 2400, 0, 1);
+      var t = now / 1000;
+      tRot = tRot * (1 - idle) + idle * (16 * Math.sin(t * 0.42) + 5 * Math.sin(t * 1.13 + 1.7));
+      tLen = tLen * (1 - idle) + idle * (1 + 0.06 * Math.sin(t * 0.31 + 0.6));
+    }
+    var rate = now - born < 2600 ? 1.5 : 4.2;     // the first swing is slow
+    var k = 1 - Math.exp(-dt * rate);
+    var before = s.rot;
+    s.rot += (tRot - s.rot) * k;
+    s.len += (tLen - s.len) * k;
+    /* the star and the rainbow flare while the lamp is moving */
+    var speed = Math.abs(s.rot - before) / Math.max(dt, 0.001);
+    var want = GLINT * (1 + Math.min(0.9, speed / 30));
+    s.glint += (want - s.glint) * (1 - Math.exp(-dt * 6));
+    paint();
+    var settled = Math.abs(tRot - s.rot) < 0.02 && Math.abs(tLen - s.len) < 0.0005 && Math.abs(want - s.glint) < 0.001;
+    if (onScreen && !document.hidden && (!reduced || !settled)) raf = requestAnimationFrame(frame);
+    else prev = 0;
+  }
+  function wake() { if (!raf && onScreen) raf = requestAnimationFrame(frame); }
+
+  window.addEventListener('pointermove', function (e) {
+    if (e.pointerType === 'mouse' || e.pointerType === 'pen') aim(e.clientX, e.clientY);
+  }, { passive: true });
+  hero.addEventListener('touchstart', function (e) { if (e.touches[0]) aim(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+  hero.addEventListener('touchmove', function (e) { if (e.touches[0]) aim(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+  /* phones that report tilt without asking: tip the phone, the lamp moves */
+  if (coarse && !reduced && window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission !== 'function') {
+    window.addEventListener('deviceorientation', function (e) {
+      if (e.gamma == null) return;
+      s.aimRot = clamp(-e.gamma / 28, -1, 1) * MAX;
+      lastHand = performance.now();
+      wake();
+    }, { passive: true });
+  }
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) { onScreen = es[0].isIntersecting; if (onScreen) wake(); }).observe(hero);
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) wake(); });
+  paint();
+  wake();
+
+  /* --- under it: the scroll turns the rings ---------------------------- */
+  var under = document.getElementById('under');
+  var film = under.querySelector('.under__film');
   var beats = under.querySelectorAll('.beat');
-  var stillImg = under.querySelector('.under__still');
-  var sources = under.querySelectorAll('picture source');
-  function stillTo(name) {
-    sources.forEach(function (s) { s.srcset = s.srcset.replace(/under(-end)?-(720|1920)/, name + '-$2'); });
-    stillImg.src = stillImg.src.replace(/under(-end)?-(720|1920)/, name + '-$2');
-  }
 
   if (reduced || !window.gsap || !window.ScrollTrigger) {
     under.classList.add('is-static');
-    stillTo('under-end');
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (es, o) {
-        es.forEach(function (e) { if (e.isIntersecting) { Light.ignite(stage, 1); o.disconnect(); } });
-      }, { threshold: 0.3 }).observe(stage);
-    } else { Light.ignite(stage, 1); }
     return;
   }
 
-  var FPS = 30, DUR = 6.3 - 1 / FPS;
-  var ready = false, started = false, shown = 0, target = 0, endStill = false;
+  var FPS = 30, DUR = 14.4;         // the clip's last 0.6 s is its loop seam, left out
+  var ready = false, started = false, shown = 0, target = 0;
   function snap(t) { return Math.min(DUR, Math.round(t * FPS) / FPS + 0.001); }
 
   function load() {
     if (started) return;
     started = true;
-    var src = portrait ? 'video/under-720.mp4' : 'video/under-1920.mp4';
+    var src = window.innerWidth <= 760 ? 'video/stones-720.mp4' : 'video/stones-1080.mp4';
     var done = function (url) {
-      ufilm.preload = 'auto';
-      ufilm.src = url;
-      ufilm.addEventListener('loadeddata', function () {
+      film.preload = 'auto';
+      film.src = url;
+      film.addEventListener('loadeddata', function () {
         ready = true;
-        ufilm.currentTime = snap(shown);
-        ufilm.addEventListener('seeked', function first() {
-          ufilm.removeEventListener('seeked', first);
+        film.currentTime = snap(shown);
+        film.addEventListener('seeked', function first() {
+          film.removeEventListener('seeked', first);
           under.classList.add('is-rolling');
         });
       }, { once: true });
-      ufilm.load();
+      film.load();
     };
     if (!window.fetch || !window.URL) { done(src); return; }
     /* fetched whole, so every seek the scroll asks for is local */
@@ -115,9 +126,9 @@
       if (!r.ok) throw new Error(String(r.status));
       return r.blob();
     }).then(function (b) { done(URL.createObjectURL(b)); })
-      .catch(function () { /* the stills carry the scene */ });
+      .catch(function () { /* the still carries the scene */ });
   }
-  ufilm.addEventListener('error', function () { ready = false; under.classList.remove('is-rolling'); });
+  film.addEventListener('error', function () { ready = false; under.classList.remove('is-rolling'); });
 
   ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (ev) {
     window.addEventListener(ev, load, { once: true, passive: true });
@@ -125,35 +136,28 @@
   window.addEventListener('scroll', load, { once: true, passive: true });
   window.addEventListener('load', function () {
     if (saveData) return;
-    var later = function () { window.setTimeout(load, portrait ? 3000 : 1200); };
+    var later = function () { window.setTimeout(load, portrait ? 3000 : 1500); };
     if ('requestIdleCallback' in window) window.requestIdleCallback(later, { timeout: 2000 }); else later();
   });
 
-  /* the scroll is the clock: the copy and the stones' light both hang on it */
+  /* the scroll is the turntable; the copy hangs on it too */
   var tl = gsap.timeline({
     defaults: { ease: 'none' },
     scrollTrigger: {
       trigger: under, start: 'top top', end: 'bottom bottom', scrub: true,
-      onUpdate: function (self) { target = Math.min(1, Math.max(0, (self.progress - 0.02) / 0.76)) * DUR; }
+      onUpdate: function (self) { target = clamp((self.progress - 0.02) / 0.94, 0, 1) * DUR; }
     }
   });
-  tl.to(beats[0], { opacity: 0, y: -28, duration: 0.08 }, 0.36)
-    .fromTo(beats[1], { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.08 }, 0.46)
+  tl.to(beats[0], { opacity: 0, y: -28, duration: 0.08 }, 0.42)
+    .fromTo(beats[1], { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.08 }, 0.5)
     .set({}, {}, 1);
 
   gsap.ticker.add(function () {
     var d = target - shown;
-    shown = Math.abs(d) < 0.002 ? target : shown + d * 0.25;
-    if (ready && !ufilm.seeking) {
+    shown = Math.abs(d) < 0.002 ? target : shown + d * 0.2;
+    if (ready && !film.seeking) {
       var want = snap(shown);
-      if (Math.abs(ufilm.currentTime - want) > 0.5 / FPS) ufilm.currentTime = want;
+      if (Math.abs(film.currentTime - want) > 0.5 / FPS) film.currentTime = want;
     }
-    if (!ready) {
-      var late = shown > DUR * 0.5;
-      if (late !== endStill) { endStill = late; stillTo(late ? 'under-end' : 'under'); }
-    }
-    /* once the stones settle, their light settles into the shadows */
-    if (shown > DUR * 0.86) Light.ignite(stage, 1800);
-    else if (shown < DUR * 0.7) Light.douse(stage, 600);
   });
 })();
