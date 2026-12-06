@@ -37,3 +37,4 @@ ski-colnoir (COL NOIR): 7/10. Case study: `Websites/Case-Studies/COL-NOIR_vs_Mat
 crater (CRATER): 6/10 (briefly 5/10, back to 6/10 by the boss). Case study: `Websites/Case-Studies/CRATER_vs_Coffee-Collective.md`.
 phones-mango-b (MANGO UMBRA): 4/10. Case study: `Websites/Case-Studies/MANGO-UMBRA_vs_Radian.md`.
 forge-hamon (HAMON): 4/10 (first 3/10, raised by the boss). Case study: `Websites/Case-Studies/HAMON_vs_Sen-Knife.md`.
+interior-chalkline (CHALK—LINE): 6/10. Case study: `Websites/Case-Studies/CHALKLINE_vs_Samara.md`.
