@@ -840,6 +840,40 @@
     border-radius: 8px; padding: 7px 12px; cursor: pointer;
   }
   .sorter__s:hover { border-color: rgba(182, 147, 95, 0.45); }
+  /* Search box. Same label / field rhythm as the selects beside it. */
+  .sorter--search { flex: 1 1 240px; min-width: 200px; max-width: 360px; }
+  .search { position: relative; display: block; flex: 1 1 auto; min-width: 0; }
+  .search__i {
+    position: absolute; left: 11px; top: 50%; width: 14px; height: 14px;
+    transform: translateY(-50%); color: var(--muted); pointer-events: none;
+  }
+  .search__f {
+    font: inherit; font-size: 0.82rem; color: var(--text);
+    width: 100%; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 34px 7px 32px;
+    -webkit-appearance: none; appearance: none;
+    transition: border-color 0.25s ease;
+  }
+  .search__f::placeholder { color: var(--muted); opacity: 1; }
+  .search__f:hover { border-color: rgba(182, 147, 95, 0.45); }
+  .search__f:focus { outline: none; }
+  .search__f:focus-visible, .search__f:focus {
+    border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft), 0 0 0 3px var(--accent);
+  }
+  .search__f::-webkit-search-decoration,
+  .search__f::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+  .search__x {
+    position: absolute; right: 5px; top: 50%; transform: translateY(-50%);
+    width: 24px; height: 24px; padding: 0; display: grid; place-items: center;
+    color: var(--muted); background: transparent; border: 0; border-radius: 6px; cursor: pointer;
+  }
+  .search__x[hidden] { display: none; }
+  .search__x:hover { color: var(--text); }
+  .search__x:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; color: var(--text); }
+  .search__x svg { width: 12px; height: 12px; }
+  @media (prefers-reduced-motion: reduce) {
+    .search__f { transition: none; }
+  }
   .filter-status {
     margin: -14px 0 24px; font-size: 0.8rem; color: var(--muted);
   }
@@ -847,6 +881,8 @@
   @media (max-width: 620px) {
     .controls { flex-direction: column; align-items: flex-start; }
     .sorters { width: 100%; }
+    .sorter--search { flex: 1 1 100%; max-width: none; width: 100%; }
+    .sorter--search .search__f { font-size: 1rem; padding-top: 9px; padding-bottom: 9px; } /* 16px stops iOS zooming on focus */
   }
   .card.locked .tag { color: var(--muted); }
   .card h3 { font-family: var(--font-display); font-weight: 500; font-size: 1.22rem; margin-bottom: 8px; }
@@ -1197,6 +1233,16 @@
       <button class="chip" type="button" data-filter="experimental" aria-pressed="false">Experimental</button>
     </div>
     <div class="sorters">
+    <div class="sorter sorter--search">
+      <label class="sorter__l" for="searchBy">Search</label>
+      <div class="search">
+        <svg class="search__i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input class="search__f" id="searchBy" type="search" placeholder="Search templates" autocomplete="off" spellcheck="false" aria-keyshortcuts="/">
+        <button class="search__x" id="searchClear" type="button" aria-label="Clear search" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+    </div>
     <div class="sorter">
       <label class="sorter__l" for="categoryBy">Category</label>
       <select class="sorter__s" id="categoryBy">
@@ -4295,6 +4341,41 @@
 
     let active = 'all';
 
+    // ---- text search ----
+    const searchEl = document.getElementById('searchBy');
+    const searchClear = document.getElementById('searchClear');
+    // Lowercase, accent-free, punctuation-free, single-spaced.
+    const norm = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    // Turn the Category / Style / Creator select values into their words
+    // ("fitness" -> "Health & Fitness") so people can search by what they see.
+    const labelOf = (sel) => {
+      const m = {};
+      if (sel) Array.prototype.forEach.call(sel.options, (o) => { m[o.value] = o.textContent; });
+      return m;
+    };
+    const catWords = labelOf(categoryEl), styleWords = labelOf(styleEl);
+    // Built once at startup, never written into the markup.
+    const haystack = new WeakMap();
+    items.forEach((c) => {
+      const q = (s) => { const n = c.querySelector(s); return n ? n.textContent : ''; };
+      const href = c.getAttribute('href') || '';
+      const slug = (href.match(/templates\/([^/]+)\//) || [])[1] || '';
+      const cat = c.dataset.category || '';
+      const styles = (c.dataset.style || '').split(' ').filter(Boolean);
+      haystack.set(c, norm([
+        q('h3'), q('.tag'), q('p'), slug, cat, catWords[cat],
+        c.dataset.creator, c.dataset.facet,
+        styles.join(' '), styles.map((v) => styleWords[v]).join(' ')
+      ].join(' ')));
+    });
+    let terms = [];
+    const searchHit = (c) => {
+      if (!terms.length) return true;
+      const h = haystack.get(c) || '';
+      return terms.every((t) => h.indexOf(t) !== -1);
+    };
+
     const byDate = (a, b) => a.dataset.date.localeCompare(b.dataset.date);
     // Cards are appended to the grid in the order they shipped, so on an
     // equal date the one later in the markup is the newer one. Ties break
@@ -4321,7 +4402,8 @@
         const match = (active === 'all' || c.dataset.facet.split(' ').indexOf(active) !== -1) &&
           (category === 'all' || c.dataset.category === category) &&
           (style === 'all' || (c.dataset.style || '').split(' ').indexOf(style) !== -1) &&
-          (creator === 'all' || c.dataset.creator === creator);
+          (creator === 'all' || c.dataset.creator === creator) &&
+          searchHit(c);
         c.hidden = !match;
         if (match) {
           shown++;
@@ -4337,7 +4419,8 @@
         const catMatch = category === 'all' || p.dataset.category === category;
         const styMatch = style === 'all' || (p.dataset.style || '').split(' ').indexOf(style) !== -1;
         const creMatch = creator === 'all' || p.dataset.creator === creator;
-        p.hidden = active !== 'all' || !catMatch || !styMatch || !creMatch;
+        // The portfolio card is not a template: it never shows during a search.
+        p.hidden = active !== 'all' || !catMatch || !styMatch || !creMatch || terms.length > 0;
         if (!p.hidden) p.classList.add('in-view');
         frag.appendChild(p);
       });
@@ -4359,7 +4442,38 @@
     if (styleEl) styleEl.addEventListener('change', apply);
     if (creatorEl) creatorEl.addEventListener('change', apply);
 
-    apply();
+    if (searchEl) {
+      let timer = 0;
+      const run = () => {
+        const q = norm(searchEl.value);
+        terms = q ? q.split(' ') : [];
+        if (searchClear) searchClear.hidden = !searchEl.value;
+        apply();
+      };
+      searchEl.addEventListener('input', function () {
+        if (searchClear) searchClear.hidden = !searchEl.value;
+        clearTimeout(timer);
+        timer = setTimeout(run, 80);
+      });
+      const clear = () => { clearTimeout(timer); searchEl.value = ''; run(); };
+      searchEl.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && searchEl.value) { e.preventDefault(); clear(); }
+      });
+      if (searchClear) searchClear.addEventListener('click', function () { clear(); searchEl.focus(); });
+      // "/" jumps to the search box, unless you are already typing somewhere.
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+        const t = e.target;
+        if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+        if (!searchEl.offsetParent) return;   // gallery view not showing
+        e.preventDefault();
+        searchEl.focus();
+        searchEl.select();
+      });
+      run();   // picks up text a browser restored into the field
+    } else {
+      apply();
+    }
   })();
 
   // A real count, not a placeholder —read straight from the gallery grid
