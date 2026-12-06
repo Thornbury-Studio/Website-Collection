@@ -97,7 +97,7 @@ canvas.light {
 .hero {
   position: relative; height: 100svh; min-height: 620px; max-height: 1200px;
   overflow: hidden; isolation: isolate; background: var(--shadow); color: var(--on-shadow);
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
 }
 .page-home .top { color: var(--on-shadow); }
 .hero__film {
@@ -159,6 +159,11 @@ canvas.light {
   transform-origin: 49.88% 49.84%;
   transform: scaleY(0.7125) rotate(var(--rot, 0deg)) scaleY(1.4035);
 }
+/* the rainbow runs on past the scene: let it fade into the paper, not stop at an edge */
+.throw::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; height: clamp(120px, 20vh, 220px);
+  background: linear-gradient(rgba(246, 246, 243, 0), var(--paper)); pointer-events: none;
+}
 .throw__copy { position: absolute; z-index: 2; left: var(--m); top: clamp(96px, 17vh, 200px); width: min(26em, 36vw); }
 .throw__copy p { margin-top: 1.4em; }
 .throw__hint {
@@ -187,8 +192,9 @@ canvas.light {
   background: var(--shadow); color: var(--on-shadow);
   display: grid; align-items: end;
 }
-.lamp__img { position: absolute; inset: 0; z-index: 0; }
-.lamp__img img { width: 100%; height: 100%; object-fit: cover; }
+.lamp__img { position: absolute; inset: 0; z-index: 0; background: var(--shadow); }
+/* screen: the photograph's black becomes the slate, as in the viewing room */
+.lamp__img img { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: screen; }
 .lamp__img::after {
   content: ""; position: absolute; inset: 0;
   background: linear-gradient(0deg, var(--shadow) 0%, rgba(28, 34, 48, 0.78) 34%, rgba(28, 34, 48, 0) 70%);
