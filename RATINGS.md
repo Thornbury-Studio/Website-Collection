@@ -36,3 +36,4 @@ wellness-hollin (HOLLIN): 3/10.
 ski-colnoir (COL NOIR): 7/10. Case study: `Websites/Case-Studies/COL-NOIR_vs_Matterhorn-Paradise.md`.
 crater (CRATER): 6/10. Case study: `Websites/Case-Studies/CRATER_vs_Coffee-Collective.md`.
 phones-mango-b (MANGO UMBRA): 4/10. Case study: `Websites/Case-Studies/MANGO-UMBRA_vs_Radian.md`.
+forge-hamon (HAMON): 3/10. Case study: `Websites/Case-Studies/HAMON_vs_Sen-Knife.md`.
