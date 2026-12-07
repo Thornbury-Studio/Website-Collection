@@ -33,14 +33,24 @@
       return window.innerWidth * Math.min(window.devicePixelRatio || 1, 2) > 1600 ? 'video/turn-wide-1920.mp4' : 'video/turn-wide-1280.mp4';
     }
 
+    /* the stone starts turning once the whole clip is in, so every turn the
+       pointer asks for is already local (or after a few seconds regardless) */
+    function whole(go) {
+      var t0 = performance.now();
+      (function check() {
+        var b = film.buffered, d = film.duration;
+        var all = b.length === 1 && b.start(0) <= 0.05 && b.end(0) >= d - 0.05;
+        if (all || performance.now() - t0 > 5000) go(); else window.setTimeout(check, 120);
+      })();
+    }
+
     function load() {
       if (started) return;
       started = true;
-      var src = source();
-      var done = function (url) {
-        film.preload = 'auto';
-        film.src = url;
-        film.addEventListener('loadeddata', function () {
+      film.preload = 'auto';
+      film.src = source();
+      film.addEventListener('loadeddata', function () {
+        whole(function () {
           film.currentTime = snap(shown);
           film.addEventListener('seeked', function first() {
             film.removeEventListener('seeked', first);
@@ -49,16 +59,9 @@
             hero.classList.add('is-rolling');
             wake();
           });
-        }, { once: true });
-        film.load();
-      };
-      if (!window.fetch || !window.URL) { done(src); return; }
-      /* fetched whole, so every turn the pointer asks for is local */
-      fetch(src).then(function (r) {
-        if (!r.ok) throw new Error(String(r.status));
-        return r.blob();
-      }).then(function (b) { done(URL.createObjectURL(b)); })
-        .catch(function () { /* the still carries the scene */ });
+        });
+      }, { once: true });
+      film.load();
     }
     film.addEventListener('error', function () { ready = false; hero.classList.remove('is-rolling'); });
 
