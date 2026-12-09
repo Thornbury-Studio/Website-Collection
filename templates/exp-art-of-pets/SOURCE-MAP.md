@@ -19,7 +19,7 @@ Header: ART OF PETS logo · School ▾ · Pet Salon ▾ · Puppies ▾ · Shop �
 | `/book-classes` (Setmore embed for students) | `school.html#schedule`, `contact.html` | Link to `https://aopgsadmin.setmore.com/`; the cancellation rules. |
 | `/registration` (Google Form) | `school.html`, `contact.html` | "Register now" links straight to the same Google Form. |
 | `/copy-of-registration` (POWR form, in the nav as "Copy of Registration") | not carried | Looks like a leftover duplicate of Registration. The real Google Form is linked instead. Ask the owner. |
-| `/pet-owner-course` | `owner-course.html` | Course text; its Google Form; both Google reviews (Madeleine Poh, Dan Koh) transcribed from the screenshot images. The image on the old page says "Owner class coming soon"; that text is not repeated (see risks). |
+| `/pet-owner-course` | `owner-course.html` | Course text; its Google Form; both Google reviews (Madeleine Poh, Dan Koh) transcribed from the screenshot images. From inside the embedded Google Form (re-read 2026-12-09), now written on the page: One Day Basic Grooming Class, 2 hours, 40 Siglap Drive Singapore 456165; small dog $120, medium dog $180; course outline (nail clipping, nail filing, ear fur plucking, ear cleaning, shaving of paws, shaving of sanitary areas, shower demo, fluff drying demo, comb-through after shower, teeth brushing); equipment provided for on-site use; notes (dogs with ticks not allowed on site, only one small to medium dog per owner, minimum 1 and maximum 4 people); and what the form asks (name, dog's breed, mobile, email, whether you are bringing your dog). The nav description reads "One day, 2 hours, from $120". The image on the old page says "Owner class coming soon"; that text is not repeated. |
 | `/instructors` | `teachers.html#park`, `#kimberly` | Park Sang Hun: titles, qualifications, full career text, judging career and year-by-year timeline (merged, see notes); photos. Kimberly Tan: titles, text, full competition record as a table. |
 | `/affiliated-school` | `teachers.html#affiliated` | Mr Choi Deok Hwang: every title, book and career line. |
 | `/graduates` | `teachers.html#graduates` | All 12 graduate photos with names. |
@@ -58,9 +58,17 @@ These exist on the live site but are not linked from its menus, so they look ret
 
 ## Corrections and conflicts (for the owner to confirm)
 
+### OWNER TO CONFIRM: typos on the live rate card that this demo normalised
+
+| Live site (`/professional-pet-grooming`) | Shown in the demo (`salon.html`) | Why |
+|---|---|---|
+| Large dog, full groom by a senior groomer: "$305 to $255" | "$255 to $305" | Every other range runs low to high; the order looks reversed. Confirm the two numbers. |
+| Small dog, full groom by a groomer, fully or part scissored: "$95 to $$125" | "$95 to $125" | Doubled dollar sign. |
+| Small dog, full groom by a senior groomer, fully or part scissored: "$135 to $$185" | "$135 to $185" | Doubled dollar sign. |
+
+### Other conflicts
+
 - **Address.** The Contact page and the salon page both say "We have moved" to 40 Siglap Drive, Singapore 456165, for the school, salon and puppy sales. The Instagram bio and older pages still say 479 Joo Chiat Road #02 (school) and 94 Guillemard Road (salon). This demo uses 40 Siglap Drive throughout.
-- **Large dog, senior groomer:** the live rate card says "$305 to $255". Shown here as "$255 to $305".
-- **Small dog prices** "$$125" and "$$185" shown as "$125" and "$185".
 - **Bichon show clip (student):** the rate text says $90 (by students certified Class B or higher); the photo label says $60. The table shows $90; the photo tile shows no price.
 - **Park Sang Hun's experience:** the live site says "more than 21 years" (home), "over 20 years of teaching since 2003" (instructors) and "over 25 years in the pet industry" (puppies). The demo says "taught since 2003" on the home page and keeps "over 25 years in the pet industry" where the puppies page said it.
 - **Park Sang Hun's timeline:** the live page has two overlapping lists that disagree on some years. Merged into one: Elite 3rd Competition under 2016; "Appointed SKC Grooming Chairman" under 2013 and the JKC/KCT shadow judging under 2015, as the text of each line says.

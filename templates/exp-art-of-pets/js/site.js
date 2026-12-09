@@ -39,6 +39,34 @@ items.forEach((item) => {
 });
 document.addEventListener('click', (e) => { if (!e.target.closest('.nav-item')) closeAll(); });
 
+// Floating WhatsApp button: step aside whenever a price would sit under it,
+// so no price is ever hidden (mostly on phones, where tables run edge to edge).
+const fab = document.querySelector('.float-wa');
+if (fab) {
+  const prices = [];
+  const walker = document.createTreeWalker(document.querySelector('main') || document.body, NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) if (/\$\s?\d/.test(n.textContent)) prices.push(n);
+  const range = document.createRange();
+  const pad = 8;
+  let queued = false;
+  const check = () => {
+    queued = false;
+    const r = fab.getBoundingClientRect();
+    if (!r.width) return;
+    const hit = prices.some((n) => {
+      range.selectNodeContents(n);
+      return [...range.getClientRects()].some((b) => b.width && b.right > r.left - pad && b.left < r.right + pad && b.bottom > r.top - pad && b.top < r.bottom + pad);
+    });
+    fab.classList.toggle('is-away', hit);
+  };
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(check); } };
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', queue);
+  addEventListener('load', queue);
+  addEventListener('click', () => setTimeout(queue, 50));
+  queue();
+}
+
 // "On this page" bar: mark the section in view, keep its chip scrolled into sight.
 const chips = [...document.querySelectorAll('.page-nav a[href^="#"]')];
 if (chips.length && 'IntersectionObserver' in window) {
