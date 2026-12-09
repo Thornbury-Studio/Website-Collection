@@ -16,7 +16,8 @@ Nav order kept: Home, About, Classes, Packages, Schedule & Booking, Come say hel
 
 ## Links kept exactly
 
-- Book a class: `https://bookings.vibefam.com/pilatesmotiv/classes` (every "Book a class" / "Book a Class" button)
+- Book a class: `https://bookings.vibefam.com/pilatesmotiv/classes` (the group-class and Schedule page "Book a class" buttons)
+- Private, Duet and Party Motiv "Book a Class" buttons: `https://bookings.vibefam.com/pilatesmotiv/packages`, as on the original, now labelled "Buy a private package", "Buy a duet package" and "Book a private group"
 - Packages: `https://bookings.vibefam.com/pilatesmotiv/packages` (every "Learn More" on the packages page now reads "Buy")
 - Email: `hello@pilatesmotiv.com`, plus the three enquiry mailtos with their original subject lines (Private, Duet, group with pals)
 - Phone: 92737378 (now also a `tel:+6592737378` link)
@@ -28,7 +29,7 @@ Nav order kept: Home, About, Classes, Packages, Schedule & Booking, Come say hel
 The "facts" list on the new About section restates only what the old site says elsewhere: group classes capped at six (Schedule page), private 1:1 / duet 2:1 / private group of minimum 3 (Classes page), sessions tailored to experience, injury history and goals (About Us), Contrology (About Us).
 
 **Classes, group.** All six classes with their full descriptions: Tone & Lengthen, Open Reformer, Stretch & Sculpt Upper Body, Stretch & Sculpt Lower Body, Sweat with Motiv, Move with Motiv. Light copy edits only: punctuation, "Pilates" capitalised, and "legs, ass & core" softened to "legs, glutes & core".
-The old site rates each class with unlabelled drop icons. Read from the rendered page: Tone & Lengthen 1 of 3, Open Reformer 1, Upper Body 2, Lower Body 2, Sweat with Motiv 2, Move with Motiv 3. They are now labelled "Sweat level n of 3" with a key. **Check with the owner:** on the old page Sweat with Motiv's third (empty) drop is misplaced over the text, so it reads as 2 of 3; it could be meant as 3.
+The old site rates each class with unlabelled drop icons. Read from the rendered page: Tone & Lengthen 1 of 3, Open Reformer 1, Upper Body 2, Lower Body 2, Sweat with Motiv 2, Move with Motiv 3. Each row now carries the label "Sweat level n of 3". **Check with the owner:** on the old page Sweat with Motiv's third (empty) drop is misplaced over the text, so it reads as 2 of 3; it could be meant as 3.
 "Start here" on Tone & Lengthen and the one-line "who it suits" lines on the home page come from each class's own description ("First time doing pilates…", "Been for a few classes…").
 
 **Classes, private.** Private Session 1:1, Duet Motiv 2:1, Party Motiv private group (minimum 3), each with Book and Enquire. The shared-studio note for private sessions is kept. "Click the link below to book…" lines dropped (they describe the button next to them).
@@ -38,7 +39,7 @@ Intro Group 3 classes $130 (1 month, once per client); Intro Private 3 classes $
 Group: 1 $55 (2 weeks), 5 $200 ($40/class, 2 months from first purchase), 10 $370 ($37, 3 months), 20 $660 ($33, 5 months, shareable with one other person).
 Private 1:1: 1 $140 (2 weeks), 5 $675 ($135, 2 months from first purchase), 10 $1300 ($130, 3 months), 20 $2500 ($125, 5 months).
 Duet 2:1: 1 $180 for 2 ($90/person, 2 weeks), 5 $850 for 2 ($85/person, 2 months from first purchase), 10 $1600 for 2 ($80/person, 3 months).
-No new prices, savings or totals are worked out; the bar beside each per-class price only draws the site's own numbers against the single-class price.
+No new prices, savings or totals are worked out.
 
 **Schedule & Booking.** The page's sentence about a maximum of six clients, verbatim, and both Book buttons. Its four-photo gallery is now a still mosaic of the same photographs. New: a three-step "How to book" (choose a package, pick a class time on the booking page, come to the studio). It only describes the existing booking route.
 

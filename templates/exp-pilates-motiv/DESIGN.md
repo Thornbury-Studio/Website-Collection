@@ -10,7 +10,7 @@ A direct upgrade of pilatesmotiv.com, a boutique Pilates studio at 195A East Coa
 
 **The one idea: light through the curtains.** Every photograph the studio has is lit by its white-curtained windows. The site is built around that: a cream ground, the photographs stacked in layers that drift at different speeds (layered parallax in the home hero and in each page head), and a pinned "Inside the studio" film where scrolling walks the photographs sideways on wide screens. On phones and with reduced motion the film is a native swipe row.
 
-**Photograph reuse is deliberate.** The studio has about twenty usable photographs. Some appear on two pages (for example `duo-chair` on Home and Schedule, `group-reformer` on Home and Packages) because there is no more real material, and generating or stock-sourcing studio photos would misrepresent the business.
+**Photograph reuse is deliberate.** The studio has about twenty usable photographs. Some appear on two pages (for example `reformer-pole` in the home film and the Classes header, `class-leg` on Classes and Schedule) because there is no more real material, and generating or stock-sourcing studio photos would misrepresent the business.
 
 ## Colors
 
@@ -19,7 +19,7 @@ A direct upgrade of pilatesmotiv.com, a boutique Pilates studio at 195A East Coa
 | `--cream` | #fdfbf4 | page ground (their cream, warmed) | |
 | `--linen` | #efeae0 | bands (their contact band), footer | |
 | `--sage-mist` | #dfe6dc | tinted panels | |
-| `--sage` | #83a289 | logo green; bars and rules only | 2.7:1 on cream, never text |
+| `--sage` | #83a289 | logo green; rules only | 2.7:1 on cream, never text |
 | `--sage-deep` | #44604c | buttons, links, labels | 6.7:1 cream, 5.8:1 linen, 5.5:1 mist |
 | `--ink` | #2e2a26 | body text | 13.8:1 on cream |
 | `--ink-soft` | #5c524c | secondary text | 7.3:1 cream, 6.3:1 linen, 6.0:1 mist |
@@ -48,9 +48,11 @@ No solid white anywhere. One dark band (`--sage-deep`) per page, for the booking
 ## Components & States
 
 - **Buttons:** filled sage-deep pill (primary: Book) and outline pill (secondary). Hover darkens to ink; focus shows a 3 px clay ring. Minimum height 44 to 48 px.
-- **Sweat level:** the old site's unlabelled drops, now with "Sweat level n of 3" beside them and a key on the Classes page.
+- **Sweat level:** the old site's unlabelled drops, now with "Sweat level n of 3" beside them. Explained once, on the row, nowhere else.
 - **Class index (home):** a list, not cards; each row links to the class on the Classes page.
-- **Price tables:** real `<table>` with row headers; on phones each row stacks with inline labels. The bar under a per-class price compares it with the single-class price; it draws only numbers the studio publishes.
+- **Private options (home):** one photograph beside a ruled list; intro packages are ruled columns of type, not boxed cards.
+- **Studio film (home):** six photographs; on wide screens the pin lasts half the track's travel so it stays short.
+- **Price tables:** real `<table>` with row headers; on phones each row stacks with inline labels. No bars or extra figures; the per-class price says it.
 - **Reveal:** `[data-reveal]` fades in once on scroll. Content is hidden only when JS and motion are both on, and a timer reveals anything the observer missed.
 
 ## Do's and Don'ts

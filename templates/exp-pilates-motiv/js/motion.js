@@ -45,7 +45,8 @@
         scrollTrigger: {
           trigger: film,
           start: function () { return 'top ' + headerOffset() + 'px'; },
-          end: function () { return '+=' + distance(); },
+          /* Half a pixel of scroll per pixel of travel keeps the pinned stretch short */
+          end: function () { return '+=' + Math.round(distance() * 0.5); },
           pin: true,
           scrub: 0.6,
           invalidateOnRefresh: true
