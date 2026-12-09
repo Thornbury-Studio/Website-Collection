@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>Preview password | Website Collection</title>
+<meta name="theme-color" content="#0a0a0c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0a0c'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-style='italic' font-size='18' fill='%23b6935f' text-anchor='middle'%3EW%3C/text%3E%3C/svg%3E">
+<script src="gate.js" data-gate-role="admin"></script>
+<style>
+  :root {
+    --bg: #0a0a0c;
+    --surface: #121215;
+    --border: #2c2d33;
+    --text: #f2f1ec;
+    --muted: #a3a3ad;
+    --accent: #b6935f;
+    --error: #ff8a85;
+    --ok: #7fd6a0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    display: grid; place-items: center;
+    padding: 32px 20px;
+    background: var(--bg); color: var(--text);
+    font: 15px/1.6 Inter, 'Segoe UI', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  main {
+    width: min(460px, 100%);
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 28px 24px;
+  }
+  h1 { font: 500 24px/1.25 Georgia, 'Times New Roman', serif; margin-bottom: 8px; }
+  h2 { font-size: 15px; font-weight: 600; margin: 24px 0 8px; }
+  p { color: var(--muted); }
+  .note {
+    margin: 16px 0 20px; padding: 12px 14px;
+    border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 8px;
+    color: var(--text); font-size: 14px;
+  }
+  label { display: block; font-size: 13px; font-weight: 600; color: #d6d5cf; margin: 14px 0 6px; }
+  input {
+    display: block; width: 100%; min-height: 48px; padding: 10px 14px;
+    font: inherit; font-size: 16px; color: var(--text);
+    background: var(--bg); border: 1px solid #3a3b42; border-radius: 10px; outline: none;
+  }
+  input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(182, 147, 95, 0.35); }
+  input[aria-invalid="true"] { border-color: var(--error); }
+  .hint { font-size: 13px; margin-top: 6px; }
+  .msg { min-height: 24px; margin: 10px 0 14px; font-size: 14px; }
+  .msg[data-state="error"] { color: var(--error); }
+  .msg[data-state="ok"] { color: var(--ok); }
+  .acts { display: flex; flex-wrap: wrap; gap: 10px; }
+  button, .back {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 44px; padding: 0 22px;
+    font: inherit; font-weight: 600; border-radius: 999px; cursor: pointer; text-decoration: none;
+    border: 1px solid #3a3b42; background: transparent; color: var(--text);
+    transition: background 0.2s, border-color 0.2s;
+  }
+  button:hover, .back:hover { border-color: var(--accent); }
+  button.go { background: var(--text); border-color: var(--text); color: var(--bg); }
+  button.go:hover { background: var(--accent); border-color: var(--accent); }
+  button[disabled] { opacity: 0.6; cursor: progress; }
+  button:focus-visible, .back:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  hr { border: 0; border-top: 1px solid var(--border); margin: 24px 0 4px; }
+  .foot { margin-top: 24px; }
+  @media (prefers-reduced-motion: reduce) { button, .back { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Preview password</h1>
+  <p>The password that opens the private concept previews in the Experimental category.</p>
+  <p class="note">A change here applies only to this browser on this device. Every other browser and device keeps its own password, which starts as 0000.</p>
+
+  <form id="checkForm" novalidate>
+    <label for="current">Current password</label>
+    <input id="current" type="password" autocomplete="off" aria-describedby="checkMsg">
+    <p class="msg" id="checkMsg" role="alert"></p>
+    <div class="acts"><button class="go" type="submit">Continue</button></div>
+  </form>
+
+  <div id="manage" hidden>
+    <form id="changeForm" novalidate>
+      <h2>Set a new password</h2>
+      <label for="next">New password</label>
+      <input id="next" type="password" autocomplete="new-password" aria-describedby="nextHint changeMsg">
+      <p class="hint" id="nextHint">At least 4 characters.</p>
+      <label for="again">New password again</label>
+      <input id="again" type="password" autocomplete="new-password" aria-describedby="changeMsg">
+      <p class="msg" id="changeMsg" role="alert"></p>
+      <div class="acts"><button class="go" type="submit">Save new password</button></div>
+    </form>
+    <hr>
+    <h2>Go back to the default</h2>
+    <p>Sets this browser back to 0000.</p>
+    <p class="msg" id="resetMsg" role="alert"></p>
+    <div class="acts"><button type="button" id="resetBtn">Reset to 0000</button></div>
+  </div>
+
+  <p class="foot"><a class="back" href="../index.html">Back to the collection</a></p>
+</main>
+
+<script>
+  /* Two steps: prove the current password, then change or reset it.
+     The current password is kept only in this closure while the page is open. */
+  (function () {
+    var gate = window.ExpGate;
+    var checkForm = document.getElementById('checkForm');
+    var changeForm = document.getElementById('changeForm');
+    var current = document.getElementById('current');
+    var next = document.getElementById('next');
+    var again = document.getElementById('again');
+    var manage = document.getElementById('manage');
+    var resetBtn = document.getElementById('resetBtn');
+    var proven = '';
+
+    function say(id, text, state) {
+      var el = document.getElementById(id);
+      el.textContent = text;
+      if (state) el.dataset.state = state; else el.removeAttribute('data-state');
+    }
+    function bad(input, on) { input.setAttribute('aria-invalid', on ? 'true' : 'false'); }
+    var ERRORS = {
+      wrong: 'The current password has changed. Reload this page and start again.',
+      short: 'Use at least ' + gate.MIN_LENGTH + ' characters.',
+      storage: 'This browser would not save it. Check that site data is allowed.'
+    };
+    function busy(form, on) {
+      form.querySelectorAll('button').forEach(function (b) { b.disabled = on; });
+    }
+    var noCrypto = 'This browser cannot check passwords on this page.';
+
+    checkForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!current.value) { bad(current, true); say('checkMsg', 'Enter the current password.', 'error'); current.focus(); return; }
+      busy(checkForm, true);
+      gate.verify(current.value).then(function (good) {
+        busy(checkForm, false);
+        if (!good) { bad(current, true); say('checkMsg', 'That password is not right.', 'error'); current.select(); return; }
+        proven = current.value;
+        bad(current, false);
+        say('checkMsg', 'Correct.', 'ok');
+        checkForm.hidden = true;
+        manage.hidden = false;
+        next.focus();
+      }, function () { busy(checkForm, false); say('checkMsg', noCrypto, 'error'); });
+    });
+
+    changeForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      bad(next, false); bad(again, false);
+      if (next.value.length < gate.MIN_LENGTH) {
+        bad(next, true); say('changeMsg', ERRORS.short, 'error'); next.focus(); return;
+      }
+      if (next.value !== again.value) {
+        bad(again, true); say('changeMsg', 'The two new passwords do not match.', 'error'); again.focus(); return;
+      }
+      busy(changeForm, true);
+      gate.change(proven, next.value).then(function (r) {
+        busy(changeForm, false);
+        if (!r.ok) { say('changeMsg', ERRORS[r.error], 'error'); return; }
+        proven = next.value;
+        next.value = again.value = '';
+        say('resetMsg', '');
+        say('changeMsg', 'Saved. This browser now uses the new password.', 'ok');
+      }, function () { busy(changeForm, false); say('changeMsg', noCrypto, 'error'); });
+    });
+
+    resetBtn.addEventListener('click', function () {
+      resetBtn.disabled = true;
+      gate.reset(proven).then(function (r) {
+        resetBtn.disabled = false;
+        if (!r.ok) { say('resetMsg', ERRORS[r.error], 'error'); return; }
+        proven = '0000';
+        say('changeMsg', '');
+        say('resetMsg', 'Done. This browser is back to 0000.', 'ok');
+      }, function () { resetBtn.disabled = false; say('resetMsg', noCrypto, 'error'); });
+    });
+
+    [current, next, again].forEach(function (input) {
+      input.addEventListener('input', function () { bad(input, false); });
+    });
+  })();
+</script>
+</body>
+</html>

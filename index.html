@@ -38,6 +38,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=Caveat:wght@500&display=swap" rel="stylesheet">
+<script src="experimental/gate.js" data-gate-role="hub" defer></script>
 <style>
   :root {
     --bg: #0a0a0c;
@@ -568,6 +569,19 @@
     display: flex; align-items: center; justify-content: space-between;
     gap: 12px; flex-wrap: wrap;
   }
+  /* ---------- password-gated previews (Experimental category) ----------
+     Private concept demos behind experimental/gate.js. No screenshot yet:
+     a plain panel that says what the card needs. */
+  .preview--gate { justify-content: space-between; }
+  .gate-thumb {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    border: 1px dashed rgba(182, 147, 95, 0.35); border-radius: 10px;
+    padding: 0 12px; text-align: center;
+    color: var(--muted); font-size: 0.86rem;
+  }
+  .gate-thumb svg { width: 26px; height: 26px; color: var(--accent); }
+  .card.is-unlocked .gate-thumb svg { color: #7fd6a0; }
+
   .lock-badge {
     display: inline-flex; align-items: center; gap: 6px;
     font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase;
@@ -903,6 +917,12 @@
     margin-top: 40px;
   }
   footer strong { color: var(--text); font-family: var(--font-display); font-weight: 500; }
+  .footer-admin {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; margin-top: 6px;
+    color: var(--muted); font-size: 0.78rem; text-decoration: underline; text-decoration-color: var(--border);
+    text-underline-offset: 3px;
+  }
+  .footer-admin:hover, .footer-admin:focus-visible { color: var(--text); text-decoration-color: var(--accent); }
 
   .site-signature {
     display: inline-block;
@@ -1259,6 +1279,7 @@
         <option value="property">Real Estate &amp; Property</option>
         <option value="hospitality">Hospitality &amp; Travel</option>
         <option value="portfolio">Portfolio &amp; Personal</option>
+        <option value="experimental">Experimental</option>
       </select>
     </div>
     <div class="sorter">
@@ -3510,6 +3531,106 @@
       </div>
     </a>
 
+    <a class="card reveal" href="templates/exp-inugoya/index.html" data-gate data-facet="experimental" data-date="2026-12-09" data-tier="5" data-category="experimental" data-creator="Josh" data-style="">
+      <div class="preview preview--gate">
+        <div class="chrome chrome--exp"><span>EXPERIMENTAL</span></div>
+        <div class="gate-thumb" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          Private preview, password needed
+        </div>
+      </div>
+      <div class="card-body">
+        <span class="tag">Pet Care / Dog Hotel</span>
+        <span class="facet-tag" data-f="experimental">Experimental</span><span class="creator-tag" data-rank="advanced">Josh</span>
+        <h3>INUGOYA</h3>
+        <p>Dog hotel, daycare, grooming and spa on Joo Chiat Road. A concept upgrade of their current website, shown privately to the owner.</p>
+        <span class="card-foot">
+          <span class="card-link">Open preview
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+          </span>
+          <span class="lock-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            Locked
+          </span>
+        </span>
+      </div>
+    </a>
+
+    <a class="card reveal" href="templates/exp-pilates-motiv/index.html" data-gate data-facet="experimental" data-date="2026-12-09" data-tier="5" data-category="experimental" data-creator="Josh" data-style="">
+      <div class="preview preview--gate">
+        <div class="chrome chrome--exp"><span>EXPERIMENTAL</span></div>
+        <div class="gate-thumb" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          Private preview, password needed
+        </div>
+      </div>
+      <div class="card-body">
+        <span class="tag">Fitness / Pilates Studio</span>
+        <span class="facet-tag" data-f="experimental">Experimental</span><span class="creator-tag" data-rank="advanced">Josh</span>
+        <h3>Pilates Motiv</h3>
+        <p>Boutique Pilates studio on East Coast Road. A concept upgrade of their current website, shown privately to the owner.</p>
+        <span class="card-foot">
+          <span class="card-link">Open preview
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+          </span>
+          <span class="lock-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            Locked
+          </span>
+        </span>
+      </div>
+    </a>
+
+    <a class="card reveal" href="templates/exp-salon5/index.html" data-gate data-facet="experimental" data-date="2026-12-09" data-tier="5" data-category="experimental" data-creator="Josh" data-style="">
+      <div class="preview preview--gate">
+        <div class="chrome chrome--exp"><span>EXPERIMENTAL</span></div>
+        <div class="gate-thumb" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          Private preview, password needed
+        </div>
+      </div>
+      <div class="card-body">
+        <span class="tag">Beauty / Hair Salon &amp; Head Spa</span>
+        <span class="facet-tag" data-f="experimental">Experimental</span><span class="creator-tag" data-rank="advanced">Josh</span>
+        <h3>Salon5</h3>
+        <p>Hair salon and head spa on Joo Chiat Road. A concept upgrade of their current website, shown privately to the owner.</p>
+        <span class="card-foot">
+          <span class="card-link">Open preview
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+          </span>
+          <span class="lock-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            Locked
+          </span>
+        </span>
+      </div>
+    </a>
+
+    <a class="card reveal" href="templates/exp-art-of-pets/index.html" data-gate data-facet="experimental" data-date="2026-12-09" data-tier="5" data-category="experimental" data-creator="Josh" data-style="">
+      <div class="preview preview--gate">
+        <div class="chrome chrome--exp"><span>EXPERIMENTAL</span></div>
+        <div class="gate-thumb" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          Private preview, password needed
+        </div>
+      </div>
+      <div class="card-body">
+        <span class="tag">Pet Care / Grooming School</span>
+        <span class="facet-tag" data-f="experimental">Experimental</span><span class="creator-tag" data-rank="advanced">Josh</span>
+        <h3>Art of Pets</h3>
+        <p>Korean dog-grooming school and pet salon on Joo Chiat Road. A concept upgrade of their current website, shown privately to the owner.</p>
+        <span class="card-foot">
+          <span class="card-link">Open preview
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+          </span>
+          <span class="lock-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            Locked
+          </span>
+        </span>
+      </div>
+    </a>
+
     <a class="card locked reveal" href="portfolio/index.html" data-lock="portfolio" data-category="portfolio" data-creator="Zane" data-style="dark typography-led">
       <div class="preview preview--shot">
 
@@ -3715,7 +3836,7 @@
   </div>
 </section>
 
-<footer><strong>Website Collection</strong> —every site here is designed and built by members of our agency for showcase purposes only. Imagery is either licensed royalty-free or generated with AI.<span class="site-signature">Zane</span></footer>
+<footer><strong>Website Collection</strong> —every site here is designed and built by members of our agency for showcase purposes only. Imagery is either licensed royalty-free or generated with AI.<span class="site-signature">Zane</span><br><a class="footer-admin" href="experimental/admin.html">Preview password</a></footer>
 
 </div>
 
