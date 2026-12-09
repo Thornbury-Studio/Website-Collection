@@ -1,0 +1,156 @@
+/* MANGO SLIM: turn it edge-on, then check the number against a card.
+   Shared tokens, voices, nav, next and foot come from style.css.
+   The instruments here each do one job: the rule under the phone is in millimetres at the
+   picture's own scale, the two jaws sit on the phone's silhouette, and the red index is the
+   width they measure. */
+
+/* ------------------------------------------------------------------ turn */
+.turn-track { height: 340vh; }
+.turn-stage {
+  position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 540px; overflow: hidden;
+  --clear: 136px;                                   /* the phone's top stays this far below the stage top */
+  --base: clamp(56px, 8vh, 76px);                   /* the rule's line, measured up from the stage bottom */
+  --ch: min(calc((100vh - var(--clear) - var(--base)) / 0.855), 66vw, 1300px);   /* frame height: the phone is 80% of it */
+  --mmpx: calc(var(--ch) * 0.8 / 152);              /* one millimetre in the picture; the script replaces it with the measured value */
+  --x0: calc(50% - var(--mmpx) * 35.8);             /* the fixed jaw and the rule's zero */
+}
+@supports (height: 100svh) {
+  .turn-stage { --ch: min(calc((100svh - var(--clear) - var(--base)) / 0.855), 66vw, 1300px); }
+}
+
+.turn-head { position: absolute; z-index: 3; left: var(--pad); top: clamp(92px, 13vh, 128px); width: min(30vw, 420px); }
+.turn-lines { display: grid; margin-top: 12px; color: var(--ink-2); font-size: clamp(16px, 1.25vw, 19px); }
+.turn-lines span { grid-area: 1 / 1; opacity: 0; translate: 0 6px; transition: opacity 0.45s var(--ease), translate 0.5s var(--ease); }
+.turn-lines span.is-on { opacity: 1; translate: 0 0; }
+.turn-lines span[data-line="edge"] { color: var(--ink); font-weight: 560; }
+
+.turn-bench { position: absolute; inset: 0; }
+/* frames are 5:7, the phone stands from 10% to 90% of the height and its shadow ends by 95% */
+.turn-canvas { position: absolute; z-index: 1; left: 0; bottom: calc(var(--base) - var(--ch) * 0.045); height: var(--ch); width: calc(var(--ch) * 5 / 7); max-width: none; opacity: 0; transition: opacity 0.7s var(--ease); will-change: transform; }
+.turn-jaw { position: absolute; z-index: 0; left: var(--x0); top: calc(100% - var(--base) - var(--ch) * 0.885); bottom: var(--base); width: 1px; background: var(--ink); opacity: 0; transition: opacity 0.7s var(--ease); }
+.turn-jaw-b { left: 0; will-change: transform; }
+.turn.is-live .turn-canvas { opacity: 1; }
+.turn.is-live .turn-jaw { opacity: 0.4; }
+
+.turn-rule { position: absolute; z-index: 2; left: var(--x0); top: calc(100% - var(--base)); width: calc(var(--mmpx) * 80); height: 30px; border-top: 1px solid rgba(26, 23, 18, 0.45); }
+.turn-rule::before { content: ""; position: absolute; left: -100vw; right: -100vw; top: -1px; height: 1px; background: var(--rule); }
+.turn-rule svg { position: absolute; left: 0; top: 0; width: 100%; height: 11px; max-width: none; overflow: visible; }
+.turn-rule span { position: absolute; top: 16px; left: calc(var(--mmpx) * 10 * var(--n)); translate: -50% 0; font-size: 11px; line-height: 1; color: var(--ink-2); }
+.turn-rule .turn-rule-mm { left: calc(var(--mmpx) * 80 + 10px); translate: 0 0; }
+
+/* the readout rides the sliding jaw: the script moves this zero-size box along the rule */
+.turn-read { position: absolute; z-index: 2; left: 0; top: calc(100% - var(--base)); width: 0; height: 0; opacity: 0; transition: opacity 0.7s var(--ease); will-change: transform; }
+.turn.is-live .turn-read { opacity: 1; }
+.turn-index { position: absolute; left: -1px; top: -24px; width: 2px; height: 36px; background: var(--blush); }
+.turn-flag { position: absolute; left: 18px; bottom: 13px; display: flex; align-items: flex-end; gap: 10px; white-space: nowrap; opacity: 0; transition: opacity 0.45s var(--ease); }
+.turn.is-read .turn-flag { opacity: 1; }
+.turn-num { font-size: clamp(54px, 10.5vw, 150px); line-height: 0.8; letter-spacing: -0.045em; font-variation-settings: "wdth" 125, "wght" 300; transition: font-variation-settings 0.6s var(--ease); }
+.turn.is-edge .turn-num { font-variation-settings: "wdth" 125, "wght" 420; }
+.turn-unit { padding-bottom: 0.4em; }
+
+/* no motion, or no script: three positions and their widths, no sticky track */
+.turn-static { display: none; padding: 0 var(--pad); }
+.turn-three { list-style: none; margin: clamp(14px, 3vw, 40px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 2vw, 32px); max-width: 1180px; }
+.turn-three img { width: 100%; }
+.turn-three p { font-size: 15px; color: var(--ink-2); margin-top: 4px; }
+.turn-three b { display: block; color: var(--ink); font-size: clamp(24px, 4vw, 56px); font-weight: 300; font-variation-settings: "wdth" 125, "wght" 300; letter-spacing: -0.04em; line-height: 1; margin-bottom: 6px; }
+html:not(.js) .turn-track, html.still .turn-track { height: auto; }
+html:not(.js) .turn-stage, html.still .turn-stage { position: static; height: auto; min-height: 0; overflow: visible; padding: clamp(104px, 15vh, 150px) var(--pad) 0; }
+html:not(.js) .turn-head, html.still .turn-head { position: static; width: auto; }
+html:not(.js) .turn-stage .float-layer, html.still .turn-stage .float-layer { display: none; }
+html:not(.js) .turn-bench, html.still .turn-bench,
+html:not(.js) .turn-lines, html.still .turn-lines { display: none; }
+html:not(.js) .turn-static, html.still .turn-static { display: block; }
+
+/* --------------------------------------------------------------- measure */
+.measure, .proofs { padding-top: clamp(48px, 6.5vw, 104px); }
+.measure { --pxmm: 3.78; scroll-margin-top: 20px; }
+.measure .sec-head { gap: clamp(12px, 1.4vw, 20px); }
+.measure-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(24px, 4.2vw, 72px); align-items: start; margin-top: clamp(30px, 4vw, 60px); }
+
+.cal { position: sticky; top: 104px; min-width: 0; }
+.cal-bench { min-width: 0; }
+/* ISO/IEC 7810 ID-1: 85.60 x 53.98 mm, corner radius about 3.18. The outer edge of the line is the card. */
+.cal-card { position: relative; box-sizing: border-box; container-type: size; width: calc(85.6px * var(--pxmm)); height: calc(53.98px * var(--pxmm)); border-radius: calc(3.18px * var(--pxmm)); border: 1px solid var(--ink); background: var(--paper-hi); }
+.cal-chip { position: absolute; left: 9.5%; top: 31%; width: 13.4%; height: 17.6%; border-radius: 18%; border: 1px solid rgba(26, 23, 18, 0.45); }
+.cal-card-say { position: absolute; left: 9.5%; right: 22%; bottom: 10%; font-size: clamp(13px, calc(4.3px * var(--pxmm)), 19px); line-height: 1.25; font-weight: 560; text-wrap: balance; }
+@container (max-height: 172px) { .cal-chip { display: none; } }
+.cal.is-upright .cal-card { width: calc(53.98px * var(--pxmm)); height: calc(85.6px * var(--pxmm)); }
+.cal.is-upright .cal-chip { left: 13%; top: 14%; width: 17.6%; height: 13.4%; }
+.cal.is-upright .cal-card-say { left: 13%; right: 16%; bottom: 8%; }
+
+/* the card's right edge is the handle: 44 px wide to grab, centred on the edge */
+.cal-handle { position: absolute; z-index: 2; top: -1px; bottom: -1px; right: -23px; width: 44px; cursor: ew-resize; touch-action: pan-y; -webkit-user-select: none; user-select: none; outline: none; -webkit-tap-highlight-color: transparent; }
+.cal-handle::before { content: ""; position: absolute; top: -14px; bottom: -14px; right: 22px; width: 2px; background: var(--blush); }
+.cal-handle i { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 24px; height: 48px; border-radius: 12px; border: 1px solid var(--ink); background: var(--paper-hi); transition: background-color 0.2s, scale 0.25s var(--ease); }
+.cal-handle i::before, .cal-handle i::after { content: ""; position: absolute; top: 50%; translate: 0 -50%; border: 4.5px solid transparent; }
+.cal-handle i::before { right: 12px; border-right-color: var(--ink); border-left-width: 0; }
+.cal-handle i::after { left: 12px; border-left-color: var(--ink); border-right-width: 0; }
+.cal-handle:hover i, .cal.is-drag .cal-handle i { background: var(--ink); }
+.cal-handle:hover i::before, .cal.is-drag .cal-handle i::before { border-right-color: var(--paper); }
+.cal-handle:hover i::after, .cal.is-drag .cal-handle i::after { border-left-color: var(--paper); }
+.cal.is-drag .cal-handle i { scale: 1.08; }
+.cal-handle:focus-visible i { outline: 2px solid var(--ink); outline-offset: 3px; }
+.cal.is-drag, .cal.is-drag * { cursor: ew-resize; }
+
+.cal-keys { display: flex; align-items: center; gap: 8px; margin-top: 26px; }
+.ink-key { min-width: 44px; height: 44px; padding: 0; border: 1px solid var(--ink); border-radius: 8px; background: transparent; cursor: pointer; font-size: 20px; line-height: 1; touch-action: manipulation; transition: background-color 0.2s, color 0.2s; }
+.ink-key:hover { background: var(--ink); color: var(--paper); }
+.ink-key:active { scale: 0.96; }
+.ink-key-word { padding: 0 12px; border-color: transparent; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; }
+
+/* the life-size drawing: one SVG in millimetres, so its size on screen is its viewBox times the scale */
+.true { min-width: 0; }
+.true .title { font-size: clamp(24px, 2.7vw, 40px); letter-spacing: -0.03em; }
+.true .lede { margin-top: clamp(6px, 0.8vw, 12px); }
+.true-crop { margin-top: clamp(18px, 2.4vw, 34px); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
+.true-crop svg { width: calc(114px * var(--pxmm)); height: calc(167px * var(--pxmm)); max-width: none; flex: none; }
+.true.is-cropped .true-crop { margin-right: calc(var(--pad) * -1); -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 64px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 64px), transparent); }
+.true.is-cropped.at-end .true-crop { -webkit-mask-image: none; mask-image: none; }
+.dim { font-family: var(--font); font-size: calc(12px / var(--pxmm)); font-weight: 520; fill: var(--ink); }
+.true-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin-top: 14px; font-size: 13px; color: var(--ink-2); }
+.true-wide { display: none; }
+.true.is-cropped .true-wide { display: inline; }
+
+/* ---------------------------------------------------------------- proofs */
+/* both stills share the page's paper, so the words can sit in their empty margins */
+.proofs { margin-bottom: calc(var(--gap) * -0.4); }
+.proofs-edge { position: relative; margin: 0 calc(var(--pad) * -1); }
+.proofs-edge .proofs-say { position: relative; z-index: 1; padding: 0 var(--pad); }
+.proofs-edge img { width: 100%; margin-top: calc(-1 * clamp(20px, 8.5vw, 132px)); }
+.proofs-say { display: grid; gap: clamp(10px, 1.2vw, 16px); }
+.proofs-lens { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr); gap: clamp(22px, 5vw, 90px); align-items: center; margin-top: calc(-1 * clamp(24px, 10vw, 150px)); }
+.proofs-lens img { width: 100%; }
+
+@media (max-width: 980px) {
+  .measure-grid { grid-template-columns: minmax(0, 1fr); gap: clamp(40px, 8vw, 64px); }
+  .cal { position: static; }
+  .proofs-lens { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .proofs-lens .proofs-say { margin-top: -6%; }
+}
+@media (max-width: 720px) {
+  /* a strip of paper behind the fixed nav, so nothing shows through it while the page scrolls */
+  body::before { content: ""; position: fixed; z-index: 19; left: 0; right: 0; top: 0; height: 94px; background: var(--paper); -webkit-mask-image: linear-gradient(#000 80%, transparent); mask-image: linear-gradient(#000 80%, transparent); pointer-events: none; }
+  .measure { scroll-margin-top: 60px; }
+}
+/* narrow or upright windows: headline above the phone, the number under the rule */
+@media (max-width: 720px), (max-aspect-ratio: 4/5) {
+  .turn-stage { --nf: clamp(54px, 9vw, 84px); --clear: 182px; --base: calc(var(--nf) * 0.8 + 62px); --ch: min(calc((100vh - var(--clear) - var(--base)) / 0.855), 190vw); }
+  @supports (height: 100svh) { .turn-stage { --ch: min(calc((100svh - var(--clear) - var(--base)) / 0.855), 190vw); } }
+  .turn-head { left: var(--pad); right: var(--pad); top: 88px; width: auto; }
+  .turn-lines { margin-top: 6px; font-size: 16px; }
+  .turn-index { top: -14px; height: 26px; }
+  /* --p runs from 1 at the phone's full width to 0 edge-on: the readout slides from the left of
+     the index to the right of it, so it never leaves the screen at either end */
+  .turn-flag { left: 0; bottom: auto; top: 35px; gap: 8px; translate: calc(var(--p, 1) * (-100% - 14px) + 7px) 0; }
+  .turn-num { font-size: var(--nf); }
+  .turn-unit { padding-bottom: 0.15em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .turn-lines span, .cal-handle i, .ink-key { transition: none; }
+}
+
+/* the life-size line: at a desk you can lay your phone on the drawing; on a phone you are holding the screen */
+.in-hand { display: none; }
+@media (max-width: 719px) { .on-desk { display: none; } .in-hand { display: inline; } }

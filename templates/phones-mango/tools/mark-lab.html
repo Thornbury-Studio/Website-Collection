@@ -1,0 +1,126 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Mango mark lab</title>
+<style>
+  body { margin: 0; background: #f4f1ea; font: 12px/1.4 system-ui; color: #1a1712; }
+  .row { display: flex; gap: 18px; padding: 14px 20px; align-items: flex-end; }
+  figure { margin: 0; text-align: center; }
+  figcaption { margin-top: 4px; opacity: .6; }
+  .dark { background: #17130f; padding: 16px; border-radius: 16px; color: #f4f1ea; }
+  .gold { background: linear-gradient(160deg, #e9542b, #f6b21b 55%, #9db53a); padding: 16px; border-radius: 16px; }
+</style>
+<div id="rows"></div>
+<script src="https://cdn.jsdelivr.net/npm/paper@0.12.18/dist/paper-core.min.js"></script>
+<script>
+/* The silhouette is the hero mango's own outline: an ellipse, tapered (full shoulder, narrow tip),
+   bent into a kidney, with a small beak, then leaned. The same numbers drive the 3D mango. */
+function outline(o) {
+  const pts = [], N = 96;
+  for (let i = 0; i < N; i++) {
+    const t = i / N * Math.PI * 2;
+    let x = o.a * Math.cos(t), y = o.b * Math.sin(t);          // y up, stem at +b
+    const v = y / o.b;
+    x *= 1 + o.taper * v;                                       // shoulder wider than tip
+    x += o.bend * o.a * (v * v - 0.35);                         // kidney bend toward +x
+    // beak: bump along the outward direction near the lower +x flank
+    const d = Math.atan2(Math.sin(t - o.beakAt), Math.cos(t - o.beakAt));
+    const g = Math.exp(-(d * d) / (2 * o.beakW * o.beakW)) * o.beak;
+    x += Math.cos(t) * g; y += Math.sin(t) * g * 0.55;
+    const c = Math.cos(o.lean), s = Math.sin(o.lean);
+    pts.push([50 + (x * c - y * s), 50 - (x * s + y * c)]);      // to SVG coords (y down)
+  }
+  return pts;
+}
+const base = { a: 31, b: 40, taper: 0.2, bend: 0.3, beak: 2.2, beakAt: -1.15, beakW: 0.26, lean: -0.5 };
+const V = {
+  E1: { ...base, a: 32, b: 39, taper: 0.15, bend: 0.27, beak: 3.0, beakAt: -1.3, beakW: 0.3, bites: [[73, 21.5, 11], [86, 34.5, 10.5]] },
+  // F: a real kidney with a hooked beak (the paisley is a mango), and the bite moved off the right shoulder
+  F1: { ...base, a: 30, b: 40, taper: 0.22, bend: 0.46, beak: 5.0, beakAt: -1.02, beakW: 0.22, lean: -0.30, biteT: [[2.62, 9.5], [3.12, 8.5]] },
+  F2: { ...base, a: 30, b: 40, taper: 0.22, bend: 0.46, beak: 5.0, beakAt: -1.02, beakW: 0.22, lean: -0.30, biteT: [[3.55, 8.5], [3.98, 9.5], [4.38, 8.0]] },
+  F3: { ...base, a: 30, b: 40, taper: 0.22, bend: 0.46, beak: 5.0, beakAt: -1.02, beakW: 0.22, lean: -0.30, stem: [9, 4.2, 0.35], biteT: [[3.62, 9.0], [4.08, 9.5]] },
+  F4: { ...base, a: 31, b: 39, taper: 0.26, bend: 0.38, beak: 6.0, beakAt: -0.92, beakW: 0.2, lean: -0.18, stem: [8, 4.0, 0.2], biteT: [[2.75, 10.0], [3.28, 9.0]] },
+  // G: longer and leaning, like a honey mango; the bite sits low on the back, or takes the tip off
+  G1: { ...base, a: 25, b: 42, taper: 0.2, bend: 0.5, beak: 4.5, beakAt: -1.0, beakW: 0.2, lean: -0.62, biteT: [[3.55, 8.0], [3.98, 8.5]] },
+  G2: { ...base, a: 25, b: 42, taper: 0.2, bend: 0.5, beak: 4.5, beakAt: -1.0, beakW: 0.2, lean: -0.62, leaf: [26, 3.4, -38], biteT: [[3.55, 8.0], [3.98, 8.5]] },
+  G3: { ...base, a: 25, b: 42, taper: 0.2, bend: 0.5, beak: 4.5, beakAt: -1.0, beakW: 0.2, lean: -0.62, leaf: [26, 3.4, -38], biteT: [[4.42, 7.0], [4.8, 7.5], [5.12, 6.5]] },
+  // H: plump tilted kidney, blunt beak, no tail; one shallow oval scoop from the back flank instead of a round bite
+  H1: { ...base, a: 31, b: 37, taper: 0.06, bend: 0.30, beak: 3.4, beakAt: -0.95, beakW: 0.30, lean: 0.50, scoop: [3.20, 11, 15, 6.0] },
+  H2: { ...base, a: 31, b: 37, taper: 0.06, bend: 0.30, beak: 3.4, beakAt: -0.95, beakW: 0.30, lean: 0.50, stem: [9, 7.5, 0.5], scoop: [3.20, 11, 15, 6.0] },
+  H3: { ...base, a: 30, b: 38, taper: 0.10, bend: 0.36, beak: 4.2, beakAt: -1.0, beakW: 0.26, lean: 0.62, scoop: [3.45, 10, 13, 5.0] },
+  H4: { ...base, a: 31, b: 37, taper: 0.06, bend: 0.30, beak: 3.4, beakAt: -0.95, beakW: 0.30, lean: -0.50, scoop: [3.20, 11, 15, 6.0] },
+  // J: the scoop moved to mid-height on the back flank; plump and long bodies, with and without a stub
+  J1: { ...base, a: 30, b: 38, taper: 0.07, bend: 0.32, beak: 3.6, beakAt: -0.95, beakW: 0.28, lean: 0.52, scoop: [2.62, 10.5, 15, 5.2] },
+  J2: { ...base, a: 30, b: 38, taper: 0.07, bend: 0.32, beak: 3.6, beakAt: -0.95, beakW: 0.28, lean: 0.52, stem: [8.5, 7.0, 0.55], scoop: [2.62, 10.5, 15, 5.2] },
+  J3: { ...base, a: 26, b: 41, taper: 0.10, bend: 0.40, beak: 4.0, beakAt: -0.98, beakW: 0.26, lean: 0.70, scoop: [2.50, 9.5, 14.5, 4.8] },
+  J4: { ...base, a: 26, b: 41, taper: 0.10, bend: 0.40, beak: 4.0, beakAt: -0.98, beakW: 0.26, lean: 0.70, stem: [8.5, 6.5, 0.7], scoop: [2.50, 9.5, 14.5, 4.8] },
+  J5: { ...base, a: 26, b: 41, taper: 0.10, bend: 0.40, beak: 4.0, beakAt: -0.98, beakW: 0.26, lean: 0.70, stem: [8.5, 6.5, 0.7], scoop: [3.55, 9.5, 14.5, 4.8] }
+};
+paper.setup(new paper.Size(100, 100));
+const rows = document.getElementById('rows');
+window.MARKS = {};
+for (const [k, v] of Object.entries(V)) {
+  let shape = new paper.Path({ segments: outline(v), closed: true });
+  shape.smooth({ type: 'continuous' });
+  shape.simplify(0.02);
+  const raw = outline(v), at = (t) => raw[Math.round(((t % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) / (2 * Math.PI) * raw.length) % raw.length];
+  if (v.stem) {                       // a short stalk at the shoulder, part of the same shape
+    const [len, w, ang] = v.stem, top = at(Math.PI / 2 + 0.12);
+    const st = new paper.Path.Rectangle({ point: [top[0] - w / 2, top[1] - len + 3], size: [w, len], radius: w / 2 });
+    st.rotate(ang * 180 / Math.PI, new paper.Point(top[0], top[1]));
+    const u = shape.unite(st); shape.remove(); st.remove(); shape = u;
+  }
+  if (v.leaf) {                       // one long narrow leaf growing out of the shoulder, joined to the fruit
+    const [L, hw, deg] = v.leaf, p0 = at(Math.PI / 2 + 0.1), h = L / 2;
+    const R = (h * h + hw * hw) / (2 * hw), d = R - hw, th = deg * Math.PI / 180;
+    const dir = [Math.sin(th) * -1, -Math.cos(th)], nrm = [-dir[1], dir[0]];
+    const mid = [p0[0] + dir[0] * (h - 2.5), p0[1] + dir[1] * (h - 2.5)];
+    const c1 = new paper.Path.Circle(new paper.Point(mid[0] + nrm[0] * d, mid[1] + nrm[1] * d), R);
+    const c2 = new paper.Path.Circle(new paper.Point(mid[0] - nrm[0] * d, mid[1] - nrm[1] * d), R);
+    const lens = c1.intersect(c2); c1.remove(); c2.remove();
+    const u = shape.unite(lens); shape.remove(); lens.remove(); shape = u;
+  }
+  const bites = (v.bites || []).slice();
+  for (const [t, r] of (v.biteT || [])) {   // a scallop centred a little outside the outline at parameter t
+    const q = at(t), dx = q[0] - 50, dy = q[1] - 50, l = Math.hypot(dx, dy);
+    bites.push([q[0] + dx / l * r * 0.28, q[1] + dy / l * r * 0.28, r]);
+  }
+  if (v.scoop) {                      // an oval scoop: deep rx, long ry, centred `push` outside the outline at t
+    const [t, rx, ry, push] = v.scoop, q = at(t), dx = q[0] - 50, dy = q[1] - 50, l = Math.hypot(dx, dy);
+    const el = new paper.Path.Ellipse({ center: [q[0] + dx / l * push, q[1] + dy / l * push], radius: [rx, ry] });
+    el.rotate(Math.atan2(dy, dx) * 180 / Math.PI);
+    const next = shape.subtract(el); shape.remove(); el.remove(); shape = next;
+  }
+  for (const [cx, cy, r] of bites) {
+    const next = shape.subtract(new paper.Path.Circle(new paper.Point(cx, cy), r));
+    shape.remove(); shape = next;
+  }
+  // fit to a 100 box with 6 units of padding, centred
+  const bb = shape.bounds, sc = 88 / Math.max(bb.width, bb.height);
+  shape.scale(sc, bb.center); shape.translate(new paper.Point(50, 50).subtract(shape.bounds.center));
+  const d = shape.pathData.replace(/(\d+\.\d{2})\d+/g, '$1');
+  window.MARKS[k] = d;
+  const svg = (size, fill) => `<svg viewBox="0 0 100 100" width="${size}" height="${size}"><path d="${d}" fill="${fill}"/></svg>`;
+  rows.insertAdjacentHTML('beforeend', `<div class="row">
+     <figure>${svg(190, '#1a1712')}<figcaption>${k}</figcaption></figure>
+     <figure>${svg(56, '#1a1712')}</figure>
+     <figure>${svg(22, '#1a1712')}</figure>
+     <figure class="dark">${svg(110, '#f4f1ea')}</figure>
+     <figure class="gold">${svg(110, 'rgba(255,255,255,.94)')}</figure>
+     <figure><svg viewBox="0 0 100 100" width="110" height="110"><defs><linearGradient id="g${k}" x1="0.15" y1="0.95" x2="0.85" y2="0.05"><stop offset="0" stop-color="#8fae3a"/><stop offset="0.42" stop-color="#f5b11e"/><stop offset="1" stop-color="#e4532b"/></linearGradient></defs><path d="${d}" fill="url(#g${k})"/></svg></figure></div>`);
+}
+
+/* THE LOCKED MARK (2026-12-05). Everything above is the trail of rejected rounds.
+   The final outline is a hand-drawn body minus a rounded rectangle: a bite with a flat floor,
+   because whoever bit it hit the phone. This block reproduces img/mark.svg exactly. */
+(function () {
+  const BODY = 'M43,6 C57,3 69,12 75,26 C79,35 81,45 83,53 C84.2,58 86,61 88,64 C90.5,68 90,72 88,76 C86.5,79 86,81 84,84 C78.5,92 68,95.5 56,94.5 C38,93 20,81 12.5,62 C7.5,49 8.5,33 16,21 C22,11.5 32,7.5 43,6 Z';
+  const [cx, cy, w, h, r, rot] = [9.5, 44, 14.5, 32, 13, 7];   // bite: centre, half-depth, height, corner radius, tilt
+  const body = new paper.Path(BODY); body.closed = true;
+  const bite = new paper.Path.Rectangle({ point: [cx - w, cy - h / 2], size: [w * 2, h], radius: r }); bite.rotate(rot, [cx, cy]);
+  const s = body.subtract(bite); body.remove(); bite.remove();
+  const bb = s.bounds, sc = 88 / Math.max(bb.width, bb.height); s.scale(sc, bb.center); s.translate(new paper.Point(50, 50).subtract(s.bounds.center));
+  const d = s.pathData.replace(/(\d+\.\d{2})\d+/g, '$1'); s.remove(); window.MARKS.FINAL = d;
+  const svg = (size, fill) => `<svg viewBox="0 0 100 100" width="${size}" height="${size}"><path d="${d}" fill="${fill}"/></svg>`;
+  rows.insertAdjacentHTML('afterbegin', `<div class="row"><figure>${svg(190, '#1a1712')}<figcaption>FINAL</figcaption></figure><figure>${svg(56, '#1a1712')}</figure><figure>${svg(22, '#1a1712')}</figure><figure class="dark">${svg(110, '#f4f1ea')}</figure></div>`);
+})();
+</script>

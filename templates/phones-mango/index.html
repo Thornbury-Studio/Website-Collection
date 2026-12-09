@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mango. There is a phone in this mango.</title>
+<meta name="description" content="Mango is a fictional 5.4 mm phone. It sits where the stone would be. Draw a line through the mango to find it.">
+<meta name="theme-color" content="#F4F1EA">
+<link rel="canonical" href="https://templates.thornburystudio.com/templates/phones-mango/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mango">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="There is a phone in this mango.">
+<meta property="og:description" content="Mango is a fictional 5.4 mm phone. It sits where the stone would be. Draw a line through the mango to find it.">
+<meta property="og:url" content="https://templates.thornburystudio.com/templates/phones-mango/">
+<meta property="og:image" content="https://templates.thornburystudio.com/templates/phones-mango/img/og-home.webp">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A mango caught mid-slice on pale paper, juice in the air, beside the line: There is a phone in this mango. A gauge down the edge reads 93 mm thick.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="There is a phone in this mango.">
+<meta name="twitter:description" content="Mango is a fictional 5.4 mm phone. It sits where the stone would be. Draw a line through the mango to find it.">
+<meta name="twitter:image" content="https://templates.thornburystudio.com/templates/phones-mango/img/og-home.webp">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/mona-sans-latin-wdth-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#after">Skip the slicing</a>
+
+<header class="nav" aria-label="Mango">
+  <a class="brand" href="index.html" aria-label="Mango, home">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M42.35,6.56c13.80,-2.95 25.63,5.91 31.55,19.72c3.94,8.87 5.91,18.73 7.88,26.62c1.18,4.93 2.95,7.88 4.93,10.84c2.46,3.94 1.97,7.88 0,11.83c-1.47,2.95 -1.97,4.93 -3.94,7.88c-5.42,7.88 -15.77,11.33 -27.60,10.35c-17.74,-1.47 -35.49,-13.31 -42.89,-32.04c-0.23,-0.61 -0.45,-1.23 -0.66,-1.86c5.87,-0.53 10.79,-5.10 11.54,-11.20l0.72,-5.87c0.86,-7.02 -4.13,-13.42 -11.16,-14.28l-0.51,-0.06c0.94,-2.49 2.12,-4.88 3.52,-7.13c5.91,-9.36 15.77,-13.31 26.62,-14.79z"/></svg>
+    <span>Mango</span>
+  </a>
+  <nav aria-label="Pages">
+    <a href="slim.html">Slim</a>
+    <a href="ripen.html">Ripen</a>
+    <a href="nectar.html">Nectar</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero" id="slice" aria-labelledby="hero-h">
+    <canvas id="stage" aria-hidden="true"></canvas>
+    <canvas id="photo" width="2" height="2" aria-hidden="true"></canvas>
+
+    <div class="hero-ui">
+      <div class="say say-start">
+        <h1 id="hero-h">There is a phone<br>in this mango.</h1>
+        <p>Draw a line through it.</p>
+      </div>
+      <div class="say say-found" aria-hidden="true">
+        <p class="h1">No stone.<br>Just Mango.</p>
+        <p>A phone, where the stone should be.</p>
+      </div>
+
+      <div class="rule" aria-hidden="true">
+        <svg viewBox="0 0 16 120" preserveAspectRatio="none"><path id="ruleTicks" d="M16 0h-14M16 120h-14"/></svg>
+        <span style="bottom:0">0</span><span style="bottom:100%">120 mm</span>
+      </div>
+      <div class="rule-index" aria-hidden="true"></div>
+      <div class="gauge" aria-hidden="true">
+        <span class="gauge-num" id="gauge">110</span>
+        <span class="gauge-unit">mm<br><i>thick</i></span>
+      </div>
+
+      <div class="hero-actions">
+        <button class="chip" id="autoSlice" type="button">Slice for me</button>
+        <button class="chip chip-again" id="againBtn" type="button">Another mango</button>
+        <a class="chip chip-quiet chip-show" href="#share">Show someone</a>
+        <button class="chip chip-quiet" id="soundBtn" type="button" aria-pressed="false"><span class="dot" aria-hidden="true"></span><span data-label>Sound: off</span></button>
+      </div>
+
+      <div class="hint" aria-hidden="true"><span></span></div>
+      <p class="sr-only" id="live" aria-live="polite"></p>
+    </div>
+
+    <noscript><p class="fallback">Mango is a fictional 5.4 mm phone. The slicing needs JavaScript; the rest of the page does not.</p></noscript>
+    <p class="fallback fallback-gl">Mango is a fictional 5.4 mm phone that sits where the stone would be. This browser cannot draw the mango, so here is the short version: slice it, and there is a phone inside.</p>
+  </section>
+
+  <section class="sec proof has-floats" id="after" aria-labelledby="proof-h">
+    <img class="float far" src="img/float/p03.webp" width="752" height="492" alt="" aria-hidden="true" draggable="false" loading="lazy" decoding="async" data-k="0.08" data-r="-9" style="--r:4%;--t:2.4%;--w:clamp(96px,13vw,200px)">
+    <img class="float mid float-wide" src="img/float/p07.webp" width="260" height="252" alt="" aria-hidden="true" draggable="false" loading="lazy" decoding="async" data-k="-0.12" data-r="34" style="--l:44%;--t:24%;--w:clamp(48px,5.4vw,84px)">
+    <img class="float near float-wide" src="img/float/p02.webp" width="760" height="688" alt="" aria-hidden="true" draggable="false" loading="lazy" decoding="async" data-k="-0.5" data-r="12" style="--l:-11%;--t:40%;--w:clamp(220px,27vw,410px)">
+    <img class="float mid float-wide" src="img/float/p05.webp" width="532" height="556" alt="" aria-hidden="true" draggable="false" loading="lazy" decoding="async" data-k="-0.16" data-r="-14" style="--l:21%;--t:55%;--w:clamp(110px,16vw,250px)">
+    <img class="float far" src="img/float/p09.webp" width="252" height="264" alt="" aria-hidden="true" draggable="false" loading="lazy" decoding="async" data-k="0.2" data-r="20" style="--r:3%;--t:60%;--w:clamp(40px,4.6vw,72px);--mr:6%;--mt:45.5%;--mw:50px">
+    <div class="proof-head">
+      <h2 class="display" id="proof-h">Thinner than the stone it replaced.</h2>
+      <p class="lede">A mango stone is about 18 mm thick. Mango is 5.4 mm.</p>
+    </div>
+    <figure class="sect">
+      <div class="sect-row">
+        <div class="sect-item">
+          <svg viewBox="0 0 60 26" aria-hidden="true">
+            <defs><pattern id="hatch" width="1.5" height="1.5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="1.5" stroke="#1a1712" stroke-width="0.2"/></pattern></defs>
+            <path class="ink-dash" d="M0,4H60M0,22H60"/>
+            <path d="M7,13C7,7 16,4 30,4C44,4 53,7.5 53,13C53,18.5 44,22 30,22C16,22 7,19 7,13Z" fill="url(#hatch)"/>
+            <path class="ink-line" d="M7,13C7,7 16,4 30,4C44,4 53,7.5 53,13C53,18.5 44,22 30,22C16,22 7,19 7,13Z"/>
+            <path class="ink-line" d="M57.5,4V22M56.3,4H58.7M56.3,22H58.7"/>
+          </svg>
+          <p><b>18 mm</b>A mango stone, give or take a mango.</p>
+        </div>
+        <div class="sect-item">
+          <svg viewBox="0 0 84 26" aria-hidden="true">
+            <path class="ink-dash" d="M0,4H84M0,22H84"/>
+            <rect class="ink-fill" x="4" y="5.8" width="71.6" height="5.4" rx="2.7"/>
+            <rect class="ink-fill" x="4" y="11.2" width="71.6" height="5.4" rx="2.7"/>
+            <rect class="ink-fill" x="4" y="16.6" width="71.6" height="5.4" rx="2.7"/>
+            <path class="ink-line" d="M80,5.8V22M78.8,5.8H81.2M78.8,22H81.2"/>
+          </svg>
+          <p><b>16.2 mm</b>Three Mangos, stacked. Still thinner.</p>
+        </div>
+      </div>
+    </figure>
+    <figure class="still-fig">
+      <img src="img/still/hero.webp" width="1600" height="2000" loading="lazy" decoding="async" alt="The back of Mango on a pale surface: satin glass that runs from blush through gold to a little leaf green, one lens in the top-left corner and the small bitten-mango mark in the bottom-right.">
+      <figcaption>
+        <p class="title">One lens.<br>One mark.<br>Nothing in between.</p>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="sec doors" aria-labelledby="doors-h">
+    <h2 class="sr-only" id="doors-h">Three more things to do with it</h2>
+    <a class="door" href="slim.html" data-door="slim">
+      <span class="door-name">Slim</span>
+      <span class="door-say"><b>Turn it sideways.</b>It nearly is not there.</span>
+      <span class="door-fig"><canvas width="600" height="840" aria-hidden="true"></canvas></span>
+    </a>
+    <a class="door" href="ripen.html" data-door="ripen">
+      <span class="door-name">Ripen</span>
+      <span class="door-say"><b>Press it and it ripens.</b>Four finishes, one fruit.</span>
+      <span class="door-fig"><img src="img/ripen-s/unripe.webp" width="480" height="600" loading="lazy" decoding="async" alt=""><img class="over" src="img/ripen-s/ripe.webp" width="480" height="600" loading="lazy" decoding="async" alt=""></span>
+    </a>
+    <a class="door" href="nectar.html" data-door="nectar">
+      <span class="door-name">Nectar</span>
+      <span class="door-say"><b>The software is poured.</b>A liquid screen you can stir.</span>
+      <span class="door-fig"><img src="img/still/front-s.webp" width="480" height="600" loading="lazy" decoding="async" alt=""></span>
+    </a>
+  </section>
+
+  <section class="sec share has-floats" id="share" aria-labelledby="share-h">
+    <img class="float mid" src="img/float/p04.webp" width="612" height="484" alt="" aria-hidden="true" draggable="false" loading="lazy" decoding="async" data-k="-0.14" data-r="12" style="--l:5%;--t:5%;--w:clamp(110px,15vw,230px);--ml:auto;--mr:4%;--mt:2.5%;--mw:86px">
+    <img class="float far float-wide" src="img/float/p11.webp" width="180" height="180" alt="" aria-hidden="true" draggable="false" loading="lazy" decoding="async" data-k="0.24" data-r="0" style="--l:50%;--t:16%;--w:clamp(30px,3vw,46px)">
+    <div class="share-copy">
+      <h2 class="display" id="share-h">Show someone.</h2>
+      <p class="lede" id="shareLine">Hand them this page and say nothing.</p>
+      <div class="share-actions">
+        <button class="chip" id="shareBtn" type="button">Share the mango</button>
+        <button class="chip chip-quiet" id="copyBtn" type="button">Copy the link</button>
+        <a class="chip chip-quiet" id="saveBtn" href="#share" download="mango.jpg" hidden>Save the picture</a>
+      </div>
+      <p class="note" id="shareNote" aria-live="polite"></p>
+    </div>
+    <figure class="share-card">
+      <canvas id="shareCard" width="1080" height="1350" role="img" aria-label="A card to share: the Mango mark and the line, there is a phone in this mango."></canvas>
+    </figure>
+  </section>
+</main>
+
+<footer class="foot">
+  <p><strong>Mango is a fictional concept.</strong> There is no phone, no shop and nothing to buy. Every number on this site describes a design that exists only as drawings and renders.</p>
+  <nav aria-label="Footer">
+    <a href="index.html">Slice</a><a href="slim.html">Slim</a><a href="ripen.html">Ripen</a><a href="nectar.html">Nectar</a>
+  </nav>
+  <p class="foot-legal">&copy; 2026 Thornbury Studio.</p>
+</footer>
+
+<script src="js/slice-shaders.js"></script>
+<script src="js/slice.js"></script>
+<script src="js/home.js"></script>
+<script src="js/float.js"></script>
+</body>
+</html>

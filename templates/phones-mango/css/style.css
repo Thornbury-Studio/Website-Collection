@@ -1,0 +1,249 @@
+/* MANGO — a calm surface. Everything loud happens in the canvas underneath.
+   This file is the shared system for all four pages, then the landing page.
+   Type has two voices and only two:
+     .display / .title   the statements: Mona Sans, normal width, weight 520 to 560
+     .num / .wide        the product speaking (measurements, page names): width 125, weight 300 */
+
+@font-face {
+  font-family: "Mona Sans";
+  src: url("../fonts/mona-sans-latin-wdth-wght.woff2") format("woff2");
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  font-display: swap;
+}
+
+:root {
+  --paper: #f4f1ea;          /* the studio backdrop, matched to the canvas edge and to every still */
+  --paper-hi: #fbf9f4;
+  --ink: #1a1712;            /* 16.1:1 on paper */
+  --ink-2: #5a5348;          /* 6.7:1 on paper */
+  --rule: rgba(26, 23, 18, 0.12);
+  --gold: #f5b11e;
+  --blush: #e4532b;
+  --leaf: #8fae3a;
+  --glass: rgba(255, 253, 248, 0.58);
+  --glass-edge: rgba(255, 255, 255, 0.75);
+  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 10px 34px rgba(70, 45, 10, 0.09), 0 1px 2px rgba(70, 45, 10, 0.06);
+  --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --pad: clamp(20px, 3.4vw, 56px);
+  --gap: clamp(72px, 12vw, 190px);
+  --font: "Mona Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { background: var(--paper); color: var(--ink); -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-family: var(--font); font-size: 17px; line-height: 1.45; font-weight: 420; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+h1, h2, h3, p, figure { margin: 0; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+img, canvas, svg { display: block; max-width: 100%; }
+img { height: auto; }
+
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: var(--pad); top: -80px; z-index: 30; background: var(--ink); color: var(--paper); padding: 12px 18px; border-radius: 999px; text-decoration: none; }
+.skip:focus { top: 14px; }
+
+/* ------------------------------------------------------------ voices */
+.display { font-size: clamp(38px, 6.6vw, 118px); line-height: 0.96; letter-spacing: -0.042em; font-weight: 520; font-stretch: 96%; text-wrap: balance; }
+.title { font-size: clamp(30px, 4.3vw, 64px); line-height: 1.02; letter-spacing: -0.035em; font-weight: 560; font-stretch: 96%; text-wrap: balance; }
+.lede { font-size: clamp(18px, 1.5vw, 23px); line-height: 1.38; color: var(--ink-2); max-width: 31em; text-wrap: pretty; }
+.note { font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+.num, .wide { font-variation-settings: "wdth" 125, "wght" 300; letter-spacing: -0.045em; line-height: 0.82; }
+.unit { font-size: clamp(14px, 1.15vw, 18px); line-height: 1.2; font-weight: 600; }
+.unit i { font-style: normal; font-weight: 420; color: var(--ink-2); }
+
+.sec { padding: var(--gap) var(--pad) 0; }
+.sec-head { display: grid; gap: clamp(18px, 2.4vw, 34px); max-width: 1500px; }
+.glass { background: var(--glass); border: 1px solid var(--glass-edge); -webkit-backdrop-filter: blur(22px) saturate(1.7); backdrop-filter: blur(22px) saturate(1.7); box-shadow: var(--glass-shadow); }
+
+/* ---------------------------------------------------------------- nav */
+.nav {
+  position: fixed; z-index: 20; top: clamp(10px, 1.6vw, 20px); left: 50%; translate: -50% 0;
+  display: flex; align-items: center; gap: clamp(14px, 3vw, 40px);
+  padding: 3px 6px 3px 14px; border-radius: 13px;
+  background: var(--glass); border: 1px solid var(--glass-edge);
+  -webkit-backdrop-filter: blur(22px) saturate(1.7); backdrop-filter: blur(22px) saturate(1.7);
+  box-shadow: var(--glass-shadow);
+}
+.brand { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; text-decoration: none; font-weight: 640; font-stretch: 108%; letter-spacing: -0.01em; }
+.brand svg { width: 22px; height: 22px; flex: none; }
+.nav nav { display: flex; }
+.nav nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 9px; text-decoration: none; font-size: 15px; color: var(--ink-2); transition: color 0.2s, background-color 0.2s; }
+.nav nav a:hover { color: var(--ink); background: rgba(255, 255, 255, 0.6); }
+.nav nav a[aria-current="page"] { color: var(--ink); background: rgba(255, 255, 255, 0.78); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9); }
+
+/* -------------------------------------------------------------- bench */
+/* The art direction, shared by all four pages: a measuring bench. The site is about how thin
+   the phone is, so its furniture is instruments that do a job: millimetre rules, a red index,
+   drawings in millimetre units. Nothing here is decoration with a label: no figure numbers,
+   no captions under pictures, no corner marks. --mmpx is one millimetre in a drawn figure.
+   A scale bar is only for a figure the visitor is actually measuring against. */
+/* ink for drawn figures (SVGs in millimetre units) */
+.ink-line { fill: none; stroke: var(--ink); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.ink-thin { fill: none; stroke: var(--ink); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: 0.45; }
+.ink-dash { fill: none; stroke: var(--ink); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-dasharray: 5 4; opacity: 0.5; }
+.ink-fill { fill: var(--ink); }
+.paper-fill { fill: var(--paper); }
+
+/* ------------------------------------------------------------- floats */
+/* Layered depth: pieces of mango at three distances, moved on scroll by js/float.js.
+   Far ones sit behind the content, soft and small; near ones pass in front of it at the page
+   edges, large and out of focus. A section that holds floats is the positioning parent. */
+.has-floats { position: relative; overflow-x: clip; }
+.has-floats > :not(.float):not(.sr-only) { position: relative; z-index: 1; }
+/* a piece is placed with --l/--r/--t/--b and sized with --w; --ml/--mr/--mt/--mb/--mw move it on a phone,
+   where the same spot would put it behind a line of text or under a photograph */
+.float { position: absolute; z-index: 0; left: var(--l, auto); right: var(--r, auto); top: var(--t, auto); bottom: var(--b, auto); width: var(--w, 120px); max-width: none; height: auto; pointer-events: none; -webkit-user-select: none; user-select: none; will-change: transform; }
+/* where a section places its own children, the pieces go in a layer instead: one under the content, and
+   .over for the near pieces that pass in front of it */
+.has-layer { position: relative; isolation: isolate; overflow-x: clip; }
+.float-layer { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.float-layer.over { z-index: 5; }
+.float.far { filter: blur(1.6px); opacity: 0.92; }
+.float.near { z-index: 2; filter: blur(7px); }
+
+/* -------------------------------------------------------------- chips */
+.chip {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; cursor: pointer;
+  font-size: 15px; font-weight: 560; background: var(--ink); color: var(--paper); border: 1px solid var(--ink); text-decoration: none;
+  transition: transform 0.25s var(--ease), background-color 0.2s, color 0.2s;
+}
+.chip:hover { transform: translateY(-1px); }
+.chip:active { transform: scale(0.97); }
+.chip-quiet { background: var(--glass); color: var(--ink); border-color: var(--glass-edge); -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 6px 20px rgba(70, 45, 10, 0.07); }
+.chip .dot { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid currentColor; }
+.chip[aria-pressed="true"] .dot { background: var(--blush); border-color: var(--blush); }
+.chip[hidden] { display: none; }
+
+/* --------------------------------------------------------------- hero */
+.hero { position: relative; height: 100svh; min-height: 560px; overflow: hidden; background: var(--paper); }
+#stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: crosshair; opacity: 0; transition: opacity 0.9s var(--ease); }
+.hero.is-live #stage { opacity: 1; }
+/* the photograph the live phone hands over to once it is at rest; slice.js sizes, places and fades it */
+#photo { position: absolute; left: 0; top: 0; width: 2px; height: 2px; opacity: 0; pointer-events: none; will-change: transform, opacity; }
+.hero.is-found #stage { cursor: grab; }
+.hero-ui { position: absolute; inset: 0; pointer-events: none; }
+.hero-ui button { pointer-events: auto; }
+
+.say { position: absolute; left: var(--pad); bottom: calc(var(--pad) + 62px); max-width: min(44vw, 560px); transition: opacity 0.6s var(--ease), translate 0.8s var(--ease), filter 0.6s; }
+.say h1, .say .h1 { font-size: clamp(30px, 4.3vw, 64px); line-height: 1.02; letter-spacing: -0.035em; font-weight: 560; font-stretch: 96%; }
+.say p:not(.h1) { margin-top: 14px; color: var(--ink-2); font-size: clamp(16px, 1.25vw, 19px); }
+.say-found { opacity: 0; translate: 0 14px; filter: blur(6px); }
+.hero.is-found .say-start { opacity: 0; translate: 0 -14px; filter: blur(6px); }
+.hero.is-found .say-found { opacity: 1; translate: 0 0; filter: none; transition-delay: 0.9s; }
+
+/* The hero's rule runs up the right edge, 0 to 120 mm; a red index sits at the mango's
+   thinnest measurement and the big number hangs from it, so cutting makes it fall. */
+.hero { --rule-top: clamp(92px, 13svh, 128px); --g: 0.91; }
+.hero-ui { container-type: size; --rule-h: calc(100cqh - var(--rule-top) - var(--pad)); }
+.rule { position: absolute; right: 0; top: var(--rule-top); bottom: var(--pad); width: 16px; }
+.rule svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.rule path { fill: none; stroke: var(--ink); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: 0.5; }
+.rule span { position: absolute; right: 22px; font-size: 11px; line-height: 1; color: var(--ink-2); translate: 0 50%; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rule-index { position: absolute; right: 0; bottom: var(--pad); width: 38px; height: 2px; margin-bottom: -1px; background: var(--blush); translate: 0 calc(var(--g) * -1 * var(--rule-h)); }
+.gauge { position: absolute; right: 50px; bottom: var(--pad); display: flex; align-items: flex-end; gap: 10px; translate: 0 calc(var(--g) * (100% - var(--rule-h))); }
+.gauge-num { font-size: clamp(54px, 9.4vw, 150px); line-height: 0.8; letter-spacing: -0.045em; font-variation-settings: "wdth" 125, "wght" 300; text-align: right; white-space: nowrap; }
+.gauge-unit { padding-bottom: 0.4em; font-size: clamp(14px, 1.15vw, 18px); line-height: 1.2; font-weight: 600; }
+.gauge-unit i { font-style: normal; font-weight: 420; color: var(--ink-2); }
+
+.hero-actions { position: absolute; left: var(--pad); bottom: var(--pad); display: flex; flex-wrap: wrap; gap: 8px; }
+.chip-again, .chip-show { display: none; }
+.hero.is-found .chip-again, .hero.is-found .chip-show { display: inline-flex; }
+.hero.is-found #autoSlice, .hero.is-melting #autoSlice { display: none; }
+
+/* a ghost stroke until the first cut */
+.hint { position: absolute; left: 50%; top: 50%; width: min(46vw, 420px); height: 2px; translate: -50% -50%; rotate: -24deg; overflow: hidden; opacity: 0.9; transition: opacity 0.4s; }
+.hint span { position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(26, 23, 18, 0.55) 45%, #fff 50%, rgba(26, 23, 18, 0.55) 55%, transparent); translate: -100% 0; animation: hint 2.6s var(--ease) 1.2s infinite; }
+@keyframes hint { 0% { translate: -100% 0; } 38%, 100% { translate: 100% 0; } }
+.hero.is-cut .hint, .hero.is-melting .hint, .hero.is-found .hint, .hero.no-gl .hint { opacity: 0; }
+
+.fallback { position: absolute; left: var(--pad); right: var(--pad); top: 30%; max-width: 34em; font-size: 20px; }
+.fallback-gl { display: none; }
+.hero.no-gl .fallback-gl { display: block; }
+.hero.no-gl .gauge, .hero.no-gl .hero-actions { display: none; }
+
+/* -------------------------------------------------------------- proof */
+.proof-head { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 90px); align-items: end; }
+/* two sections cut across, drawn in millimetres at one scale, so the picture is the claim */
+.sect { --mmpx: clamp(3.7px, 0.5vw, 7.4px); margin-top: clamp(30px, 4.4vw, 72px); }
+.sect-row { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: clamp(26px, 4vw, 60px) clamp(20px, 6vw, 110px); }
+.sect-item { display: grid; gap: clamp(14px, 1.6vw, 22px); }
+.sect-item svg { height: calc(var(--mmpx) * 26); overflow: visible; }
+.sect-item p { font-size: 15px; color: var(--ink-2); max-width: 22em; }
+.sect-item p b { display: block; color: var(--ink); font-size: clamp(30px, 3.6vw, 56px); font-weight: 300; font-variation-settings: "wdth" 125, "wght" 300; letter-spacing: -0.04em; line-height: 1; margin-bottom: 8px; }
+/* the back of the phone, a still beside one statement */
+.still-fig { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr); gap: clamp(20px, 5vw, 90px); align-items: end; margin-top: var(--gap); }
+.still-fig img { grid-column: 2; grid-row: 1; width: 100%; max-height: 94svh; object-fit: contain; }
+.still-fig figcaption { grid-column: 1; grid-row: 1; display: grid; gap: clamp(16px, 2vw, 28px); padding-bottom: clamp(20px, 6vw, 96px); }
+
+/* -------------------------------------------------------------- doors */
+.doors { padding-top: var(--gap); }
+.door {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) clamp(150px, 17vw, 250px); gap: clamp(16px, 3vw, 56px); align-items: center;
+  padding: clamp(18px, 2.2vw, 34px) var(--pad); margin: 0 calc(var(--pad) * -1); border-top: 1px solid var(--rule);
+  text-decoration: none; min-height: clamp(190px, 23vw, 350px); overflow: hidden;
+}
+.door:last-of-type { border-bottom: 1px solid var(--rule); }
+.door-name { font-size: clamp(64px, 13.5vw, 250px); font-variation-settings: "wdth" 125, "wght" 300; letter-spacing: -0.055em; line-height: 0.8; transition: font-variation-settings 0.7s var(--ease), translate 0.7s var(--ease); }
+.door-say { font-size: clamp(16px, 1.3vw, 20px); color: var(--ink-2); max-width: 22em; }
+.door-say b { display: block; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+.door-fig { position: relative; justify-self: end; width: 100%; aspect-ratio: 5 / 7; }
+.door-fig canvas, .door-fig img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.door-fig .over { -webkit-mask-image: linear-gradient(100deg, #000 calc(var(--k, 0.5) * 140% - 22%), transparent calc(var(--k, 0.5) * 140% - 2%)); mask-image: linear-gradient(100deg, #000 calc(var(--k, 0.5) * 140% - 22%), transparent calc(var(--k, 0.5) * 140% - 2%)); }
+.door::after { content: ""; position: absolute; right: var(--pad); top: clamp(18px, 2.2vw, 34px); width: 12px; height: 12px; border-top: 1.5px solid var(--ink); border-right: 1.5px solid var(--ink); opacity: 0; translate: -8px 8px; transition: opacity 0.3s, translate 0.5s var(--ease); }
+@media (hover: hover) {
+  .door:hover .door-name { font-variation-settings: "wdth" 125, "wght" 520; translate: 0.04em 0; }
+  .door:hover::after { opacity: 1; translate: 0 0; }
+}
+.door:focus-visible { outline-offset: -4px; }
+
+/* -------------------------------------------------------------- share */
+.share { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: clamp(28px, 6vw, 110px); align-items: center; padding-bottom: var(--gap); }
+.share-copy { display: grid; gap: clamp(18px, 2.2vw, 30px); justify-items: start; }
+.share-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.share-card { justify-self: center; width: min(100%, 420px); }
+.share-card canvas { width: 100%; height: auto; background: var(--paper-hi); box-shadow: 0 18px 50px rgba(70, 45, 10, 0.12), 0 1px 2px rgba(70, 45, 10, 0.08); }
+.share-best { font-weight: 600; color: var(--ink); }
+
+/* --------------------------------------------------------------- next */
+.next { display: grid; gap: 10px; padding: var(--gap) var(--pad); text-decoration: none; border-top: 1px solid var(--rule); margin-top: var(--gap); }
+.next-k { font-size: 15px; color: var(--ink-2); }
+.next-name { font-size: clamp(64px, 15vw, 280px); font-variation-settings: "wdth" 125, "wght" 300; letter-spacing: -0.055em; line-height: 0.8; transition: font-variation-settings 0.7s var(--ease); }
+@media (hover: hover) { .next:hover .next-name { font-variation-settings: "wdth" 125, "wght" 520; } }
+
+/* --------------------------------------------------------------- foot */
+.foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px clamp(24px, 5vw, 80px); align-items: start; padding: 34px var(--pad) 44px; border-top: 1px solid var(--rule); font-size: 14px; color: var(--ink-2); }
+.foot p { max-width: 44em; }
+.foot strong { color: var(--ink); font-weight: 600; }
+.foot nav { display: flex; flex-wrap: wrap; gap: 0 4px; margin: -12px -12px 0 0; }
+.foot nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; text-decoration: none; color: var(--ink); border-radius: 999px; }
+.foot nav a:hover { background: rgba(255, 255, 255, 0.7); }
+.foot-legal { grid-column: 1 / -1; }
+
+@media (max-width: 860px) {
+  .proof-head, .share, .still-fig { grid-template-columns: minmax(0, 1fr); }
+  .still-fig img, .still-fig figcaption { grid-column: 1; grid-row: auto; }
+  .still-fig figcaption { padding-bottom: 0; }
+  .door { grid-template-columns: minmax(0, 1fr) clamp(96px, 26vw, 150px); }
+  .door-name { grid-column: 1; }
+  .door-say { grid-column: 1; grid-row: 2; }
+  .door-fig { grid-column: 2; grid-row: 1 / span 2; }
+  .foot { grid-template-columns: minmax(0, 1fr); }
+  .foot nav { margin: 0 0 0 -12px; }
+}
+@media (max-width: 720px) {
+  .nav { left: 10px; right: 10px; translate: none; justify-content: space-between; gap: 6px; padding-left: 12px; }
+  .nav nav a { padding: 0 10px; }
+  .float-wide { display: none; }
+  .float { left: var(--ml, var(--l, auto)); right: var(--mr, var(--r, auto)); top: var(--mt, var(--t, auto)); bottom: var(--mb, var(--b, auto)); width: var(--mw, var(--w, 120px)); }
+  .hero { --rule-top: 92px; }
+  .say { left: var(--pad); right: 64px; top: 92px; bottom: auto; max-width: none; }
+  .gauge { right: auto; left: var(--pad); bottom: calc(var(--pad) + 112px); translate: none; }
+  .rule, .rule-index { display: none; }   /* on a phone the number sits bottom left, a screen away from this scale: the number alone says it */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition-duration: 0.01ms !important; animation: none !important; }
+  .hint span { translate: 0 0; }
+}

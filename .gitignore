@@ -132,3 +132,9 @@ templates/wellness-hollin/tools/shots/
 templates/phones-mango-b/tools/raw/
 templates/phones-mango-b/tools/shots/
 templates/phones-mango-b/**/__pycache__/
+
+# MANGO: Blender scenes, render masters and generation outputs (jobs in tools/LEDGER.md) stay local;
+# they are re-derived into templates/phones-mango/img/ by tools/. tools/shots/ is verification output.
+templates/phones-mango/tools/raw/
+templates/phones-mango/tools/shots/
+templates/phones-mango/**/__pycache__/
