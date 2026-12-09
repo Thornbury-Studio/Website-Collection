@@ -15,7 +15,7 @@ Every photo, film and the logo come from the salon's own website, https://www.sa
 | styling-700/1400.webp | https://static.wixstatic.com/media/71f420_8442619b8ac04f96b46dfb9ca6e38bba~mv2.jpg | Home, Promotions | 3494×5268 original |
 | mirror-800/1600.webp | https://static.wixstatic.com/media/71f420_ba8beee9f0684819bca13ff5f05375de~mv2.jpg | The Team, Promotions | 4929×3489 original |
 | street-mirror-600/1200.webp | https://static.wixstatic.com/media/71f420_d5fb2793e07347e1823e7bff9af51b35~mv2.jpeg | The Team | 1200×1600 original |
-| wall-sign-500/1000.webp | https://static.wixstatic.com/media/71f420_ddf2fdb3c7344d68bc480049a759297c~mv2.jpg | Home hero, The Team | 1024×1498 original |
+| wall-sign-500/1000.webp | https://static.wixstatic.com/media/71f420_ddf2fdb3c7344d68bc480049a759297c~mv2.jpg | The Team | 1024×1498 original |
 | fringe-cut-500/1000.webp | https://static.wixstatic.com/media/71f420_797c8193ec58431fb819f4adba7652e3~mv2.jpg | Home, Promotions | 1024×1473 original |
 | design-book-700/1400.webp | https://static.wixstatic.com/media/71f420_29a404ded04640988117890b2d95f761~mv2.jpeg | Services | 1536×2048 phone photo, slightly soft, used at most 700 px wide on screen |
 | headspa-rinse-620/1240.webp | https://static.wixstatic.com/media/71f420_3a72ca198d5a41bda4dd1672ded594d3~mv2.png | Head Spa, Promotions | 1240×1748 original (likely OWAY supplier image) |

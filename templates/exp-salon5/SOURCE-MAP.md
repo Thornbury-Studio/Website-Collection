@@ -67,6 +67,19 @@ Live site crawled on 2026-12-09: https://www.salon5.net (Wix). Every page, the n
 - Combo sets: Hydra Colour Refresh 188/228/268/308; Hydra Smooth Rebond Ritual 238/288/338/388; Hydra Curl Ritual 268/308/368/438; contents of each; T&C: only senior stylists, limited-time offers, one special offer per customer, strictly by appointment.
 - Birthday month 20%; Review 10% next visit; Bring a friend 10% haircuts/hair wash and 15% chemical or treatment; First timer 10% all hair services (except wash/blow, student's/kid's haircut); Referral 10% for both.
 
+## Verified against the salon's own files (re-checked 2026-12-09)
+
+Each item below was re-read from the file itself (the image viewed, the PDF pages rendered), not from notes.
+
+| Item on the demo | Where it sits | Source file | What the source shows |
+| --- | --- | --- | --- |
+| Combo set prices, all 12 cells (S/M/L/XL) | `promotions.html#combo` | Flyer image https://static.wixstatic.com/media/71f420_8737337efd0041d89dedddb9b5947143~mv2.png (1240×1753 PNG), opened from the "COMBO SET PROMOTION" link on https://www.salon5.net/promotions | Hydra Colour Refresh $188 $228 $268 $308; Hydra Smooth Rebond Ritual $238 $288 $338 $388; Hydra Curl Ritual $268 $308 $368 $438. Columns headed S, M, L, XL. Every cell on the demo matches. |
+| Contents of each set | same table | same flyer image | Haircut + One-Tone Colour / Straight Rebond / Hot Perm + Micro Bubble Wash + Hydra Boost. Matches. |
+| Terms (four lines) | `ul.terms` under the combo table | same flyer image, "T&C:" block | "Only apply to Senior Stylists", "Limited-time offers", "Special offers to One per customer", "Strictly by Appointment". The demo keeps all four, lightly regrammared (applies; are one per customer). |
+| Ritual durations 60, 90 and 120 minutes | `headspa.html#rituals` | Spa card PDF https://www.salon5.net/_files/ugd/71f420_029508842c664b018590271745c7f20c.pdf (6 pages), linked as "View spa card" on https://www.salon5.net/headspa | Page 1 "CLASSIC Head SPA by OWAY … Duration 60 minutes"; page 3 "Signature Head SPA by OWAY … Duration 90 minutes"; page 5 "Royal Hair & Head SPA by OWAY & Advante … Duration 120 minutes". Matches. |
+
+Nothing had to be removed: all three items trace to the salon's own material.
+
 ## Links kept exactly
 
 | Link | Where on old site | Where on new site |

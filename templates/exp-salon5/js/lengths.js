@@ -41,19 +41,22 @@
   const checked = document.querySelector('input[name="length"]:checked');
   apply(checked ? checked.value : '');
 
-  /* Highlight the category in the jump bar that is currently on screen. */
-  const links = document.querySelectorAll('.jump a');
-  if (!('IntersectionObserver' in window)) return;
-  const byId = new Map([...links].map(a => [a.hash.slice(1), a]));
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      links.forEach(a => a.classList.remove('is-current'));
-      byId.get(entry.target.id).classList.add('is-current');
+  /* Highlight the category in the jump bar whose section holds the line 45% down the screen.
+     Above the first category (or below the last) nothing is highlighted. */
+  const links = [...document.querySelectorAll('.jump a')];
+  const pairs = links.map(a => [a, document.getElementById(a.hash.slice(1))]).filter(p => p[1]);
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const line = window.innerHeight * 0.45;
+    let current = null;
+    pairs.forEach(([a, section]) => {
+      const r = section.getBoundingClientRect();
+      if (r.top <= line && r.bottom > line) current = a;
     });
-  }, { rootMargin: '-40% 0px -55% 0px' });
-  byId.forEach((_, id) => {
-    const section = document.getElementById(id);
-    if (section) observer.observe(section);
-  });
+    links.forEach(a => a.classList.toggle('is-current', a === current));
+  };
+  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  window.addEventListener('resize', update);
+  update();
 })();

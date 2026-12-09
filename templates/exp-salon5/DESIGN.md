@@ -21,11 +21,11 @@ All sampled from the live site, plus one darker brown for the footer.
 | `--olive` | #6a6a3a | Headlines | 5.21:1 on cream |
 | `--olive-deep` | #5c5c30 | Current nav item, captions | 6.43:1 on cream |
 | `--sage` | #999c68 | Colour blocks (team, rituals, recent work) | |
-| `--sage-ink` | #3e2816 | Body text on sage | 4.81:1 on sage |
-| `--brown` | #52361f | Body text, buttons, headings on sage | 10.21:1 on cream; 3.83:1 on sage (large headings only) |
+| `--sage-ink` | #3e2816 | Everything smaller than a heading on sage: body text, h3 titles (head spa steps, team names, ritual names), work captions, the outline WhatsApp button text and border | 4.81:1 on sage |
+| `--brown` | #52361f | Body text, buttons, headings on sage | 10.21:1 on cream; 3.83:1 on sage, so on sage it is used only for h2 headings (large text, 3:1 rule) |
 | `--brown-night` | #3a2a1c | Footer ground | cream text 12.74:1 |
 | `--peach` | #e3c4b1 | Offer panels | brown text 6.71:1 |
-| `--muted` | #6b5640 | Secondary text | 6.42:1 on cream |
+| `--muted` | #6b5640 | Secondary text on cream and paper; never on sage (2.41:1) | 6.42:1 on cream |
 | `--focus` | #3a2a1c | Focus ring, 3 px with offset; cream ring in the footer | 12.74:1 on cream, about 4.8:1 on sage |
 | kicker orange | #9a4f17 | "New service" label, combo names | 5.55:1 on cream |
 | footer labels | #c9cba3, #e3c4b1 | Footer headings, base line | 8.22:1 and 8.38:1 on footer ground |
@@ -43,14 +43,16 @@ All sampled from the live site, plus one darker brown for the footer.
 - Breakpoints: 1120 px (nav collapses to a menu button), 820 px (splits stack), 640 px (price tables become stacked rows with labelled lengths).
 
 ## Elevation and depth
-- Depth comes from layering, not shadows: a smaller photo framed in the ground colour overlaps a larger one (`.layers`, `.hero-photo`) and the two drift at different speeds with GSAP ScrollTrigger (`data-parallax`, percent of the element's own height).
-- One soft shadow only: the floating Book now button and the hero's inset photo.
+- Depth comes from layering, not shadows: a smaller photo framed in the ground colour overlaps a larger one (`.layers`) and the two drift at different speeds with GSAP ScrollTrigger (`data-parallax`, percent of the element's own height).
+- One soft shadow only: the floating Book now button.
 
 ## Components and states
 - Buttons: brown fill or brown outline, 48 px tall (44 px in the header). Hover darkens or fills.
 - Nav links: underline grows on hover; current page keeps its underline (`aria-current="page"`).
 - Floating Book now: below 1121 px only (the header button is always visible above that); hides when another booking button or the footer is on screen.
-- Films: muted, looped, play only while on screen, never autoplay under reduced motion; the hero film has a visible Pause/Play button.
+- Films: muted, looped, play only while on screen, never autoplay under reduced motion. With Data Saver on or a 2g/3g connection (`navigator.connection`) they stay on the poster until the visitor presses Play film. Both films have a visible Pause/Play button.
+- Header: below 1120 px the menu button and the hidden menu apply only under `.js`; without JavaScript the links show as a wrapped row. The footer repeats every page link.
+- Team: the six portrait cards on sage mirror the original site's Team layout on purpose, so the owner recognises the page.
 - Length chooser: native radio inputs styled as tiles; checked tile turns brown; focus ring on the tile; status line is `aria-live`.
 - Price tables are real `<table>`s with captions and row headers. Below 640 px each row becomes a small grid with the length printed above each price.
 - Reveals: content is visible without JavaScript; with motion allowed, sections fade up once and any reveal still pending 1.2 s after load is forced visible.
@@ -60,7 +62,7 @@ All sampled from the live site, plus one darker brown for the footer.
 - Do show their real photos and film. Do not generate images or use stock.
 - Do keep the live site's palette and type. Do not introduce new accent colours; the logo teal stays in the logo.
 - Do keep links exactly: Fresha booking, wa.me/6587690955, enquiry@salon5.net, Instagram, Facebook, the spa card PDF.
-- Don't put text over the hero film; the headline sits beside it on cream.
+- Don't put text over the hero film. The film fills the first screen edge to edge and the headline, address line and two buttons sit on a solid cream band below it (no dark wash).
 - Don't number sections. The only numbered list is the head spa's real four-step process.
 - Photo reuse is deliberate and limited: the door photo appears on Home (as "where to find us") and on one promotion; the stylist photos repeat between Home and Promotions because the salon has a finite set of its own photos.
 

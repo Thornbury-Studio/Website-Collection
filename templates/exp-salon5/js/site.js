@@ -37,6 +37,8 @@
   }
 
   /* Films play only while visible and only when motion is welcome; the hero film has a pause button. */
+  const conn = navigator.connection;
+  const lightData = !!conn && (conn.saveData === true || /(^|-)2g$|^3g$/.test(conn.effectiveType || ''));
   document.querySelectorAll('.js-film').forEach(video => {
     const button = video.parentElement.querySelector('.film-toggle');
     let pausedByUser = false;
@@ -56,6 +58,8 @@
       label(false);
     }
     if (reduceMotion || !('IntersectionObserver' in window)) return;
+    /* On Data Saver or a slow connection the poster stays and the visitor chooses to play. */
+    if (lightData) pausedByUser = true;
     new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting && !pausedByUser) video.play().catch(() => {});
       else if (!entry.isIntersecting) video.pause();
