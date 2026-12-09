@@ -15,7 +15,7 @@ INUGOYA is a boutique dog hotel, daycare and grooming & spa in a restored shopho
 - **Prices in plain view.** Each service on the home page now ends with its real starting price. Grooming prices are one table by dog weight instead of six cards. Suites are listed with size, who they suit and price on one line each.
 - **A booking route.** "Reservation" is in the header on every page; a three-step "How to book" (register, assessment test, pay in full) built from the old site's own rules; WhatsApp and the customer portal side by side on Contact; the registration form opens WhatsApp with the answers filled in.
 
-**The one interaction:** *A day at INUGOYA* on the Hotel and Daycare pages. The old site's timetable is a list in a card. Here, as each hour scrolls to the middle of the screen it becomes "now", and a small sky panel follows the clock: morning cream, midday beige, afternoon sand, evening rose, night black at "Lights out". It reads in seconds, uses only the real timetable, and every row stays in the DOM as a plain list.
+**The one interaction:** *A day at INUGOYA* on the Hotel and Daycare pages. The old site's timetable is a list in a card. Here, as each hour scrolls to the middle of the screen its row is highlighted and the photo beside the list crossfades to INUGOYA's own picture of that part of the day: the dens at breakfast and night routine, a walk, dogs at play, Turbo asleep at naptime and lights out, the lobby at check-in. It uses only the real timetable and their own photos, and every row stays in the DOM as a plain list. On phones the photo is a short strip that sticks under the header and leaves with the last row; under reduced motion it swaps without fading.
 
 **Layered parallax:** the home page keeps the old site's own composition (black section, title and text on the left, two staggered photos on the right, a wide photo band under them). The band drifts slower than the page and the two photos drift in opposite directions, so the three layers separate as you scroll. Page heroes and CTA bands drift gently. All of it stops under `prefers-reduced-motion`.
 
@@ -28,7 +28,7 @@ INUGOYA is a boutique dog hotel, daycare and grooming & spa in a restored shopho
 | `--blush` | `#f4eeea` | Light cards, form fields | ink 17.0:1 |
 | `--sand` | `#e6cfc2` | Rose-sand cards (old site's card colour) | ink 13.1:1 |
 | `--rose` | `#9c6868` | Accent fill (old site's submit button) | white on it 4.6:1; as a focus ring on `--paper` 3.7:1 |
-| `--rose-deep` | `#7a4b4b` | Accent text on light, evening sky | 5.8:1 on `--paper`; white on it 7.2:1 |
+| `--rose-deep` | `#7a4b4b` | Accent text on light | 5.8:1 on `--paper`; white on it 7.2:1 |
 | `--ink-soft` | `#3a3431` | Secondary text on light | 9.9:1 on `--paper`, 8.2:1 on `--sand` |
 | `--mute-on-dark` | `#cfc6bf` | Secondary text on black | 11.6:1 on `--ink` |
 | focus ring on dark | `#f1d3c5` | Focus outline on black and over photos | 13.8:1 on `--ink` |
@@ -57,9 +57,9 @@ Depth comes from photos and parallax layers, not shadows. The only shadow is und
 - **Buttons:** pill, 48 px tall. Solid black on light, white on dark, rose for the form submit, outline for secondary. Hover darkens or shifts to rose.
 - **Nav links:** underline on hover; current page underlined in `#f1d3c5`.
 - **Focus:** 3 px outline, rose on light, `#f1d3c5` on dark, on every interactive element.
-- **Suite rows, plan cards, info cards:** alternate `--blush` and `--sand`, as the old site's cards did.
+- **Suite rows, plan cards, info cards, steps, contact routes:** one tint, `--blush`. Alternating tints made every second card look recommended.
 - **Form:** labelled fields, choice chips for checkboxes and radios (native inputs underneath, 44 px tall), one error line with `role="alert"` naming the first missing answer and moving focus to it.
-- **Timetable:** inactive rows at 78% opacity, active row full weight with a bar on the left.
+- **Timetable:** inactive rows in `--ink-soft`, the active row in `--ink` at weight 500 with a rose bar on the left.
 
 ## 7. Do's and Don'ts
 

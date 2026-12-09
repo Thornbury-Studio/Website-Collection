@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&amp;family=Noto+Sans+JP:wght@300;400;500&amp;display=swap">
 <link rel="stylesheet" href="css/style.css">
-<link rel="preload" as="image" href="img/suites-hallway-1600.webp">
+<link rel="preload" as="image" href="img/suites-hallway-1600.webp" imagesrcset="img/suites-hallway-800.webp 800w, img/suites-hallway-1600.webp 1600w" imagesizes="100vw">
 <script type="module" src="js/nav.js"></script>
 <script type="module" src="js/parallax.js"></script>
 <script type="module" src="js/day.js"></script>
@@ -141,23 +141,24 @@
   </section>
 
   <section class="section day" data-day aria-labelledby="day-title">
-    <div class="wrap day__grid">
-      <div class="day__stage">
-        <h2 id="day-title" class="title">A day at the hotel</h2>
-        <div class="day__sky" aria-hidden="true"><div class="day__sun"></div><div class="day__horizon"></div></div>
-        <p class="day__now" aria-hidden="true"><time datetime="08:00">8:00</time><span>Breakfast</span></p>
-        <p class="note gap-top-s">Walk timings may change with the weather.</p>
+    <div class="wrap">
+      <h2 id="day-title" class="title day__title">A day at the hotel</h2>
+      <div class="day__grid">
+        <div class="day__stage" aria-hidden="true">
+          <div class="day__photo"><img class="is-shown" src="img/suites-dens-860.webp" alt="" loading="lazy"><img alt="" loading="lazy"></div>
+        </div>
+        <ol class="day__list">
+          <li data-photo="img/suites-dens-860.webp"><time datetime="08:00">8:00</time><span>Breakfast</span></li>
+          <li data-photo="img/walk-960.webp"><time datetime="09:00">9:00</time><span>Morning potty</span></li>
+          <li data-photo="img/daycare-friends-885.webp"><time datetime="10:00">10:00</time><span>Indoor playtime</span></li>
+          <li data-photo="img/turbo-sleeping-728.webp"><time datetime="12:00">12:00</time><span>Furbabies' naptime</span></li>
+          <li data-photo="img/daycare-friends-885.webp"><time datetime="14:00">14:00</time><span>Indoor playtime</span></li>
+          <li data-photo="img/walk-960.webp"><time datetime="16:00">16:00</time><span>Evening walk</span></li>
+          <li data-photo="img/suites-dens-860.webp"><time datetime="18:00">18:00</time><span>Dinner, potty and night routine</span></li>
+          <li data-photo="img/turbo-sleeping-728.webp"><time datetime="20:00">20:00</time><span>Lights out</span></li>
+        </ol>
       </div>
-      <ol class="day__list">
-        <li data-hour="8"><time datetime="08:00">8:00</time><span>Breakfast</span></li>
-        <li data-hour="9"><time datetime="09:00">9:00</time><span>Morning potty</span></li>
-        <li data-hour="10"><time datetime="10:00">10:00</time><span>Indoor playtime</span></li>
-        <li data-hour="12"><time datetime="12:00">12:00</time><span>Furbabies' naptime</span></li>
-        <li data-hour="14"><time datetime="14:00">14:00</time><span>Indoor playtime</span></li>
-        <li data-hour="16"><time datetime="16:00">16:00</time><span>Evening walk</span></li>
-        <li data-hour="18"><time datetime="18:00">18:00</time><span>Dinner, potty and night routine</span></li>
-        <li data-hour="20"><time datetime="20:00">20:00</time><span>Lights out</span></li>
-      </ol>
+      <p class="note">Walk timings may change with the weather.</p>
     </div>
   </section>
 

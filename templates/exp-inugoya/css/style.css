@@ -215,11 +215,10 @@ ul, ol { margin: 0; padding: 0; }
 .section-head { display: grid; gap: 1rem; margin-bottom: clamp(2rem, 5vw, 3.5rem); max-width: 60ch; }
 .steps { list-style: none; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); counter-reset: step; }
 .steps li { background: var(--blush); border-radius: var(--radius); padding: 1.6rem; counter-increment: step; }
-.steps li:nth-child(even) { background: var(--sand); }
 .steps h3 { font: 500 var(--step-1)/1.3 var(--font-body); margin-bottom: 0.6rem; }
 .steps h3::before { content: "Step " counter(step) ": "; color: var(--rose-deep); }
 .steps p + p, .steps p + .btn-row { margin-top: 0.8rem; }
-.steps a:not(.btn) { color: var(--rose-deep); font-weight: 500; }
+.steps a:not(.btn) { color: var(--rose-deep); font-weight: 500; display: inline-flex; align-items: center; min-height: 44px; }
 
 /* ---------- Visit block ---------- */
 .visit { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); min-height: 520px; }
@@ -244,7 +243,6 @@ ul, ol { margin: 0; padding: 0; }
   display: grid; grid-template-columns: 1fr auto; gap: 0.4rem 1.5rem; align-items: baseline;
   background: var(--blush); border-radius: var(--radius); padding: 1.5rem 1.6rem;
 }
-.suite:nth-child(even) { background: var(--sand); }
 .suite h3 { font: 400 var(--step-2)/1.2 var(--font-title); }
 .suite__price { font-size: var(--step-2); font-weight: 500; white-space: nowrap; }
 .suite__price span { font-size: var(--step--1); font-weight: 400; color: var(--ink-soft); }
@@ -269,48 +267,40 @@ ul, ol { margin: 0; padding: 0; }
 @media (max-width: 860px) { .includes { grid-template-columns: 1fr; } }
 @media (max-width: 480px) { .includes ul { grid-template-columns: 1fr; } }
 
-/* ---------- A day at INUGOYA (scroll-driven sky) ---------- */
-.day { --sky: #f3e2c6; --sky-ink: var(--ink); background: var(--sky); color: var(--sky-ink); transition: background-color 0.6s, color 0.6s; }
-.day__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(2rem, 6vw, 5rem); }
-.day__stage { position: sticky; top: calc(var(--header-h) + 2rem); align-self: start; padding-block: 1rem; }
-.day__stage h2 { font-size: var(--step-3); margin-bottom: 1.4rem; }
-.day__sky {
-  position: relative; height: clamp(150px, 18vw, 220px); border-radius: var(--radius); overflow: hidden;
-  border: 1px solid currentColor; border-color: color-mix(in srgb, currentColor 25%, transparent);
+/* ---------- A day at INUGOYA (timetable with a photo that follows the hour) ---------- */
+.day__title { font-size: var(--step-3); margin-bottom: clamp(1.5rem, 4vw, 2.5rem); }
+.day__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(2rem, 6vw, 5rem); align-items: start; }
+.day__stage { position: sticky; top: calc(var(--header-h) + 1.5rem); }
+.day__photo {
+  position: relative; overflow: hidden; border-radius: var(--radius); background: var(--sand);
+  height: min(64vh, 600px);
 }
-.day__sun {
-  position: absolute; width: 44px; height: 44px; border-radius: 50%;
-  left: var(--sun-x, 0%); top: calc(var(--sun-y, 70%) - 22px);
-  background: var(--sun, #fff3d6); box-shadow: 0 0 40px 8px var(--glow, rgba(255, 236, 190, 0.7));
-  transition: left 0.6s, top 0.6s, background-color 0.6s, box-shadow 0.6s;
+.day__photo img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  opacity: 0; transition: opacity 0.6s ease;
 }
-.day__horizon { position: absolute; inset: auto 0 0; height: 26%; background: color-mix(in srgb, currentColor 10%, transparent); }
-.day__now { display: flex; align-items: baseline; gap: 1rem; margin-top: 1.2rem; }
-.day__now time { font: 400 var(--step-3)/1 var(--font-title); font-variant-numeric: tabular-nums; }
-.day__now span { font-size: var(--step-1); }
-.day__list { list-style: none; padding-block: 2rem 14vh; }
+.day__photo img.is-shown { opacity: 1; }
+.day__list { list-style: none; }
 .day__list li {
   display: grid; grid-template-columns: 5.5rem 1fr; gap: 1rem; align-items: baseline;
-  padding: 1.4rem 0; border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent);
-  opacity: 0.78; transition: opacity 0.3s;
+  padding: 1.4rem 0; border-top: 1px solid var(--line);
+  color: var(--ink-soft); transition: color 0.3s, padding 0.3s;
 }
-.day__list li.is-active { opacity: 1; font-weight: 500; box-shadow: inset 3px 0 0 currentColor; padding-left: 1rem; }
-.day .note { color: inherit; }
+.day__list li.is-active { color: var(--ink); font-weight: 500; box-shadow: inset 3px 0 0 var(--rose); padding-left: 1rem; }
 .day__list time { font: 400 var(--step-1)/1 var(--font-title); font-variant-numeric: tabular-nums; }
 .day__list span { font-size: var(--step-1); }
+.day .note { margin-top: 1.2rem; }
 @media (max-width: 860px) {
   .day__grid { grid-template-columns: 1fr; gap: 0; }
-  .day__stage { top: var(--header-h); z-index: 2; background: var(--sky); transition: background-color 0.6s; margin-inline: calc(-1 * var(--gutter)); padding: 1rem var(--gutter); }
-  .day__stage h2 { font-size: var(--step-2); margin-bottom: 0.8rem; }
-  .day__sky { height: 90px; }
-  .day__now { margin-top: 0.6rem; }
-  .day__list { padding-block: 1rem 10vh; }
+  /* Sticks under the header while the list scrolls, and leaves with the last row. */
+  .day__stage { top: var(--header-h); z-index: 2; background: var(--paper); padding-block: 0.5rem; }
+  .day__photo { height: 150px; }
+  .day__list li { padding: 1.1rem 0; }
 }
 
 /* ---------- Info cards ("Before you book") ---------- */
 .info-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
 .info { background: var(--blush); border-radius: var(--radius); padding: 1.6rem 1.7rem; }
-.info:nth-child(even) { background: var(--sand); }
 .info h3 { font: 500 var(--step-1)/1.3 var(--font-body); margin-bottom: 0.8rem; }
 .info ul { list-style: none; display: grid; gap: 0.45rem; }
 .info li { padding-left: 1.1rem; position: relative; }
@@ -328,6 +318,7 @@ ul, ol { margin: 0; padding: 0; }
 .price-table tbody th small { display: block; font-weight: 400; color: var(--ink-soft); font-size: var(--step--1); margin-top: 0.2rem; }
 .price-table td { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .price-table td.num, .price-table th.num { text-align: right; }
+.price-table td a { display: inline-flex; align-items: center; min-height: 44px; margin-block: -0.6rem; }
 .table-card { background: var(--white); border-radius: var(--radius); padding: clamp(1.2rem, 3vw, 2rem); overflow-x: auto; }
 @media (max-width: 640px) {
   .price-table th, .price-table td { padding-inline: 0.4rem; }
@@ -343,7 +334,6 @@ ul, ol { margin: 0; padding: 0; }
 /* ---------- Two price cards (daycare) ---------- */
 .plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .plan { display: grid; grid-template-rows: auto 1fr; background: var(--blush); border-radius: var(--radius); overflow: hidden; }
-.plan:nth-child(even) { background: var(--sand); }
 .plan img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
 .plan__body { padding: 1.6rem 1.7rem; display: grid; gap: 0.5rem; align-content: start; }
 .plan h3 { font: 400 var(--step-3)/1.05 var(--font-title); }
@@ -373,7 +363,6 @@ ul, ol { margin: 0; padding: 0; }
 .form-section { padding-top: 0; }
 .routes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
 .route { background: var(--blush); border-radius: var(--radius); padding: 1.7rem; display: grid; gap: 0.7rem; align-content: start; }
-.route:nth-child(2) { background: var(--sand); }
 .route h2 { font: 500 var(--step-1)/1.3 var(--font-body); }
 .route .btn { justify-self: start; margin-top: 0.4rem; }
 @media (max-width: 900px) { .routes { grid-template-columns: 1fr; } }
@@ -419,7 +408,7 @@ ul, ol { margin: 0; padding: 0; }
 .footer-grid img { width: 220px; height: auto; }
 .footer-grid h2 { font-size: var(--step--1); font-weight: 500; color: var(--mute-on-dark); margin-bottom: 0.6rem; }
 .footer-grid ul { list-style: none; display: grid; }
-.footer-grid li a { display: inline-flex; min-height: 40px; align-items: center; text-decoration: none; }
+.footer-grid li a { display: inline-flex; min-height: 44px; align-items: center; text-decoration: none; }
 .footer-grid li a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .footer-grid address { font-style: normal; display: grid; gap: 0.3rem; }
 .footer-legal { margin-top: 2.5rem; padding-top: 1.2rem; border-top: 1px solid var(--line-dark); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.6rem; font-size: var(--step--1); color: var(--mute-on-dark); }

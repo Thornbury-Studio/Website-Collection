@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&amp;family=Noto+Sans+JP:wght@300;400;500&amp;display=swap">
 <link rel="stylesheet" href="css/style.css">
-<link rel="preload" as="image" href="img/lobby-1386.webp">
+<link rel="preload" as="image" href="img/lobby-1386.webp" imagesrcset="img/lobby-800.webp 800w, img/lobby-1386.webp 1386w" imagesizes="100vw">
 <script type="module" src="js/nav.js"></script>
 <script type="module" src="js/parallax.js"></script>
 <script type="module" src="js/booking.js"></script>
@@ -91,7 +91,7 @@
         <p class="note">We will contact you for additional supporting documents if required.</p>
       </div>
 
-      <form class="form" data-booking novalidate>
+      <form class="form" method="post" data-booking novalidate>
         <fieldset>
           <legend>Your booking</legend>
           <fieldset class="choice-group" data-required-group>
