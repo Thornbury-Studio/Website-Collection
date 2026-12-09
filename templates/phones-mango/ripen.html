@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ripen. Mango in four finishes.</title>
+<meta name="description" content="Mango comes in the four colours a mango passes through: Stone, Unripe, Ripe and Night. Press the phone and it ripens from your finger. Mango is a fictional concept.">
+<meta name="theme-color" content="#F4F1EA">
+<link rel="canonical" href="https://templates.thornburystudio.com/templates/phones-mango/ripen.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mango">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Ripen. Mango in four finishes.">
+<meta property="og:description" content="Stone, Unripe, Ripe and Night: the four colours a mango passes through. Press the phone and it ripens from your finger.">
+<meta property="og:url" content="https://templates.thornburystudio.com/templates/phones-mango/ripen.html">
+<meta property="og:image" content="https://templates.thornburystudio.com/templates/phones-mango/img/og-home.webp">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A mango caught mid-slice on pale paper, juice in the air, beside the line: There is a phone in this mango. A gauge down the edge reads 93 mm thick.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ripen. Mango in four finishes.">
+<meta name="twitter:description" content="Stone, Unripe, Ripe and Night: the four colours a mango passes through. Press the phone and it ripens from your finger.">
+<meta name="twitter:image" content="https://templates.thornburystudio.com/templates/phones-mango/img/og-home.webp">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/mona-sans-latin-wdth-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="img/ripen/ripe.webp" as="image" type="image/webp" fetchpriority="high">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/ripen.css">
+</head>
+<body>
+<a class="skip" href="#notes">Skip to the four finishes</a>
+
+<header class="nav" aria-label="Mango">
+  <a class="brand" href="index.html" aria-label="Mango, home">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M42.35,6.56c13.80,-2.95 25.63,5.91 31.55,19.72c3.94,8.87 5.91,18.73 7.88,26.62c1.18,4.93 2.95,7.88 4.93,10.84c2.46,3.94 1.97,7.88 0,11.83c-1.47,2.95 -1.97,4.93 -3.94,7.88c-5.42,7.88 -15.77,11.33 -27.60,10.35c-17.74,-1.47 -35.49,-13.31 -42.89,-32.04c-0.23,-0.61 -0.45,-1.23 -0.66,-1.86c5.87,-0.53 10.79,-5.10 11.54,-11.20l0.72,-5.87c0.86,-7.02 -4.13,-13.42 -11.16,-14.28l-0.51,-0.06c0.94,-2.49 2.12,-4.88 3.52,-7.13c5.91,-9.36 15.77,-13.31 26.62,-14.79z"/></svg>
+    <span>Mango</span>
+  </a>
+  <nav aria-label="Pages">
+    <a href="slim.html">Slim</a>
+    <a href="ripen.html" aria-current="page">Ripen</a>
+    <a href="nectar.html">Nectar</a>
+  </nav>
+</header>
+
+<main>
+  <!-- the phone, and beside it the ripeness scale that chooses its finish -->
+  <section class="rp-stage has-layer" aria-labelledby="rp-h">
+    <div class="float-layer" aria-hidden="true">
+      <img class="float far float-wide" src="img/float/p09.webp" width="252" height="264" alt="" aria-hidden="true" draggable="false" decoding="async" data-k="0.16" data-r="20" style="--r:9%;--t:20%;--w:clamp(40px,4.6vw,72px)">
+      <img class="float mid float-wide" src="img/float/p06.webp" width="664" height="312" alt="" aria-hidden="true" draggable="false" decoding="async" data-k="-0.12" data-r="-8" style="--r:1.5%;--t:62%;--w:clamp(84px,9.5vw,140px)">
+      <img class="float mid float-wide" src="img/float/p07.webp" width="260" height="252" alt="" aria-hidden="true" draggable="false" decoding="async" data-k="-0.16" data-r="30" style="--l:31%;--t:74%;--w:clamp(46px,5vw,80px)">
+    </div>
+    <div class="rp-copy">
+      <h1 id="rp-h" class="title">It ripens where you touch it.</h1>
+      <p class="rp-how">Press the phone.</p>
+    </div>
+
+    <div class="rp-view" id="rpView">
+      <img id="rpImg" src="img/ripen/ripe.webp" width="1600" height="2000" decoding="async" fetchpriority="high" alt="The back of Mango lying on pale paper in the Ripe finish: gold, with leaf green at the foot and a blush across the top. One lens top left, the mark bottom right.">
+      <canvas id="rpGL" aria-hidden="true"></canvas>
+      <span class="rp-touch" aria-hidden="true"></span>
+    </div>
+
+    <fieldset class="rp-scale">
+      <legend class="sr-only">Finish</legend>
+      <div class="rp-stops" id="rpStops">
+        <label><input type="radio" name="finish" value="stone"><span class="rp-stop"><i class="sw-stone"></i><b>Stone</b></span></label>
+        <label><input type="radio" name="finish" value="unripe"><span class="rp-stop"><i class="sw-unripe"></i><b>Unripe</b></span></label>
+        <label><input type="radio" name="finish" value="ripe" checked><span class="rp-stop"><i class="sw-ripe"></i><b>Ripe</b></span></label>
+        <label><input type="radio" name="finish" value="night"><span class="rp-stop"><i class="sw-night"></i><b>Night</b></span></label>
+      </div>
+    </fieldset>
+    <p class="sr-only" id="rpLive" aria-live="polite"></p>
+  </section>
+
+  <!-- the four finishes side by side: a picture, a name and one line each -->
+  <section class="sec rp-notes has-layer" id="notes" aria-labelledby="notes-h">
+    <div class="float-layer" aria-hidden="true">
+      <img class="float far" src="img/float/p12.webp" width="156" height="148" alt="" aria-hidden="true" draggable="false" loading="lazy" decoding="async" data-k="0.2" data-r="0" style="--r:6%;--t:2.5%;--w:clamp(26px,2.8vw,44px);--mr:7%;--mt:0.8%;--mw:24px">
+      <img class="float mid float-wide" src="img/float/p04.webp" width="612" height="484" alt="" aria-hidden="true" draggable="false" loading="lazy" decoding="async" data-k="-0.14" data-r="12" style="--l:44%;--t:4%;--w:clamp(100px,11vw,170px)">
+    </div>
+    <div class="sec-head rp-head">
+      <h2 id="notes-h" class="display">Four days on a windowsill.</h2>
+      <p class="lede">Nobody agrees which day a mango is best, so there are four.</p>
+    </div>
+
+    <ol class="rp-figs">
+      <li class="rp-fig">
+        <div class="rp-shot"><img src="img/ripen/stone.webp" width="1600" height="2000" loading="lazy" decoding="async" alt="The back of Mango in Stone: pale ivory all over."></div>
+        <h3 class="wide">Stone</h3>
+        <p>Pale ivory, like the stone inside a mango.</p>
+      </li>
+      <li class="rp-fig">
+        <div class="rp-shot"><img src="img/ripen/unripe.webp" width="1600" height="2000" loading="lazy" decoding="async" alt="The back of Mango in Unripe: deep green at the foot, rising to lime at the top."></div>
+        <h3 class="wide">Unripe</h3>
+        <p>Deep green, going lime. Picked early.</p>
+      </li>
+      <li class="rp-fig">
+        <div class="rp-shot"><img src="img/ripen/ripe.webp" width="1600" height="2000" loading="lazy" decoding="async" alt="The back of Mango in Ripe: gold, with leaf green at the foot and a blush across the top."></div>
+        <h3 class="wide">Ripe</h3>
+        <p>Gold, with a blush where the sun was.</p>
+      </li>
+      <li class="rp-fig">
+        <div class="rp-shot"><img src="img/ripen/night.webp" width="1600" height="2000" loading="lazy" decoding="async" alt="The back of Mango in Night: nearly black, warming to a dark ember at the top."></div>
+        <h3 class="wide">Night</h3>
+        <p>Nearly black. Left in the bowl too long.</p>
+      </li>
+    </ol>
+
+    <figure class="rp-four">
+      <img src="img/still/four.webp" width="2400" height="1350" loading="lazy" decoding="async" alt="The four Mango finishes together on pale paper, backs up: Stone, Unripe, Ripe and Night.">
+    </figure>
+  </section>
+</main>
+
+<a class="next" href="nectar.html"><span class="next-k">Next</span><span class="next-name">Nectar</span></a>
+
+<footer class="foot"><p><strong>Mango is a fictional concept.</strong> There is no phone, no shop and nothing to buy. Every number on this site describes a design that exists only as drawings and renders.</p><nav aria-label="Footer"><a href="index.html">Slice</a><a href="slim.html">Slim</a><a href="ripen.html">Ripen</a><a href="nectar.html">Nectar</a></nav><p class="foot-legal">&copy; 2026 Thornbury Studio.</p></footer>
+
+<script src="js/ripen.js"></script>
+<script src="js/float.js"></script>
+</body>
+</html>

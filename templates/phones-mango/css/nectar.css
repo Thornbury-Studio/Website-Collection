@@ -1,0 +1,137 @@
+/* MANGO · Nectar: the software page. Calm paper, like the other three.
+   The phone in the hero is drawn in millimetres from tools/PHONE-BIBLE.md: 71.6 by 152.0, 12 mm corners,
+   a 1.5 mm black border round the display, 10.5 mm display corners, a 3 mm pinhole 5.6 mm below the top
+   of the display. --mm is one millimetre of that drawing.
+   The liquid runs only inside the screen. The canvas is clipped to the display, and the glass on it is
+   drawn by the shader in js/nectar.js from the [data-lens] elements. No backdrop-filter on this page.
+   The screen shows the liquid, one line and three pieces of glass, and nothing that pretends to be an
+   operating system. The three switches for the liquid sit on the paper beside the phone.
+   States on .nx-hero: gl-live (the liquid is running), no-gl (a still picture and dead switches).
+   Every class on this page starts nx- so it cannot meet a shared one. */
+
+.nx-hero {
+  --pw: clamp(250px, calc((100svh - 190px) * 0.471), 400px);
+  --mm: calc(var(--pw) / 71.6);
+  position: relative; min-height: 100svh;
+  /* headline top left, phone right of centre, switches at its foot on the right */
+  display: grid; grid-template-columns: minmax(0, 1.15fr) auto minmax(236px, 0.5fr); grid-template-areas: "copy fig bench";
+  column-gap: clamp(24px, 4.4vw, 64px); row-gap: 28px;
+  padding: clamp(96px, 12svh, 124px) var(--pad) clamp(30px, 5svh, 56px);
+}
+.nx-copy { grid-area: copy; display: grid; gap: 16px; justify-items: start; align-content: start; }
+
+/* ---------------------------------------------------------- the phone */
+.nx-fig { grid-area: fig; justify-self: center; align-self: start; }
+.nx-phone {
+  --ring: max(1.5px, calc(var(--mm) * 0.42));
+  /* one soft light over the top left of the glass, lined up across the black border and the display */
+  --edge: calc(var(--mm) * 0.95);   /* frame and black border together, as thin as on the photographed phone */
+  --sheen: linear-gradient(126deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.05) 22%, rgba(255, 255, 255, 0) 40%);
+  position: relative; width: var(--pw); aspect-ratio: 71.6 / 152;
+  padding: var(--ring); border-radius: calc(var(--mm) * 12);
+  /* the satin champagne frame, which from the front is only a rim; then the shadow of a thin slab lying on paper */
+  background: linear-gradient(170deg, #eadcb6 0%, #cdb98a 26%, #b9a577 68%, #9f8c62 100%);
+  box-shadow:
+    0 0 0 0.5px rgba(60, 45, 20, 0.35),
+    0 calc(var(--mm) * 0.35) calc(var(--mm) * 0.7) rgba(60, 40, 10, 0.3),
+    0 calc(var(--mm) * 1.6) calc(var(--mm) * 3.4) rgba(70, 45, 10, 0.16),
+    0 calc(var(--mm) * 5) calc(var(--mm) * 11) rgba(70, 45, 10, 0.11),
+    0 calc(var(--mm) * 11) calc(var(--mm) * 24) rgba(70, 45, 10, 0.07);
+}
+.nx-face {
+  position: relative; height: 100%; padding: calc(var(--edge) - var(--ring)); border-radius: calc(var(--mm) * 12 - var(--ring));
+  background: var(--sheen), #0d0b09;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 1px 0.5px rgba(255, 255, 255, 0.22);
+}
+.nx-screen {
+  position: relative; width: 100%; height: 100%; overflow: hidden; isolation: isolate;
+  border-radius: calc(var(--mm) * 12 - var(--edge)); touch-action: pan-y; cursor: crosshair;
+  /* the same nectar, held still: what shows before the first frame, with no WebGL and with no JavaScript */
+  background: radial-gradient(120% 78% at 62% 30%, #ffedba 0%, #f8bd33 40%, #fba24f 72%, #ec743c 100%);
+}
+#liquid { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.9s var(--ease); }
+.nx-hero.gl-live #liquid { opacity: 1; }
+/* the same light carried on over the display, under the words so it can never thin their ink */
+.nx-screen::before { content: ""; position: absolute; z-index: 1; inset: calc(var(--ring) - var(--edge)); background: var(--sheen); pointer-events: none; }
+/* the display sits a hair under the cover glass */
+.nx-screen::after { content: ""; position: absolute; inset: 0; z-index: 110; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(13, 11, 9, 0.5), inset 0 2px 6px rgba(90, 40, 0, 0.16); }
+.nx-punch { position: absolute; z-index: 120; left: 50%; top: calc(var(--mm) * 5.6); width: calc(var(--mm) * 3); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle at 42% 38%, #3b352c 0 9%, #14110d 26%, #0a0908 60%); box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.1); pointer-events: none; }
+
+/* The glass. Ink is the only text colour on it (see contrast() in nectar.js). The backgrounds here are the
+   still picture only: with the liquid running the shader draws each piece and these go clear. */
+.nx-glass {
+  position: absolute; z-index: 2; color: var(--ink); cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none;
+  background: rgba(251, 249, 244, 0.42); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 0 0 1px rgba(255, 255, 255, 0.4), 0 5px 12px rgba(150, 70, 10, 0.2);
+  transition: background-color 0.9s var(--ease), box-shadow 0.9s var(--ease);
+}
+.nx-hero.gl-live .nx-glass { background: transparent; box-shadow: none; }
+.nx-glass.is-held { cursor: grabbing; }
+.nx-glass.is-back { transition: translate 0.55s var(--ease); }
+.nx-hero .nx-screen .nx-glass:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 5px rgba(251, 249, 244, 0.92); }
+
+.nx-screen .nx-slab {
+  z-index: 99; left: calc(var(--mm) * 6.3); top: calc(var(--mm) * 31); width: calc(var(--mm) * 56); min-height: calc(var(--mm) * 18);
+  display: grid; align-items: center; padding: 0 calc(var(--mm) * 5.5); border-radius: calc(var(--mm) * 6.5);
+  background-color: rgba(251, 249, 244, 0.8);
+}
+.nx-hero.gl-live .nx-screen .nx-slab { background-color: transparent; }
+.nx-line { font-size: calc(var(--mm) * 4.4); line-height: 1.1; font-weight: 560; font-stretch: 96%; letter-spacing: -0.025em; white-space: nowrap; }
+.nx-screen .nx-drop { left: calc(var(--mm) * 10); top: calc(var(--mm) * 74); width: max(44px, calc(var(--mm) * 22)); aspect-ratio: 1; border-radius: 999px; }
+.nx-screen .nx-bar { left: calc(var(--mm) * 45); top: calc(var(--mm) * 92); width: max(44px, calc(var(--mm) * 12)); height: calc(var(--mm) * 36); border-radius: 999px; }
+
+/* ---------------------------------------------------------- the three switches, on the paper beside the phone */
+.nx-bench { grid-area: bench; align-self: end; justify-self: start; width: min(100%, 330px); display: grid; gap: 12px; margin-bottom: calc(var(--mm) * 6); }
+.nx-sws { display: grid; }
+.nx-sw {
+  display: grid; grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr); align-items: center; column-gap: 14px;
+  width: 100%; min-height: 48px; padding: 0 8px; border: 0; border-radius: 10px; background: none;
+  cursor: pointer; font-size: 16px; text-align: left; color: var(--ink-2);
+}
+.nx-sw:focus-visible { border-radius: 10px; outline-offset: 0; }
+.nx-off { text-align: right; }
+.nx-sw[aria-checked="true"] .nx-on, .nx-sw[aria-checked="false"] .nx-off { color: var(--ink); font-weight: 600; }
+/* a slide in a slot: ink lines and one blush mark */
+.nx-slot { position: relative; display: block; height: 24px; }
+.nx-slot::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 8px; translate: 0 -50%; border: 1px solid var(--ink); border-radius: 4px; }
+.nx-slot::after {
+  content: ""; position: absolute; left: 0; top: 1px; width: 14px; height: 22px; border: 1px solid var(--ink); border-radius: 3px;
+  background: linear-gradient(90deg, transparent 5px, var(--blush) 5px 7px, transparent 7px), var(--paper);
+  transition: translate 0.3s var(--ease);
+}
+.nx-sw[aria-checked="true"] .nx-slot::after { translate: 50px 0; }
+.nx-sw:disabled { cursor: not-allowed; }
+.nx-sw:disabled .nx-slot { opacity: 0.4; }
+@media (hover: hover) { .nx-sw:not(:disabled):hover { background: rgba(255, 255, 255, 0.55); } }
+
+.nx-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; min-height: 44px; }
+.nx-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--ink); border-radius: 10px; background: none; font-size: 15px; font-weight: 560; cursor: pointer; transition: background-color 0.2s, color 0.2s; }
+.nx-btn[hidden] { display: none; }
+.nx-btn:disabled { cursor: default; color: var(--ink-2); border-color: var(--rule); }
+@media (hover: hover) { .nx-btn:not(:disabled):hover { background: var(--ink); color: var(--paper); } }
+.nx-bench .note { text-align: center; }
+
+/* ---------------------------------------------------------- three rules and the render */
+.nx-more { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: clamp(24px, 5vw, 90px); align-items: center; padding-top: clamp(30px, 5vw, 80px); }
+.nx-still { order: -1; margin-left: calc(var(--pad) * -1); }
+.nx-still img { width: 100%; }
+.nx-still.is-missing img { visibility: hidden; }
+.nx-rules { display: grid; gap: clamp(28px, 3.6vw, 56px); }
+.nx-rule { display: grid; gap: 10px; }
+
+@media (max-width: 1180px) {
+  .nx-hero { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr; grid-template-areas: "copy fig" "bench fig"; }
+  .nx-fig { justify-self: end; margin-right: clamp(0px, 4vw, 48px); }
+  .nx-bench { justify-self: end; }
+}
+@media (max-width: 860px) {
+  .nx-hero {
+    --pw: min(calc(100vw - var(--pad) * 2 - 24px), 400px);
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "copy" "fig" "bench"; row-gap: 26px;
+    min-height: 0; padding-top: 88px; padding-bottom: 8px;
+  }
+  .nx-copy { gap: 10px; }
+  .nx-fig { justify-self: center; margin-right: 0; }
+  .nx-bench { justify-self: center; width: min(100%, 360px); margin-bottom: 0; }
+  .nx-more { grid-template-columns: minmax(0, 1fr); padding-top: 56px; }
+  .nx-still { order: 0; margin: 0 calc(var(--pad) * -1); }
+}
