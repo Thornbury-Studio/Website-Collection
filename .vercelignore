@@ -20,6 +20,7 @@ templates/*/tools/
 /.github/
 /.nojekyll
 /_config.yml
+/experimental/
 /img/
 /lab/
 /templates/agency-lode/
@@ -65,6 +66,10 @@ templates/*/tools/
 /templates/estate-ardvren/
 /templates/exhibition-ephemeris/
 /templates/exhibition-parallax/
+/templates/exp-art-of-pets/
+/templates/exp-inugoya/
+/templates/exp-pilates-motiv/
+/templates/exp-salon5/
 /templates/expedition-longlight/
 /templates/fashion-overcast/
 /templates/fastfood-hotline/
