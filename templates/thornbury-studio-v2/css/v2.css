@@ -1,0 +1,293 @@
+/* Version 2. Unlayered, so it stands over base.css and site.css. */
+
+/* ---- home: the headline ---- */
+.v-hero { position: relative; background: var(--l-paper); }
+.v-hero-in {
+  display: grid;
+  gap: clamp(1.75rem, 5vh, 3.5rem);
+  padding: calc(var(--l-bar) + clamp(1.5rem, 6vh, 4.5rem)) var(--l-gutter) clamp(1.75rem, 4.5vh, 3rem);
+}
+.v-hero-h {
+  font-family: var(--l-sans);
+  font-weight: 300;
+  font-variation-settings: "wdth" 122;
+  font-size: clamp(2.6rem, 9vw, 10.5rem);
+  line-height: .9;
+  letter-spacing: -.035em;
+}
+.v-hero-foot { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: flex-start; gap: 1.5rem clamp(2rem, 5vw, 5rem); }
+.v-hero-sub {
+  font-family: var(--l-serif);
+  font-size: clamp(1.15rem, 1.5vw, 1.5rem);
+  line-height: 1.35;
+  max-width: 25em;
+  color: var(--l-ink-2);
+}
+.v-hero-act { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.75rem; }
+
+/* ---- home: the film ----
+   A framed window on the paper, never the page itself. Closed, it is a strip
+   cut from the picture; --p opens it, --ct and --cb are how much is hidden
+   above and below (all set in js/v2-home.js). */
+.v-reel { position: relative; background: var(--l-paper); --p: 1; --ct: 0px; --cb: 0px; }
+.v-reel-stage { position: relative; }
+.v-reel-win { position: relative; aspect-ratio: 16 / 9; max-height: 100svh; width: 100%; overflow: hidden; background: var(--l-ink); }
+.v-reel-film { position: absolute; inset: 0; background-color: var(--l-ink); }
+
+@media (min-width: 761px) {
+  .v-reel-stage { padding-inline: var(--l-gutter); }
+  .v-reel-win { max-height: calc(100svh - var(--l-bar) - 3rem); }
+  html.v-reel-on .v-reel { --p: 0; }
+  /* room for the open window to hold under the bar before the page moves on */
+  html.v-reel-on .v-reel::after { content: ""; display: block; height: 45vh; }
+  html.v-reel-on .v-reel-stage { position: sticky; top: calc(var(--l-bar) + 1rem); }
+  html.v-reel-on .v-reel-win {
+    transform: translateY(calc(var(--ct) * (var(--p) - 1)));
+    clip-path: inset(calc(var(--ct) * (1 - var(--p))) 0 calc(var(--cb) * (1 - var(--p))) 0);
+    will-change: transform, clip-path;
+  }
+}
+
+@media (max-width: 760px) {
+  .v-hero-in { padding-top: calc(var(--l-bar) + 1.75rem); gap: 1.5rem; }
+  .v-hero-h br { display: none; }
+  .v-hero-act { width: 100%; }
+}
+
+/* ---- home: the price ---- */
+.v-price-in { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 2.5rem var(--l-gutter); align-items: start; }
+.v-price .l-state--xl { font-size: clamp(2.2rem, 5vw, 5.6rem); max-width: 18ch; }
+.v-price-fig { display: grid; gap: 1.4rem; justify-items: start; }
+.v-price-fig .l-prose { max-width: 24em; color: var(--l-ink-2); }
+@media (max-width: 900px) { .v-price-in { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---- work ---- */
+.v-works {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(3rem, 9vh, 6rem) var(--l-gutter);
+  align-items: end;
+  margin: 0;
+  padding: 0 var(--l-gutter) clamp(4rem, 12vh, 8rem);
+  list-style: none;
+}
+.v-work { grid-column: span 6; min-width: 0; }
+.v-work:nth-child(1) { grid-column: 1 / -1; }
+.v-work:nth-child(4n + 2), .v-work:nth-child(4n + 5) { grid-column: span 7; }
+.v-work:nth-child(4n + 3), .v-work:nth-child(4n + 4) { grid-column: span 5; }
+.v-work-link { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; color: var(--l-ink); text-decoration: none; }
+.v-work-pic { position: relative; display: block; aspect-ratio: 1586 / 992; overflow: hidden; background: #d9d8d3; }
+/* a hairline, so a pale capture keeps its edge on the paper */
+.v-work-pic::after { content: ""; position: absolute; inset: 0; border: 1px solid rgba(var(--l-ink-rgb), .1); pointer-events: none; }
+.v-work-pic img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--l-ease); }
+.v-work-link:hover .v-work-pic img, .v-work-link:focus-visible .v-work-pic img { transform: scale(1.025); }
+.v-work-cap { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .45rem 1.5rem; align-items: baseline; }
+.v-work-name {
+  grid-area: 1 / 1;
+  font-family: var(--l-sans);
+  font-weight: 300;
+  font-size: clamp(1.5rem, 2.3vw, 2.4rem);
+  line-height: 1;
+  letter-spacing: -.02em;
+  font-variation-settings: "wdth" 118;
+}
+.v-work-line { grid-area: 2 / 1 / auto / -1; font-family: var(--l-serif); font-style: italic; font-size: clamp(1.02rem, 1.25vw, 1.25rem); line-height: 1.35; color: var(--l-ink-2); }
+.v-work-trade {
+  grid-area: 1 / 2;
+  justify-self: end;
+  display: inline-flex;
+  align-items: baseline;
+  gap: .7rem;
+  font-family: var(--l-sans);
+  font-weight: 500;
+  font-size: .75rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  font-variation-settings: "wdth" 92;
+  color: var(--l-ink-3);
+}
+/* the arrow that says the card opens the site */
+.v-go { display: inline-block; width: .55rem; height: .55rem; border-top: 1px solid var(--l-ink); border-right: 1px solid var(--l-ink); transition: transform .3s var(--l-ease); }
+a:hover .v-go, a:focus-visible .v-go { transform: translate(2px, -2px); }
+@media (max-width: 760px) {
+  .v-works { grid-template-columns: minmax(0, 1fr); gap: 3rem; }
+  .v-work, .v-work:nth-child(n) { grid-column: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v-work-pic img, .v-go { transition: none; }
+  .v-work-link:hover .v-work-pic img, .v-work-link:focus-visible .v-work-pic img, a:hover .v-go, a:focus-visible .v-go { transform: none; }
+}
+html.rm .v-work-pic img, html.rm .v-go { transition: none; transform: none; }
+
+/* ---- work: more builds, as a list ---- */
+.v-more > .l-sheet-in { padding-bottom: clamp(4rem, 12vh, 8rem); }
+.v-olds { margin: clamp(1.5rem, 4vh, 2.5rem) 0 0; padding: 0; list-style: none; border-top: 1px solid var(--l-ink); }
+.v-old { border-bottom: 1px solid var(--l-hair); }
+.v-old a {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 6fr) minmax(0, 3fr);
+  gap: .45rem var(--l-gutter);
+  align-items: baseline;
+  padding: 1.35rem 0 1.45rem;
+  color: var(--l-ink);
+  text-decoration: none;
+  transition: padding-left .3s var(--l-ease);
+}
+.v-old a:hover { padding-left: .6rem; }
+.v-old .v-work-name { grid-area: auto; font-size: clamp(1.4rem, 2vw, 2.1rem); }
+.v-old .v-work-line { grid-area: auto; }
+.v-old .v-work-trade { grid-area: auto; }
+@media (max-width: 760px) {
+  .v-old a { grid-template-columns: minmax(0, 1fr) auto; }
+  .v-old .v-work-line { grid-area: 2 / 1 / auto / -1; }
+}
+@media (prefers-reduced-motion: reduce) { .v-old a { transition: none; } }
+html.rm .v-old a { transition: none; }
+
+/* ---- contact: the three ways in, on paper ---- */
+.v-reach { border-top: 0; }
+.v-reach .l-sheet-in { padding-block: 0 clamp(2.5rem, 7vh, 5rem); }
+.v-reach .l-reach-list { margin-top: 0; text-shadow: none; }
+.v-reach .l-reach-list li { border-top-color: var(--l-ink); }
+.v-reach .l-reach-big { color: var(--l-ink); }
+.v-reach .l-reach-sub { color: var(--l-ink-2); }
+.v-reach .l-reach-list :focus-visible { outline-color: var(--l-ink); }
+.v-reach .l-copy { color: var(--l-ink-3); }
+.v-reach .l-copy > span { border-color: rgba(var(--l-ink-rgb), .35); }
+.v-reach .l-copy:hover > span { border-color: var(--l-ink); color: var(--l-ink); }
+.v-reach .l-copy.is-copied > span { background: var(--l-ink); border-color: var(--l-ink); color: var(--l-paper); }
+
+/* Contact: what to put in the brief. A plain list, so it cannot be taken for fields. */
+.l-f-msg .v-hints { border-top: 0; }
+.l-f-msg .v-hints li { display: block; position: relative; padding: .3rem 0 .3rem 1.3rem; border-bottom: 0; line-height: 1.5; color: var(--l-ink-2); }
+.l-f-msg .v-hints li::before { content: ""; position: absolute; left: 0; top: 1.05em; width: .65rem; height: 1px; background: currentColor; }
+
+/* ---- the dark slabs: as tall as what they say ---- */
+@media (min-width: 761px) { .l-night { min-height: 0; display: block; } }
+.l-night > .l-sheet-in { padding-block: clamp(3rem, 9vh, 6.5rem); }
+.l-night .l-link { text-decoration-color: rgba(var(--l-paper-rgb), .5); }
+
+/* ---- services: the one rate ---- */
+.v-lead { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 2rem var(--l-gutter); align-items: end; }
+.v-lead-fig { display: grid; gap: .5rem; }
+.v-lead .l-fig { margin: 0; }
+.v-lead-say { max-width: 30em; padding-bottom: .4rem; }
+@media (max-width: 900px) { .v-lead { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---- rows that open: the price list and the questions ---- */
+.v-rates { margin: clamp(2rem, 5vh, 3.5rem) 0 0; padding: 0; list-style: none; border-top: 1px solid var(--l-ink); }
+.v-rates > li { border-bottom: 1px solid var(--l-hair); }
+.v-rate > summary, .v-rate-more { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 5fr) minmax(0, 3fr) 1rem; column-gap: var(--l-gutter); }
+.v-rate > summary { align-items: baseline; padding: 1.35rem 0 1.45rem; cursor: pointer; list-style: none; transition: padding-left .3s var(--l-ease); }
+.v-rate > summary::-webkit-details-marker { display: none; }
+.v-rate > summary:hover { padding-left: .6rem; }
+.v-rate > summary:focus-visible { outline: 2px solid var(--l-ink); outline-offset: 4px; }
+.v-rate > summary::after {
+  content: "";
+  align-self: center;
+  width: .8rem;
+  height: .8rem;
+  background: linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat, linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat;
+}
+.v-rate[open] > summary::after { background: linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat; }
+.v-rate-name { margin: 0; font-family: var(--l-sans); font-weight: 300; font-size: clamp(1.4rem, 2vw, 2.1rem); line-height: 1.05; letter-spacing: -.02em; font-variation-settings: "wdth" 118; }
+.v-rate-line { font-family: var(--l-serif); font-style: italic; font-size: clamp(1.02rem, 1.25vw, 1.25rem); line-height: 1.35; color: var(--l-ink-2); }
+.v-rate-fig { justify-self: end; font-family: var(--l-sans); font-size: .95rem; color: var(--l-ink-2); white-space: nowrap; }
+.v-rate-fig b { font-weight: 300; font-size: clamp(1.4rem, 2vw, 2.1rem); line-height: 1; letter-spacing: -.02em; font-variation-settings: "wdth" 118; color: var(--l-ink); }
+.v-rate--soon .v-rate-name, .v-rate--soon .v-rate-fig b { color: var(--l-ink-3); }
+.v-rate-more { row-gap: .9rem; padding: 0 0 1.9rem; }
+.v-rate-more > * { grid-column: 2 / 4; }
+.v-rate-more p { font-family: var(--l-serif); font-size: 1.08rem; line-height: 1.5; max-width: 34em; }
+.v-rate-more ul { display: grid; gap: .35rem; margin: 0; padding: 0; list-style: none; font-family: var(--l-serif); font-size: 1.08rem; line-height: 1.45; color: var(--l-ink-2); }
+.v-rate-more li { position: relative; padding-left: 1.3rem; }
+.v-rate-more li::before { content: ""; position: absolute; left: 0; top: .74em; width: .65rem; height: 1px; background: currentColor; }
+@media (max-width: 760px) {
+  .v-rate > summary { grid-template-columns: minmax(0, 1fr) auto .9rem; column-gap: 1rem; row-gap: .45rem; }
+  .v-rate-name { grid-area: 1 / 1; font-size: 1.3rem; }
+  .v-rate-fig { grid-area: 1 / 2; font-size: .85rem; }
+  .v-rate-fig b { font-size: 1.3rem; }
+  .v-rate > summary::after { grid-area: 1 / 3; }
+  .v-rate-line { grid-area: 2 / 1 / auto / -1; }
+  .v-rate-more { grid-template-columns: minmax(0, 1fr); }
+  .v-rate-more > * { grid-column: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .v-rate > summary { transition: none; } }
+html.rm .v-rate > summary { transition: none; }
+
+/* the questions: the question on the left, its answer on the right */
+.v-qs { margin-top: 0; }
+.v-q > summary { grid-template-columns: minmax(0, 1fr) 1rem; }
+.v-q { scroll-margin-top: calc(var(--l-bar) + 1rem); }
+.v-q .v-rate-name { text-wrap: pretty; }
+.v-q .v-rate-more { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr) 1rem; }
+.v-q .v-rate-more > * { grid-column: 2; }
+@media (max-width: 760px) {
+  .v-q > summary { grid-template-columns: minmax(0, 1fr) .9rem; }
+  .v-q > summary::after { grid-area: auto; }
+  .v-q .v-rate-more { grid-template-columns: minmax(0, 1fr); }
+  .v-q .v-rate-more > * { grid-column: 1; }
+}
+
+/* ---- studio: what we hold to ---- */
+.v-arts { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--l-ink); }
+.v-art { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1.2rem var(--l-gutter); align-items: start; padding: clamp(1.8rem, 4.5vh, 3rem) 0; border-bottom: 1px solid var(--l-hair); }
+.v-art .l-h2 { max-width: 17ch; }
+.v-art-body { display: grid; gap: 1rem; max-width: 38em; }
+.v-art-note { padding-left: 1.1rem; border-left: 1px solid var(--l-ink); font-family: var(--l-serif); font-style: italic; font-size: 1.05rem; line-height: 1.5; color: var(--l-ink-2); }
+@media (max-width: 760px) { .v-art { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---- studio: what we turn down. A plain line through, nothing drawn on. ---- */
+.l-strike { background: none; text-decoration: line-through; text-decoration-thickness: max(1px, .045em); }
+.l-nots .l-nots-list { margin-top: clamp(1.5rem, 4vh, 2.5rem); border-top-color: var(--l-ink); }
+
+/* ---- studio: the people ---- */
+.l-crew { padding-top: 1rem; border-top: 1px solid var(--l-ink); }
+.l-goes { display: block; }
+
+/* ---- services: templates, a heading and two paragraphs ---- */
+.l-templates .l-state { margin-top: 0; }
+
+/* ---- the foot: the pages on the left, the ways to reach us on the right ---- */
+.foot-nav { grid-column: 1 / 7; grid-row: 1; grid-template-columns: repeat(3, max-content); }
+.l-foot-reach { grid-column: 10 / 13; grid-row: 1; }
+.l-foot-mark { grid-row: 2; }
+.l-foot-legal { grid-row: 3; }
+@media (max-width: 1080px) { .l-foot-reach { grid-column: 8 / -1; } }
+@media (max-width: 760px) {
+  .foot-nav { grid-column: 1; grid-template-columns: repeat(2, max-content); }
+  .l-foot-reach { grid-column: 2; }
+}
+@media (max-width: 420px) {
+  .foot { padding-top: 2.25rem; }
+  .foot-nav { grid-column: 1 / -1; grid-template-columns: repeat(3, max-content); column-gap: 1.75rem; }
+  .foot-nav a { min-height: 2.5rem; }
+  .l-foot-reach { grid-column: 1 / -1; grid-row: 2; gap: .2rem; margin-top: 1.25rem; padding-top: 0; }
+  .l-foot-reach li { grid-template-columns: 5.2rem minmax(0, 1fr); align-items: center; min-height: 2.5rem; }
+  .l-foot-mark { grid-row: 3; margin-top: 1.75rem; }
+  .l-foot-legal { grid-row: 4; }
+}
+
+/* a service that is not open yet says so quietly on a phone, so its name keeps its line */
+@media (max-width: 760px) { .v-rate--soon .v-rate-fig b { font-size: .95rem; } }
+
+/* ---- the foot on a phone: every link big enough for a thumb ---- */
+@media (max-width: 760px) {
+  .l-foot-reach a, .l-foot-legal a { display: inline-flex; align-items: center; min-height: 2.5rem; }
+  .l-foot-legal a { padding-inline: .15rem; }
+  .foot-nav a { min-width: 2.5rem; }
+}
+
+/* ---- the bar, once the page has moved: solid, so nothing smears through it ---- */
+html.is-scrolled .bar { background: var(--l-paper); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.is-scrolled.l-bar-night .bar { background: var(--l-ink); }
+
+/* ---- home: under a picture, the name first and the trade after ---- */
+.l-deck-cap .l-label { order: 2; }
+.l-view-cap .l-label { order: 1; }
+.l-view-cap .l-open { order: 2; }
+
+/* ---- services: what every build includes, one to a line on a phone ---- */
+@media (max-width: 760px) { .l-six .l-six-list { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---- forms: a box that grows with what is typed, so it needs no handle ---- */
+@supports (field-sizing: content) { .l-field textarea { field-sizing: content; resize: none; } }

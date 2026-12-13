@@ -1,0 +1,10 @@
+GSAP 3.15.0 (index.js, gsap-core.js, CSSPlugin.js, ScrollTrigger.js, Observer.js, SplitText.js, Flip.js, utils/matrix.js)
+https://gsap.com
+
+Copyright (c) 2008-2026, GreenSock. All rights reserved.
+Used under GreenSock's standard "no charge" license:
+https://gsap.com/standard-license
+
+The files in this directory are the ES-module sources published
+in the gsap npm package (version 3.15.0), minified with terser and served same-origin because this
+site's Content-Security-Policy allows scripts from 'self' only.
