@@ -43,7 +43,6 @@ cropped square at 640 px so the menu reads as one kitchen. The hero is 1920 × 1
 | img/k05-matchalatte.webp | 264520389 | Matcha Latte |
 | img/k06-icedmatcha.webp | 263152031 | Iced Matcha |
 | img/k07-hojicha.webp | 901832087 | Hojicha Latte |
-| img/k08-sencha.webp | 379934188 | Sencha |
 | img/k09-ramune.webp | 1569014199 | Ramune |
 | img/k10-lager.webp | 450075934 | Kura Lager |
 

@@ -15,20 +15,18 @@
   var $ = function (id) { return document.getElementById(id); };
   var money = function (cents) { return '$' + (cents / 100).toFixed(2); };
 
-  var TAX = 0.08;
   var DELIVERY_FEE = 390;
 
   /* ==================================================================
      1. Render the menu
      ================================================================== */
 
-  var TAG_LABEL = { vegetarian: ['veg', 'V'], vegan: ['vegan', 'VG'], 'gluten-free': ['gf', 'GF'], spicy: ['spicy', '辛'] };
+  var TAG_LABEL = { vegetarian: 'Vegetarian', vegan: 'Vegan', 'gluten-free': 'Gluten-free', spicy: 'Spicy' };
 
-  function tagChips(tags) {
-    return tags.map(function (t) {
-      var d = TAG_LABEL[t];
-      return d ? '<span class="item-tag ' + d[0] + '">' + d[1] + '</span>' : '';
-    }).join('');
+  function tagWords(tags) {
+    return tags.filter(function (t) {
+      return TAG_LABEL[t] && !(t === 'vegetarian' && tags.indexOf('vegan') !== -1);
+    }).map(function (t) { return TAG_LABEL[t]; }).join(', ');
   }
 
   function renderMenu() {
@@ -55,10 +53,10 @@
       b.setAttribute('aria-label', m.name + ', ' + money(m.price) + ', view options');
       b.innerHTML =
         '<span class="item-info">' +
-          '<span class="item-name">' + m.name + '<span lang="ja">' + m.jp + '</span></span>' +
+          '<span class="item-name">' + m.name + '</span>' +
           '<span class="item-desc">' + m.desc + '</span>' +
           '<span class="item-foot"><span class="item-price">' + money(m.price) + '</span>' +
-          '<span class="item-tags">' + tagChips(m.tags) + '</span></span>' +
+          '<span class="item-tags">' + tagWords(m.tags) + '</span></span>' +
         '</span>' +
         '<span class="item-media">' +
           '<img src="' + m.img + '" alt="" width="96" height="96" loading="lazy" decoding="async">' +
@@ -69,6 +67,28 @@
     });
   }
   renderMenu();
+
+  /* opening hours in Portland time: [open, close] in minutes, Sunday first */
+  var HOURS = [[720, 1260], [690, 1290], [690, 1290], [690, 1290], [690, 1290], [690, 1350], [690, 1350]];
+
+  function portlandNow() {
+    var p = {};
+    new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+      .formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+    return { day: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday), mins: +p.hour * 60 + +p.minute };
+  }
+  function clock(m) { return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); }
+
+  function paintStatus() {
+    var el = $('hdStatus');
+    if (!el) return;
+    var n = portlandNow(), h = HOURS[n.day];
+    el.textContent = n.mins >= h[0] && n.mins < h[1] ? 'Open until ' + clock(h[1])
+      : n.mins < h[0] ? 'Closed, opens ' + clock(h[0])
+      : 'Closed, opens ' + clock(HOURS[(n.day + 1) % 7][0]) + ' tomorrow';
+  }
+  paintStatus();
+  setInterval(paintStatus, 60000);
 
   /* ==================================================================
      2. Header, tabs, scrollspy
@@ -169,7 +189,7 @@
         ? '<input type="radio" name="' + name + '" value="%i"%c>'
         : '<input type="checkbox" name="' + name + '" value="%i">';
       return '<fieldset class="mgroup"><legend>' + g.name +
-        (g.type === 'pick' ? '<small>choose one</small>' : '<small>optional</small>') +
+        (g.type === 'pick' ? '<small>Choose one</small>' : '<small>Optional</small>') +
         '</legend><div class="mrow">' +
         g.options.map(function (o, oi) {
           return '<label class="mopt">' +
@@ -181,14 +201,15 @@
         '</div></fieldset>';
     }).join('');
 
-    modForm.addEventListener('change', updateModPrice);
     updateModPrice();
 
     lastFocus = document.activeElement;
     show(modVeil); show(modDrawer);
-    document.body.style.overflow = 'hidden';
+    lockPage(true);
     $('modClose').focus();
   }
+
+  modForm.addEventListener('change', updateModPrice);
 
   function readMods() {
     if (!currentItem) return { picked: [], extra: 0 };
@@ -286,10 +307,8 @@
     $('toCheckout').disabled = n === 0;
     $('toCheckout').style.opacity = n === 0 ? '.4' : '';
 
-    var tax = Math.round(cartSub() * TAX);
     $('sumSub').textContent = money(sub);
-    $('sumTax').textContent = money(tax);
-    $('sumTotal').textContent = money(sub + tax);
+    $('sumTotal').textContent = money(sub);
   }
 
   $('cartList').addEventListener('click', function (ev) {
@@ -311,12 +330,17 @@
      6. Overlays (shared open/close plumbing)
      ================================================================== */
 
+  function lockPage(on) {
+    [document.querySelector('.skip'), $('hd'), $('top'), document.querySelector('.ft'), $('cartbar')].forEach(function (el) { if (el) el.inert = on; });
+    document.body.style.overflow = on ? 'hidden' : '';
+  }
+
   function show(el) { if (el) el.hidden = false; }
 
   function closeOver(drawer, veil) {
     if (drawer) drawer.hidden = true;
     if (veil) veil.hidden = true;
-    document.body.style.overflow = '';
+    lockPage(false);
     if (lastFocus && lastFocus.focus) { lastFocus.focus(); lastFocus = null; }
   }
 
@@ -326,7 +350,7 @@
     paintCart(false);
     lastFocus = document.activeElement;
     show(cartVeil); show(cartDrawer);
-    document.body.style.overflow = 'hidden';
+    lockPage(true);
     $('cartClose').focus();
   }
 
@@ -357,7 +381,7 @@
     buildTimes();
     paintSummary();
     show(checkout);
-    document.body.style.overflow = 'hidden';
+    lockPage(true);
     $('coBack').focus();
   });
 
@@ -376,21 +400,24 @@
     });
   });
 
+  function isOpen() {
+    var n = portlandNow(), h = HOURS[n.day];
+    return n.mins >= h[0] && n.mins < h[1];
+  }
+  function firstPickup() {
+    var n = portlandNow(), h = HOURS[n.day];
+    return n.mins < h[0] ? clock(h[0] + 15) : clock(HOURS[(n.day + 1) % 7][0] + 15) + ' tomorrow';
+  }
+
   function buildTimes() {
+    $('asapWhen').textContent = isOpen() ? 'In 15 minutes' : 'From ' + firstPickup();
     var sel = $('coTime');
-    if (sel.options.length) return;
-    // quarter-hour slots from 45 min out to close (21:30), demo-static
-    var t = new Date();
-    t.setMinutes(t.getMinutes() + 45);
-    t.setMinutes(Math.ceil(t.getMinutes() / 15) * 15, 0, 0);
-    for (var i = 0; i < 12; i++) {
-      var h = t.getHours(), min = t.getMinutes();
-      if (h >= 21 && min > 30) break;
-      var label = (h % 12 || 12) + ':' + String(min).padStart(2, '0') + ' ' + (h < 12 ? 'AM' : 'PM');
-      sel.appendChild(new Option(label, h + ':' + min));
-      t.setMinutes(t.getMinutes() + 15);
-    }
-    if (!sel.options.length) sel.appendChild(new Option('Tomorrow 11:30 AM', 'tomorrow'));
+    sel.textContent = '';
+    // quarter-hour slots from 45 minutes out, never past today's closing time
+    var n = portlandNow(), h = HOURS[n.day];
+    var m = Math.ceil((Math.max(n.mins, h[0]) + 45) / 15) * 15;
+    for (var i = 0; i < 12 && m <= h[1]; i++, m += 15) sel.appendChild(new Option(clock(m), clock(m)));
+    if (!sel.options.length) sel.appendChild(new Option('Tomorrow ' + clock(HOURS[(n.day + 1) % 7][0] + 15), 'tomorrow'));
   }
 
   /* demo address validation: format checks + a plausibility read-back */
@@ -403,13 +430,13 @@
     var streetOk = /^\d+\s+\S+/.test(street);
     var zipOk = /^97[0-9]{3}$/.test(zip);
     if (streetOk && zipOk) {
-      addrCheck.textContent = '✓ In our delivery zone — about 35 minutes right now.';
+      addrCheck.textContent = 'We deliver to this ZIP.';
       addrCheck.className = 'addr-check ok';
     } else if (zip.length === 5 && !zipOk) {
-      addrCheck.textContent = 'That ZIP is outside our delivery zone (Portland 97xxx only).';
+      addrCheck.textContent = 'We only deliver to Portland ZIP codes starting with 97.';
       addrCheck.className = 'addr-check bad';
     } else {
-      addrCheck.textContent = 'Checking address…';
+      addrCheck.textContent = '';
       addrCheck.className = 'addr-check';
     }
   }
@@ -436,8 +463,12 @@
 
   /* live formatting for card fields */
   $('ccNum').addEventListener('input', function () {
-    var d = this.value.replace(/\D/g, '').slice(0, 16);
-    this.value = d.replace(/(.{4})/g, '$1 ').trim();
+    var d = this.value.replace(/\D/g, '');
+    var amex = /^3[47]/.test(d);
+    d = d.slice(0, amex ? 15 : 16);
+    this.value = amex
+      ? [d.slice(0, 4), d.slice(4, 10), d.slice(10)].join(' ').trim()
+      : d.replace(/(.{4})/g, '$1 ').trim();
   });
   $('ccExp').addEventListener('input', function () {
     var d = this.value.replace(/\D/g, '').slice(0, 4);
@@ -450,16 +481,14 @@
   function paintSummary() {
     var f = document.querySelector('input[name="fulfil"]:checked').value;
     var sub = cartSub();
-    var tax = Math.round(sub * TAX);
     var fee = f === 'delivery' ? DELIVERY_FEE : 0;
     var rows = cart.map(function (l) {
       return '<div class="row"><span>' + l.n + ' × ' + byId[l.id].name + '</span><span>' + money(l.unit * l.n) + '</span></div>';
     }).join('');
-    rows += '<div class="row"><span>Tax (8%)</span><span>' + money(tax) + '</span></div>';
     if (fee) rows += '<div class="row"><span>Delivery</span><span>' + money(fee) + '</span></div>';
-    rows += '<div class="row total"><span>Total</span><span>' + money(sub + tax + fee) + '</span></div>';
+    rows += '<div class="row total"><span>Total</span><span>' + money(sub + fee) + '</span></div>';
     $('coSummary').innerHTML = rows;
-    $('coTotal').textContent = money(sub + tax + fee);
+    $('coTotal').textContent = money(sub + fee);
   }
 
   /* validation */
@@ -482,21 +511,22 @@
     var firstBad = null;
     var mark = function (el) { if (!firstBad) firstBad = el; };
 
-    if ($('coName').value.trim().length < 2) mark(bad('coName', 'eName', 'Your name, so we can call the order.'));
-    if (!/^[\d\s()+-]{7,}$/.test($('coPhone').value.trim())) mark(bad('coPhone', 'ePhone', 'A phone number we can text.'));
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($('coEmail').value.trim())) mark(bad('coEmail', 'eEmail', 'That email does not look right.'));
+    if ($('coName').value.trim().length < 2) mark(bad('coName', 'eName', 'Enter your name.'));
+    if (!/^[\d\s()+-]{7,}$/.test($('coPhone').value.trim())) mark(bad('coPhone', 'ePhone', 'Enter a phone number we can text.'));
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($('coEmail').value.trim())) mark(bad('coEmail', 'eEmail', 'Enter a valid email address.'));
 
     if (f === 'delivery') {
       if (!/^\d+\s+\S+/.test(adStreet.value.trim())) mark(bad('adStreet', 'eStreet', 'Street number and name, e.g. 214 Alder Street.'));
-      if (!/^97[0-9]{3}$/.test(adZip.value.trim())) mark(bad('adZip', 'eZip', 'A Portland 97xxx ZIP.'));
+      if (!/^97[0-9]{3}$/.test(adZip.value.trim())) mark(bad('adZip', 'eZip', 'Enter a Portland ZIP starting with 97.'));
     }
 
     if (payMethod === 'card') {
-      if ($('ccNum').value.replace(/\D/g, '').length !== 16) mark(bad('ccNum', 'eCcNum', '16 digits — 4242 4242 4242 4242 works here.'));
+      var card = $('ccNum').value.replace(/\D/g, '');
+      if (card.length !== (/^3[47]/.test(card) ? 15 : 16)) mark(bad('ccNum', 'eCcNum', 'Enter the full card number.'));
       var exp = $('ccExp').value.replace(/\D/g, '');
       var expOk = exp.length === 4 && +exp.slice(0, 2) >= 1 && +exp.slice(0, 2) <= 12;
-      if (!expOk) mark(bad('ccExp', 'eCcExp', 'MM / YY.'));
-      if ($('ccCvc').value.length < 3) mark(bad('ccCvc', 'eCcCvc', '3–4 digits.'));
+      if (!expOk) mark(bad('ccExp', 'eCcExp', 'Enter the expiry as MM / YY.'));
+      if ($('ccCvc').value.length < 3) mark(bad('ccCvc', 'eCcCvc', 'Enter the 3 or 4 digits.'));
     }
 
     if (firstBad) {
@@ -509,10 +539,10 @@
     var no = 'K-' + String(Math.floor(100 + Math.random() * 900));
     $('doneNo').textContent = no;
     $('doneLine').textContent = f === 'delivery'
-      ? 'Heading to ' + adStreet.value.trim() + ' in about 35 minutes.'
+      ? (isOpen() ? 'Heading to ' + adStreet.value.trim() + ' in about 35 minutes.' : 'We will deliver to ' + adStreet.value.trim() + ' after we open.')
       : f === 'later'
         ? 'Ready for pickup at ' + $('coTime').selectedOptions[0].textContent + '.'
-        : 'Ready for pickup in about 15 minutes.';
+        : isOpen() ? 'Ready for pickup in about 15 minutes.' : 'Ready for pickup from ' + firstPickup() + '.';
     checkout.hidden = true;
     show($('doneSheet'));
     cart = []; saveCart(); paintCart(false);
@@ -521,7 +551,7 @@
 
   $('doneClose').addEventListener('click', function () {
     $('doneSheet').hidden = true;
-    document.body.style.overflow = '';
+    lockPage(false);
     window.scrollTo({ top: $('menu').offsetTop - 120, behavior: reduced ? 'auto' : 'smooth' });
   });
 

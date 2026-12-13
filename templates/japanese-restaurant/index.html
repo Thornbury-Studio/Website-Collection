@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>KIYO 清 — Order Online</title>
-<meta name="description" content="KIYO 清 — a Japanese kitchen in Portland. Thirty dishes, dietary filters, and ordering built for your phone.">
+<title>KIYO 清 | Ramen and sushi in Portland</title>
+<meta name="description" content="Ramen, rice bowls and sushi on Lantern Row, Portland. Order online for pickup or delivery.">
 <meta name="robots" content="index, follow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; script-src 'self'; base-uri 'self'; form-action 'self';">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -14,13 +14,13 @@
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="KIYO">
-<meta property="og:title" content="KIYO 清 — Order Online">
-<meta property="og:description" content="KIYO 清 — a Japanese kitchen in Portland. Thirty dishes, dietary filters, and ordering built for your phone.">
+<meta property="og:title" content="KIYO 清 | Ramen and sushi in Portland">
+<meta property="og:description" content="Ramen, rice bowls and sushi on Lantern Row, Portland. Order online for pickup or delivery.">
 <meta property="og:url" content="https://templates.thornburystudio.com/templates/japanese-restaurant/index.html">
 <meta property="og:image" content="https://templates.thornburystudio.com/templates/japanese-restaurant/img/hero.webp">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="KIYO 清 — Order Online">
-<meta name="twitter:description" content="KIYO 清 — a Japanese kitchen in Portland. Thirty dishes, dietary filters, and ordering built for your phone.">
+<meta name="twitter:title" content="KIYO 清 | Ramen and sushi in Portland">
+<meta name="twitter:description" content="Ramen, rice bowls and sushi on Lantern Row, Portland. Order online for pickup or delivery.">
 <meta name="twitter:image" content="https://templates.thornburystudio.com/templates/japanese-restaurant/img/hero.webp">
 
 <script type="application/ld+json">
@@ -29,8 +29,9 @@
   "@type": "Restaurant",
   "name": "KIYO",
   "alternateName": "清",
-  "description": "KIYO 清 — a Japanese kitchen in Portland. Thirty dishes, dietary filters, and ordering built for your phone.",
+  "description": "Ramen, rice bowls and sushi on Lantern Row, Portland. Order online for pickup or delivery.",
   "url": "https://templates.thornburystudio.com/templates/japanese-restaurant/index.html",
+  "telephone": "+1-503-555-0148",
   "image": "https://templates.thornburystudio.com/templates/japanese-restaurant/img/hero.webp",
   "servesCuisine": ["Japanese", "Ramen", "Izakaya"],
   "priceRange": "$$",
@@ -65,7 +66,7 @@
     <span class="brand-seal" aria-hidden="true">清</span>
     <span class="brand-name">KIYO<i>Japanese Kitchen</i></span>
   </a>
-  <p class="hd-status"><span class="dot" aria-hidden="true"></span>Open until 21:30</p>
+  <p class="hd-status" id="hdStatus">Open daily from 11:30</p>
   <button class="hd-cart" id="hdCart" aria-label="Open cart">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1.2 12.2a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.8Z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg>
     <span class="hd-cart-n" id="hdCartN" hidden>0</span>
@@ -81,12 +82,10 @@
     <div class="hero-scrim"></div>
   </div>
   <div class="hero-body">
-    <p class="hero-kicker">Ramen &middot; Donburi &middot; Izakaya &middot; Matcha</p>
-    <h1>Dinner, settled<br>in three taps.</h1>
-    <p class="hero-sub">Order ahead for pickup in about 15 minutes, or delivery across the neighbourhood. No account, no app.</p>
+    <h1>Ramen, rice bowls<br>and sushi</h1>
+    <p class="hero-sub">8 Lantern Row, Portland</p>
     <div class="hero-cta">
-      <a class="btn btn-solid" href="#menu">Start an order</a>
-      <p class="hero-note" id="heroEta"><b>~15 min</b> pickup &middot; <b>$0</b> fees today</p>
+      <a class="btn btn-solid" href="#menu">Order for pickup or delivery</a>
     </div>
   </div>
 </section>
@@ -103,38 +102,47 @@
 <!-- ============================ dietary filters ========================== -->
 <div class="filters" id="filters" role="group" aria-label="Dietary filters">
   <button class="chip is-on" data-filter="all" aria-pressed="true">All</button>
-  <button class="chip" data-filter="vegetarian" aria-pressed="false"><i class="tag-i t-veg" aria-hidden="true"></i>Vegetarian</button>
-  <button class="chip" data-filter="vegan" aria-pressed="false"><i class="tag-i t-vegan" aria-hidden="true"></i>Vegan</button>
-  <button class="chip" data-filter="gluten-free" aria-pressed="false"><i class="tag-i t-gf" aria-hidden="true"></i>Gluten-free</button>
-  <button class="chip" data-filter="spicy" aria-pressed="false"><i class="tag-i t-spicy" aria-hidden="true"></i>Spicy</button>
+  <button class="chip" data-filter="vegetarian" aria-pressed="false">Vegetarian</button>
+  <button class="chip" data-filter="vegan" aria-pressed="false">Vegan</button>
+  <button class="chip" data-filter="gluten-free" aria-pressed="false">Gluten-free</button>
+  <button class="chip" data-filter="spicy" aria-pressed="false">Spicy</button>
   <p class="filter-live" id="filterLive" role="status" aria-live="polite"></p>
 </div>
 
 <!-- ================================ menu ================================= -->
 <div class="menu" id="menu">
   <section class="cat" id="c-mains" aria-labelledby="h-mains">
-    <h2 id="h-mains">Mains <span lang="ja">主菜</span></h2>
+    <h2 id="h-mains">Mains</h2>
     <div class="grid" data-cat="mains"></div>
   </section>
   <section class="cat" id="c-sides" aria-labelledby="h-sides">
-    <h2 id="h-sides">Sides <span lang="ja">小皿</span></h2>
+    <h2 id="h-sides">Sides</h2>
     <div class="grid" data-cat="sides"></div>
   </section>
   <section class="cat" id="c-desserts" aria-labelledby="h-desserts">
-    <h2 id="h-desserts">Desserts <span lang="ja">甘味</span></h2>
+    <h2 id="h-desserts">Desserts</h2>
     <div class="grid" data-cat="desserts"></div>
   </section>
   <section class="cat" id="c-drinks" aria-labelledby="h-drinks">
-    <h2 id="h-drinks">Drinks <span lang="ja">飲物</span></h2>
+    <h2 id="h-drinks">Drinks</h2>
     <div class="grid" data-cat="drinks"></div>
   </section>
 
-  <noscript><p class="noscript">The menu needs JavaScript to browse and order. Please enable it, or call us on 6221 0480.</p></noscript>
+  <noscript><p class="noscript">The menu needs JavaScript to browse and order. Please enable it, or call us on (503) 555-0148.</p></noscript>
 </div>
 
 <!-- =============================== footer ================================ -->
 <footer class="ft">
   <p class="ft-brand"><span aria-hidden="true">清</span> KIYO</p>
+  <address class="ft-info">
+    8 Lantern Row, Portland, OR 97209<br>
+    <a href="tel:+15035550148">(503) 555-0148</a>
+  </address>
+  <dl class="ft-hours">
+    <div><dt>Monday to Thursday</dt><dd>11:30 to 21:30</dd></div>
+    <div><dt>Friday and Saturday</dt><dd>11:30 to 22:30</dd></div>
+    <div><dt>Sunday</dt><dd>12:00 to 21:00</dd></div>
+  </dl>
 
   <a class="ft-back" href="https://thornburystudio.com">&larr; Thornbury Studio</a>
 </footer>
@@ -184,10 +192,9 @@
       <button class="cart-clear" id="cartClear">Clear all</button>
     </div>
     <ul class="cart-list" id="cartList"></ul>
-    <p class="cart-empty" id="cartEmpty" hidden>Your order is empty. The gyoza are worth a look.</p>
+    <p class="cart-empty" id="cartEmpty" hidden>Your order is empty.</p>
     <dl class="cart-sums" id="cartSums">
       <div><dt>Subtotal</dt><dd id="sumSub">$0.00</dd></div>
-      <div><dt>Tax (8%)</dt><dd id="sumTax">$0.00</dd></div>
       <div class="sum-total"><dt>Total</dt><dd id="sumTotal">$0.00</dd></div>
     </dl>
   </div>
@@ -207,11 +214,11 @@
   <form class="sheet-body" id="coForm" novalidate>
 
     <fieldset class="co-block">
-      <legend>How do you want it?</legend>
+      <legend>Pickup or delivery</legend>
       <div class="seg" role="radiogroup" aria-label="Fulfillment">
-        <label><input type="radio" name="fulfil" value="asap" checked><span><b>Pickup</b><i>ASAP &middot; ~15 min</i></span></label>
-        <label><input type="radio" name="fulfil" value="later"><span><b>Pickup</b><i>Schedule</i></span></label>
-        <label><input type="radio" name="fulfil" value="delivery"><span><b>Delivery</b><i>~35 min &middot; $3.90</i></span></label>
+        <label><input type="radio" name="fulfil" value="asap" checked><span><b>Pickup</b><i id="asapWhen">In 15 minutes</i></span></label>
+        <label><input type="radio" name="fulfil" value="later"><span><b>Pickup</b><i>Choose a time</i></span></label>
+        <label><input type="radio" name="fulfil" value="delivery"><span><b>Delivery</b><i>$3.90</i></span></label>
       </div>
 
       <div class="co-when" id="coWhen" hidden>
@@ -239,7 +246,7 @@
     </fieldset>
 
     <fieldset class="co-block">
-      <legend>Who's it for?</legend>
+      <legend>Your details</legend>
       <label class="fld"><span>Name</span>
         <input type="text" id="coName" name="name" autocomplete="name">
         <em class="err" id="eName"></em>
@@ -255,7 +262,7 @@
         </label>
       </div>
       <label class="fld"><span>Order note <small>optional</small></span>
-        <input type="text" id="coNote" name="note" maxlength="120" placeholder="Allergies, no cutlery, ring the bell&hellip;">
+        <input type="text" id="coNote" name="note" maxlength="120" placeholder="Allergies or delivery notes">
       </label>
     </fieldset>
 
@@ -268,7 +275,7 @@
       <p class="pay-or"><span>or pay by card</span></p>
       <div class="cardbox" id="cardBox">
         <label class="fld"><span>Card number</span>
-          <input type="text" id="ccNum" inputmode="numeric" autocomplete="cc-number" placeholder="4242 4242 4242 4242" maxlength="19">
+          <input type="text" id="ccNum" inputmode="numeric" autocomplete="cc-number" placeholder="1234 5678 9012 3456" maxlength="19">
           <em class="err" id="eCcNum"></em>
         </label>
         <div class="fld-row">
@@ -295,8 +302,8 @@
 <div class="sheet sheet-done" id="doneSheet" role="dialog" aria-modal="true" aria-labelledby="doneTitle" hidden>
   <div class="done-body">
     <div class="done-seal" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M20 33l8.5 8.5L44 25" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" class="done-tick"/></svg></div>
-    <h3 id="doneTitle">Order in.</h3>
-    <p class="done-no">Ticket <b id="doneNo">K-000</b></p>
+    <h3 id="doneTitle">Order received</h3>
+    <p class="done-no">Order number <b id="doneNo">K-000</b></p>
     <p class="done-line" id="doneLine">We&rsquo;ll text you when it&rsquo;s ready.</p>
     <button class="btn btn-solid" id="doneClose">Back to the menu</button>
   </div>

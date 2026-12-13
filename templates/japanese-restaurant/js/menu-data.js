@@ -13,7 +13,7 @@ window.KIYO_MENU = [
     desc: '18-hour pork bone broth, chashu, ajitama egg, kikurage, benishoga.',
     tags: ['spicy-option'],
     mods: [
-      { type: 'pick', name: 'Broth richness', options: [['Classic', 0], ['Kotteri — extra rich', 0], ['Assari — light', 0]] },
+      { type: 'pick', name: 'Broth richness', options: [['Classic', 0], ['Extra rich (kotteri)', 0], ['Light (assari)', 0]] },
       { type: 'pick', name: 'Noodle firmness', options: [['Regular', 0], ['Firm (barikata)', 0], ['Soft', 0]] },
       { type: 'add', name: 'Extras', options: [['Extra chashu', 380], ['Extra ajitama egg', 180], ['Nori (3 pc)', 120], ['Spicy mayu oil', 90]] }
     ]
@@ -21,17 +21,17 @@ window.KIYO_MENU = [
   {
     id: 'spicymiso', cat: 'mains', img: 'img/m02-spicymiso.webp',
     name: 'Spicy Miso Ramen', jp: '辛味噌ラーメン', price: 1750,
-    desc: 'Red miso broth, minced pork, ajitama, scallion heap, chili threads.',
+    desc: 'Red miso broth, minced pork, egg, spring onion and chili.',
     tags: ['spicy'],
     mods: [
-      { type: 'pick', name: 'Heat level', options: [['Mild 辛1', 0], ['Medium 辛2', 0], ['Hot 辛3', 0], ['Demon 辛5', 100]] },
+      { type: 'pick', name: 'Heat level', options: [['Mild', 0], ['Medium', 0], ['Hot', 0], ['Extra hot', 100]] },
       { type: 'add', name: 'Extras', options: [['Extra chashu', 380], ['Butter corn', 160], ['Extra ajitama egg', 180]] }
     ]
   },
   {
     id: 'shoyu', cat: 'mains', img: 'img/m03-shoyu.webp',
     name: 'Shoyu Ramen', jp: '醤油ラーメン', price: 1590,
-    desc: 'Clear chicken-dashi broth, aged soy tare, menma, three-cut scallion.',
+    desc: 'Clear chicken and dashi broth, soy, bamboo shoots, spring onion.',
     tags: [],
     mods: [
       { type: 'pick', name: 'Noodle firmness', options: [['Regular', 0], ['Firm', 0], ['Soft', 0]] },
@@ -75,7 +75,7 @@ window.KIYO_MENU = [
     tags: [],
     mods: [
       { type: 'pick', name: 'Size', options: [['Regular', 0], ['Large (omori)', 250]] },
-      { type: 'add', name: 'Extras', options: [['Extra pork', 420], ['Scallion heap', 120]] }
+      { type: 'add', name: 'Extras', options: [['Extra pork', 420], ['Extra spring onion', 120]] }
     ]
   },
   {
@@ -100,7 +100,7 @@ window.KIYO_MENU = [
   {
     id: 'sushi', cat: 'mains', img: 'img/m09-sushi.webp',
     name: 'Sushi Moriawase', jp: '寿司盛り合わせ', price: 2680,
-    desc: 'Chef’s selection: 6 nigiri and 6 maki, wasabi, gari, house soy.',
+    desc: 'Chef’s choice of nigiri and maki, with wasabi and pickled ginger.',
     tags: ['gluten-free-option'],
     mods: [
       { type: 'pick', name: 'Soy sauce', options: [['House soy', 0], ['Tamari (gluten-free)', 0]] },
@@ -134,7 +134,7 @@ window.KIYO_MENU = [
     desc: 'Osaka octopus fritters, takoyaki sauce, kewpie, bonito flakes.',
     tags: [],
     mods: [
-      { type: 'add', name: 'Adjust', options: [['No bonito (vegetarian-ish)', 0], ['Extra sauce', 40], ['Aonori', 0]] }
+      { type: 'add', name: 'Adjust', options: [['No bonito flakes', 0], ['Extra sauce', 40], ['Aonori', 0]] }
     ]
   },
   {
@@ -161,7 +161,7 @@ window.KIYO_MENU = [
   {
     id: 'matchaice', cat: 'desserts', img: 'img/d01-matchaice.webp',
     name: 'Matcha Ice Cream', jp: '抹茶アイス', price: 620,
-    desc: 'Stone-milled Uji matcha, double scoop, toasted soybean flour.',
+    desc: 'Two scoops with toasted soybean flour.',
     tags: ['vegetarian', 'gluten-free'],
     mods: [
       { type: 'add', name: 'Toppings', options: [['Shiratama mochi', 120], ['Red bean (anko)', 100], ['Kuromitsu syrup', 80]] }
@@ -177,7 +177,7 @@ window.KIYO_MENU = [
   {
     id: 'taiyaki', cat: 'desserts', img: 'img/d03-taiyaki.webp',
     name: 'Taiyaki', jp: 'たい焼き', price: 540,
-    desc: 'Warm fish-shaped waffle, filled to the tail.',
+    desc: 'Warm fish-shaped cake with your choice of filling.',
     tags: ['vegetarian'],
     mods: [
       { type: 'pick', name: 'Filling', options: [['Red bean (anko)', 0], ['Custard', 0], ['Matcha custard', 40]] }
@@ -186,14 +186,14 @@ window.KIYO_MENU = [
   {
     id: 'sesame', cat: 'desserts', img: 'img/d04-sesame.webp',
     name: 'Black Sesame Ice Cream', jp: '黒ごまアイス', price: 640,
-    desc: 'Roasted kurogoma, deep nutty char, sesame brittle shard.',
+    desc: 'Made with roasted black sesame.',
     tags: ['vegetarian', 'gluten-free'],
     mods: []
   },
   {
     id: 'sorbet', cat: 'desserts', img: 'img/d05-sorbet.webp',
-    name: 'Shiso-Lime Sorbet', jp: '紫蘇ライムソルベ', price: 580,
-    desc: 'Bright shiso-lime ice, palate-cleanser sharp, mint tip.',
+    name: 'Lime Sorbet', jp: 'ライムソルベ', price: 580,
+    desc: 'Lime sorbet with fresh mint.',
     tags: ['vegan', 'vegetarian', 'gluten-free'],
     mods: []
   },
@@ -202,42 +202,42 @@ window.KIYO_MENU = [
   {
     id: 'junmai', cat: 'drinks', sub: 'Sake', img: 'img/k01-junmai.webp',
     name: 'Junmai Sake', jp: '純米酒', price: 1200,
-    desc: 'Dry, rice-forward. Served in a ceramic tokkuri, 180 ml.',
+    desc: 'Dry sake, served in a ceramic flask. 180 ml.',
     tags: ['alcohol', 'vegan', 'gluten-free'],
     mods: [{ type: 'pick', name: 'Temperature', options: [['Chilled', 0], ['Room', 0], ['Warm (atsukan)', 0]] }]
   },
   {
     id: 'nigori', cat: 'drinks', sub: 'Sake', img: 'img/k02-nigori.webp',
     name: 'Nigori Sake', jp: 'にごり酒', price: 1300,
-    desc: 'Unfiltered, silky and gently sweet. Shake softly. 180 ml.',
+    desc: 'Unfiltered sake, slightly sweet. 180 ml.',
     tags: ['alcohol', 'vegan', 'gluten-free'],
     mods: [{ type: 'pick', name: 'Temperature', options: [['Chilled', 0], ['Room', 0]] }]
   },
   {
     id: 'umeshu', cat: 'drinks', sub: 'Sake', img: 'img/k03-umeshu.webp',
     name: 'Umeshu', jp: '梅酒', price: 980,
-    desc: 'House plum wine, one whole ume in the glass.',
+    desc: 'Plum wine with a whole plum.',
     tags: ['alcohol', 'vegan', 'gluten-free'],
     mods: [{ type: 'pick', name: 'Serve', options: [['On the rocks', 0], ['Soda split', 0], ['Straight', 0]] }]
   },
   {
     id: 'highball', cat: 'drinks', sub: 'Beer & Highball', img: 'img/k04-highball.webp',
     name: 'Toki Highball', jp: 'ハイボール', price: 1050,
-    desc: 'Japanese whisky, hard soda, lemon peel, frozen mug.',
+    desc: 'Japanese whisky, soda and lemon peel.',
     tags: ['alcohol', 'vegan', 'gluten-free'],
     mods: [{ type: 'add', name: 'Adjust', options: [['Double shot', 450], ['Extra lemon', 0]] }]
   },
   {
     id: 'lager', cat: 'drinks', sub: 'Beer & Highball', img: 'img/k10-lager.webp',
     name: 'Kura Lager', jp: 'クラフトラガー', price: 880,
-    desc: 'Crisp rice lager brewed for gyoza. 400 ml draft.',
+    desc: 'Rice lager on draught. 400 ml.',
     tags: ['alcohol', 'vegan'],
     mods: []
   },
   {
     id: 'matchalatte', cat: 'drinks', sub: 'Matcha & Tea', img: 'img/k05-matchalatte.webp',
     name: 'Matcha Latte', jp: '抹茶ラテ', price: 680,
-    desc: 'Ceremonial matcha whisked to order, steamed milk.',
+    desc: 'Matcha and steamed milk.',
     tags: ['vegetarian'],
     mods: [
       { type: 'pick', name: 'Milk', options: [['Whole', 0], ['Oat', 60], ['Soy', 60]] },
@@ -247,7 +247,7 @@ window.KIYO_MENU = [
   {
     id: 'icedmatcha', cat: 'drinks', sub: 'Matcha & Tea', img: 'img/k06-icedmatcha.webp',
     name: 'Iced Matcha', jp: 'アイス抹茶', price: 620,
-    desc: 'Shaken over ice, no milk, cleanly bitter.',
+    desc: 'Matcha shaken over ice, without milk.',
     tags: ['vegan', 'vegetarian', 'gluten-free'],
     mods: [{ type: 'pick', name: 'Sweetness', options: [['Unsweetened', 0], ['Lightly sweet', 0]] }]
   },
@@ -260,13 +260,6 @@ window.KIYO_MENU = [
       { type: 'pick', name: 'Serve', options: [['Iced', 0], ['Hot', 0]] },
       { type: 'pick', name: 'Milk', options: [['Whole', 0], ['Oat', 60], ['Soy', 60]] }
     ]
-  },
-  {
-    id: 'sencha', cat: 'drinks', sub: 'Matcha & Tea', img: 'img/k08-sencha.webp',
-    name: 'Sencha', jp: '煎茶', price: 420,
-    desc: 'First-flush green tea, brewed at 70 °C. Pot for one.',
-    tags: ['vegan', 'vegetarian', 'gluten-free'],
-    mods: []
   },
   {
     id: 'ramune', cat: 'drinks', sub: 'Soft', img: 'img/k09-ramune.webp',
