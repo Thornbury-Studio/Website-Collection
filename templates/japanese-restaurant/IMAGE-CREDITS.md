@@ -5,7 +5,7 @@ template. No real restaurant's identity, menu or prices are used.
 
 ## Photography — licensed Adobe Stock (free tier)
 
-All 31 photos were searched, licensed and downloaded on **7 August 2026** through the Adobe
+All 30 photos were searched, licensed and downloaded on **7 August 2026** through the Adobe
 Stock connector, free-tier assets only (`pricing: "free"`, license state `just_purchased`).
 Nothing is scraped and nothing is AI-generated in this template.
 
