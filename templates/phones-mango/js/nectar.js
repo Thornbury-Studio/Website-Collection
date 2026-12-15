@@ -181,10 +181,11 @@
   var VS = '#version 300 es\nout vec2 vUv;void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));vUv=p;gl_Position=vec4(p*2.0-1.0,0.0,1.0);}';
   var HEAD = '#version 300 es\nprecision highp float;\nin vec2 vUv;out vec4 o;\n';
   var NOISE = [
-    'float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}',
+    'float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*0.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}',
     'float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.0-15.0)+10.0);',
     '  return mix(mix(h21(i),h21(i+vec2(1.0,0.0)),f.x),mix(h21(i+vec2(0.0,1.0)),h21(i+vec2(1.0,1.0)),f.x),f.y);}',
-    'float fbm3(vec2 p){float a=0.5,s=0.0;for(int i=0;i<3;i++){s+=a*vn(p);p=p*2.03+vec2(17.1,9.3);a*=0.5;}return s/0.875;}'
+    /* each octave is turned a little, so no two octaves share a grid direction */
+    'float fbm3(vec2 p){float a=0.5,s=0.0;for(int i=0;i<3;i++){s+=a*vn(p);p=mat2(0.8,-0.6,0.6,0.8)*p*2.03+vec2(17.1,9.3);a*=0.5;}return s/0.875;}'
   ].join('\n') + '\n';
   var SEGFN = 'float sdSeg(vec2 p,vec2 a,vec2 b){vec2 pa=p-a,ba=b-a;float h=clamp(dot(pa,ba)/max(dot(ba,ba),1e-7),0.0,1.0);return length(pa-ba*h);}\n';
   function v3(a) { return 'vec3(' + a.map(function (v) { return v.toFixed(3); }).join(',') + ')'; }
@@ -261,7 +262,7 @@
     '  vec2 w2=vec2(fbm3(m2+vec2(1.7,9.2)+t*0.028),fbm3(m2+vec2(8.3,2.8)-t*0.022));',
     '  vec2 pw=m+mix(3.0,2.0,uThick)*w2;',                    // thin nectar folds tighter
     '  float h=fbm3(pw)+f.z*0.09;',
-    '  float x=smoothstep(0.05,0.8,h);',
+    '  float x=smoothstep(0.15,0.88,h);',
     '  vec3 col=mix(CORAL,APRICOT,smoothstep(0.0,0.14,x));',
     '  col=mix(col,GOLD,smoothstep(0.1,0.44,x));',
     '  col=mix(col,CREAM,smoothstep(0.44,0.94,x));',
