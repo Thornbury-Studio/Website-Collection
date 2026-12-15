@@ -31,14 +31,9 @@ window.FIRSTCRACK = {
     { id: 'huila',   origin: 'Colombia', region: 'Huila',   producer: 'One farm above Pitalito',       process: 'Washed',      variety: 'Caturra, Castillo',  altitude: '1,650 m',       notes: ['red apple', 'panela', 'cocoa'],       roast: 'medium', drop: 10.3, price: 22, best: 'Filter or espresso', bag: 'matte', story: 'The bag we sell most of. Clean, sweet, forgiving of your grinder. If you only buy one, buy this.' },
     { id: 'cerrado', origin: 'Brazil',   region: 'Cerrado', producer: 'A family fazenda near Patrocínio', process: 'Natural', variety: 'Yellow Catuaí',   altitude: '1,100 m',       notes: ['hazelnut', 'milk chocolate', 'dried fig'], roast: 'medium', drop: 10.6, price: 20, best: 'Espresso',       bag: 'matte', story: 'Dried whole in the cherry, so the fruit sugars soak into the bean. Low acidity, big body, the espresso that makes a flat white taste like dessert.' },
     { id: 'kerinci', origin: 'Sumatra',  region: 'Kerinci', producer: 'A cooperative on the volcano', process: 'Wet-hulled',  variety: 'Andung Sari, Sigarar Utang', altitude: '1,400 – 1,600 m', notes: ['cedar', 'dark chocolate', 'molasses'], roast: 'dark', drop: 11.4, price: 22, best: 'Espresso and milk', bag: 'matte', story: 'Hulled while still wet, which is why Sumatra tastes like nowhere else: earthy, heavy, almost savoury. Taken dark on purpose.' },
-    { id: 'dawn',    origin: 'The Dawn', region: 'Colombia and Brazil', producer: 'Huila and Cerrado, blended after roasting', process: 'Washed and natural', variety: 'Caturra, Castillo, Catuaí', altitude: '1,100 – 1,650 m', notes: ['toffee', 'red apple', 'milk chocolate'], roast: 'medium', drop: 10.5, price: 19, best: 'Anything, every morning', bag: 'kraft', story: 'The blend for people who want the same cup every day. Two of our medium roasts, blended after roasting so each is dropped where it should be.' }
+    { id: 'dawn',    origin: 'The Dawn', region: 'Colombia and Brazil', producer: 'Huila and Cerrado, blended after roasting', process: 'Washed and natural', variety: 'Caturra, Castillo, Catuaí', altitude: '1,100 – 1,650 m', notes: ['toffee', 'red apple', 'milk chocolate'], roast: 'medium', drop: 10.5, price: 19, best: 'Any brew method', bag: 'kraft', story: 'The blend for people who want the same cup every day. Two of our medium roasts, blended after roasting so each is dropped where it should be.' }
   ],
 
-  notes: [
-    { q: 'The roast date on the bag was two days before it arrived. I did not know that was possible from an online order.', who: 'Ai Ling', where: 'Tiong Bahru', how: 'Guji, on a V60' },
-    { q: 'I moved the roast to dark on the site, ordered the Kerinci, and it tasted exactly like the description said it would. That has never happened to me.', who: 'Marcus', where: 'Katong', how: 'Kerinci, espresso' },
-    { q: 'Subscription every two weeks, roaster’s pick. I have stopped thinking about coffee, which is the point.', who: 'Priya', where: 'Bukit Timah', how: 'The Dawn, moka pot' }
-  ],
 
   log: [
     { bag: 'Guji',    date: '2026-09-10', drop: '9:24',  fc: '8:41', charge: '4.2 kg' },

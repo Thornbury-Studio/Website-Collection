@@ -37,11 +37,11 @@ on the long edge; every export is downsampled from the licensed file.
 
 | File | Adobe Stock ID | Used as |
 |---|---|---|
-| `img/bag-gloss.webp`, `-700` | 263973890 | Hero bag: a glossy black pouch, cut out |
-| `img/bag-matte.webp`, `-700`, `img/bag-matte-side.webp`, `-700` | 551500307 | The product bag: a matte black flat-bottom pouch, front and side, cut out |
+| `img/bag-gloss.webp`, `-700` | 263973890 | Licensed and cut out; not placed since 2026-12-15 (the hero now uses the matte bag) |
+| `img/bag-matte.webp`, `-700`, `img/bag-matte-side.webp`, `-700` | 551500307 | The product bag, in the hero and the grid: a matte black flat-bottom pouch, front and side, cut out |
 | `img/bag-kraft.webp`, `-700`, `img/bag-kraft-side.webp`, `-700` | 128358358 | The blend and the subscription bag: a kraft pouch, front and side, cut out |
 | `img/green.webp`, `-1400`, `-800` | 290419421 | Bags section: green coffee spilling from a burlap sack |
-| `img/morning.webp`, `-1400`, `-800` | 452446137 | Notes: a cup on a wooden table in morning light |
+| `img/morning.webp`, `-1400`, `-800` | 452446137 | Licensed and graded; not placed since the notes section was removed on 2026-12-15 |
 | `img/hopper.webp`, `-1400`, `-800` | 198707303 | Roastery: beans going into the hopper |
 | `img/sack.webp`, `-1400`, `-800` | 377913992 | Origins hero: hands holding a sack of green coffee |
 | `img/split.webp`, `-1400`, `-800` | 1878901703 | Origins: green against roasted |
@@ -55,7 +55,7 @@ on the long edge; every export is downsampled from the licensed file.
 | `img/beans.webp`, `-1400`, `-800` | 277515109 | Licensed and graded; not placed |
 | `img/lowlight.webp`, `-1400`, `-800` | 283875300 | Licensed and graded; not placed |
 | `img/favicon.svg` | — | Drawn, not licensed |
-| `../../img/first-crack-sm.webp` | — | 960×600 homepage screenshot for the hub card |
+| `img/hub-thumb.webp` | — | 960×600 homepage screenshot for the hub card (replaces `../../img/first-crack-sm.webp`) |
 
 ## The cutouts
 
@@ -77,8 +77,8 @@ is not in the grade; the glass panels meter it at runtime.
 
 One plate carries a person, from behind: the roaster at the hopper. The
 hands in the origins hero are anonymous. No face is used as a stand-in
-for a named person; no person on this site is named except in the notes,
-which are fictional first names.
+for a named person, and no person is named on the site (the customer
+notes with fictional first names were removed on 2026-12-15).
 
 ## Generated imagery
 

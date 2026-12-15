@@ -79,9 +79,9 @@ snaps.
 ## Type
 
 **Fraunces** at its largest optical size, soft axis at 40, wonk on, for
-every headline, italic for the turn in the sentence. **Archivo** talks,
-and at 118–125% width in capitals it is the bag-label voice: origins,
-eyebrows, nav, the strip. **IBM Plex Mono** measures: prices, dates,
+every headline, set upright. **Archivo** talks,
+and at 118–125% width in capitals it is the bag-label voice: the printed
+labels, nav, the strip. **IBM Plex Mono** measures: prices, dates,
 times, temperatures, the roast log.
 
 ## Colour
@@ -99,7 +99,8 @@ a morning cup read as one room.
 variety, altitude, cupping notes, roast level, drop time and price; the
 curve anchors; the three levels; the weekly schedule (cutoff Wednesday
 18:00, roast Thursday, ship Friday, door Saturday); shipping and the
-subscription discount; three notes; the last roast log. The hero, the
+subscription discount; the last roast log (dated a week before the next
+roast day). The hero, the
 labels, the strip, the countdown, the cart and the subscription all
 compute from it. Every date on the site is derived from the current
 date, so the labels say the next real roast day.
@@ -114,3 +115,16 @@ price checked; a bag was added, the subscription started, the cart
 opened, and the order captured through the `firstcrack:order` event so
 no mail client opened. The reduced-motion path was rendered with the
 media feature emulated.
+
+## Anti-AI pass, 2026-12-15
+
+An anti_ai audit found the page reading as machine-made, and it was fixed:
+no eyebrow labels (two plain card titles remain), no italic accent word in
+headlines, plain headlines and copy, commas in place of the dot separators,
+no arrows on buttons, scroll reveals kept only on the bag grid, the three
+invented customer quotes and the three-number facts row removed. The hero
+bag is now the same matte bag as the grid, with its printed label, and the
+price chip has an Add to bag button. Labels scale with their bag
+(container units), so they no longer spill off the bag on a phone. The
+roast log date and the week strip ("Shipped" on Friday) now agree with the
+rest of the page.

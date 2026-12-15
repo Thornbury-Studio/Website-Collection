@@ -314,7 +314,7 @@
     gFc.appendChild(svg('circle', { 'class': 'pulse', cx: X(D.firstCrack), cy: Y(temp(D.firstCrack)), r: 7 }));
     gFc.appendChild(svg('circle', { cx: X(D.firstCrack), cy: Y(temp(D.firstCrack)), r: 5.5 }));
     var fl = svg('text', { x: X(D.firstCrack) - 12, y: Y(temp(D.firstCrack)) - 22, 'text-anchor': 'end' }); fl.textContent = 'First crack'; gFc.appendChild(fl);
-    var ft = svg('text', { 'class': 't', x: X(D.firstCrack) - 12, y: Y(temp(D.firstCrack)) - 8, 'text-anchor': 'end' }); ft.textContent = mmss(D.firstCrack) + ' · ' + Math.round(temp(D.firstCrack)) + '°'; gFc.appendChild(ft);
+    var ft = svg('text', { 'class': 't', x: X(D.firstCrack) - 12, y: Y(temp(D.firstCrack)) - 8, 'text-anchor': 'end' }); ft.textContent = mmss(D.firstCrack) + ', ' + Math.round(temp(D.firstCrack)) + '°'; gFc.appendChild(ft);
     chart.appendChild(gFc);
     /* drop marker */
     var gDrop = svg('g', { 'class': 'drop' });
@@ -339,7 +339,7 @@
       dev.style.width = Math.max(0, x - X(D.firstCrack)) + 'px';
       gDrop.style.transform = 'translate(' + x + 'px,' + y + 'px)';
       gDrop.querySelector('line').setAttribute('y2', String(Y(C0) - y));
-      dt.textContent = mmss(L.drop) + ' · ' + Math.round(temp(L.drop)) + '°';
+      dt.textContent = mmss(L.drop) + ', ' + Math.round(temp(L.drop)) + '°';
       if (x > W - 140) { dl.setAttribute('text-anchor', 'end'); dt.setAttribute('text-anchor', 'end'); dl.setAttribute('x', '-12'); dt.setAttribute('x', '-12'); }
       else { dl.setAttribute('text-anchor', 'start'); dt.setAttribute('text-anchor', 'start'); dl.setAttribute('x', '12'); dt.setAttribute('x', '12'); }
     }
@@ -433,9 +433,9 @@
   var cartEl = $('#cart'), cartBtn = $('#cart-btn'), cartCount = $('#cart-count'), veil = $('#veil'), cartOpen = false;
   function cartQty() { return cart.reduce(function (s, l) { return s + l.qty; }, 0); }
   function lineLabel(l) {
-    if (l.sub) return { name: 'Subscription', sub: l.sub.bags + ' bag' + (l.sub.bags > 1 ? 's' : '') + ' every ' + l.sub.every + ' weeks · ' + (l.sub.pick === 'pick' ? 'roaster’s pick, ' + D.levels[l.sub.level].name.toLowerCase() : bagById(l.sub.bag).origin + ' ' + bagById(l.sub.bag).region), price: l.price, img: l.sub.pick === 'pick' ? 'img/bag-kraft-700.webp' : 'img/bag-' + bagById(l.sub.bag).bag + '-700.webp' };
+    if (l.sub) return { name: 'Subscription', sub: l.sub.bags + ' bag' + (l.sub.bags > 1 ? 's' : '') + ' every ' + l.sub.every + ' weeks, ' + (l.sub.pick === 'pick' ? 'roaster’s pick, ' + D.levels[l.sub.level].name.toLowerCase() : bagById(l.sub.bag).origin + ' ' + bagById(l.sub.bag).region), price: l.price, img: l.sub.pick === 'pick' ? 'img/bag-kraft-700.webp' : 'img/bag-' + bagById(l.sub.bag).bag + '-700.webp' };
     var b = bagById(l.id);
-    return { name: b.origin + ' · ' + b.region, sub: D.grams + ' g · ' + D.levels[b.roast].name.toLowerCase() + ' roast · roasted ' + fmtShort(roastDate), price: b.price, img: 'img/bag-' + b.bag + '-700.webp' };
+    return { name: b.origin + ', ' + b.region, sub: D.grams + ' g, ' + D.levels[b.roast].name.toLowerCase() + ' roast, roasted ' + fmtShort(roastDate), price: b.price, img: 'img/bag-' + b.bag + '-700.webp' };
   }
   function saveCart() { store.set('fc.cart', cart); renderCart(); }
   function renderCart() {
@@ -500,7 +500,7 @@
   /* ------------------------------------------------------------------ */
   function labelHTML(b) {
     var dots = ['light', 'medium', 'dark'].map(function (k) { return '<i class="' + (k === b.roast ? 'on' : '') + '"></i>'; }).join('');
-    return '<div class="label" aria-hidden="true"><i><span>First Crack</span><span>' + D.grams + ' g</span></i><b>' + esc(b.origin) + '<small>' + esc(b.region) + ' · ' + esc(b.process) + '</small></b><u><span>Roasted ' + fmtShort(roastDate) + '</span><span class="dots">' + dots + '</span></u></div>';
+    return '<div class="label" aria-hidden="true"><i><span>First Crack</span><span>' + D.grams + ' g</span></i><b>' + esc(b.origin) + '<small>' + esc(b.region) + ', ' + esc(b.process) + '</small></b><u><span>Roasted ' + fmtShort(roastDate) + '</span><span class="dots">' + dots + '</span></u></div>';
   }
   function bagFigure(b, sizes) {
     return '<figure class="bag bag--' + b.bag + '"><img src="img/bag-' + b.bag + '-700.webp" srcset="img/bag-' + b.bag + '-700.webp 700w, img/bag-' + b.bag + '.webp 1400w" sizes="' + sizes + '" alt="A ' + D.grams + ' gram bag of ' + esc(b.origin) + ' ' + esc(b.region) + '" loading="lazy" decoding="async">' + labelHTML(b) + '</figure>';
@@ -512,10 +512,10 @@
       var card = el('article', 'card glass rv' + (i % 3 ? ' d' + (i % 3) : ''));
       card.setAttribute('data-meter', ''); card.setAttribute('data-id', b.id); card.setAttribute('data-roast', b.roast);
       card.innerHTML = bagFigure(b, '(max-width: 860px) 46vw, 18vw') +
-        '<div class="card-body"><p class="origin"><b>' + esc(b.origin) + '</b><span>' + esc(b.region) + ' · ' + esc(b.process) + ' · ' + esc(b.variety) + '</span></p>' +
+        '<div class="card-body"><p class="origin"><b>' + esc(b.origin) + '</b><span>' + esc(b.region) + ', ' + esc(b.process) + ', ' + esc(b.variety) + '</span></p>' +
         '<p class="notes">' + esc(b.notes.join(', ')) + '</p>' +
         '<p class="meta mono"><span>' + esc(b.altitude) + '</span><span class="lvl">' + D.levels[b.roast].name + ' roast</span></p>' +
-        '<div class="buy"><span class="price"><b>' + money(b.price) + '</b><small>' + D.grams + ' g · ' + esc(b.best) + '</small></span><div class="qty"><button type="button" data-d="-1" aria-label="One fewer">−</button><output>1</output><button type="button" data-d="1" aria-label="One more">+</button></div><button type="button" class="btn btn--primary add" data-add="' + b.id + '"><span>Add</span></button></div></div>';
+        '<div class="buy"><span class="price"><b>' + money(b.price) + '</b><small>' + D.grams + ' g, ' + esc(b.best) + '</small></span><div class="qty"><button type="button" data-d="-1" aria-label="One fewer">−</button><output>1</output><button type="button" data-d="1" aria-label="One more">+</button></div><button type="button" class="btn btn--primary add" data-add="' + b.id + '"><span>Add</span></button></div></div>';
       var out = $('output', card), q = 1;
       $$('[data-d]', card).forEach(function (btn) { btn.addEventListener('click', function () { q = clamp(q + (+btn.getAttribute('data-d')), 1, 12); out.value = q; }); });
       var add = $('.add', card), addT = 0;
@@ -530,13 +530,13 @@
     function markRec(l) {
       var n = 0;
       $$('.card', grid).forEach(function (c) { var rec = c.getAttribute('data-roast') === l; c.classList.toggle('is-rec', rec); $('.lvl', c).classList.toggle('rec', rec); if (rec) n++; });
-      if (hint) hint.innerHTML = 'Your roast level is <b>' + D.levels[l].name.toLowerCase() + '</b> · ' + n + ' of ' + D.bags.length + ' bags are roasted there';
+      if (hint) hint.innerHTML = 'Your roast level is <b>' + D.levels[l].name.toLowerCase() + '</b>, ' + n + ' of ' + D.bags.length + ' bags are roasted there';
     }
     markRec(level); levelListeners.push(markRec);
     meterSoon();
   }
   /* hero bag label + pill */
-  $$('[data-hero-bag]').forEach(function (n) { var b = bagById(n.getAttribute('data-hero-bag')); if (b) { $('[data-hero-origin]', n.parentElement || doc).textContent = b.origin + ' · ' + b.region; $('[data-hero-price]', n.parentElement || doc).textContent = money(b.price); } });
+  $$('[data-hero-bag]').forEach(function (n) { var b = bagById(n.getAttribute('data-hero-bag')); if (b) { $('[data-hero-origin]', n.parentElement || doc).textContent = b.origin + ' ' + b.region + ', ' + D.grams + ' g'; $('[data-hero-price]', n.parentElement || doc).textContent = money(b.price); } });
   $$('[data-add]').forEach(function (btn) {
     if (btn.closest('#grid')) return;
     btn.addEventListener('click', function () {
@@ -556,9 +556,9 @@
     for (var i = 0; i < 7; i++) {
       var d = new Date(monday); d.setDate(monday.getDate() + i);
       var li = el('li'); var ev = '', hot = false;
-      if (d.getDay() === D.cutoff.day) ev = 'Order by ' + D.cutoff.hour + ':00';
+      if (d.getDay() === D.cutoff.day) ev = 'Cutoff ' + D.cutoff.hour + ':00';
       if (d.getDay() === D.roastDay) { ev = 'Roast day'; hot = true; }
-      if (d.getDay() === D.shipDay) ev = 'Bagged, shipped';
+      if (d.getDay() === D.shipDay) ev = 'Shipped';
       if (d.getDay() === (D.roastDay + 2) % 7) ev = 'At your door';
       li.innerHTML = '<span class="d">' + WD[d.getDay()] + '</span><span class="n">' + d.getDate() + '</span>' + (ev ? '<span class="e' + (hot ? ' hot' : '') + '">' + ev + '</span>' : '');
       if (d.toDateString() === now.toDateString()) { li.classList.add('today'); li.setAttribute('aria-current', 'date'); }
@@ -581,13 +581,13 @@
   if (sub) {
     var s = { bags: 2, every: 2, pick: 'pick', bag: 'huila' };
     var bagSel = $('#s-bag', sub);
-    D.bags.forEach(function (b) { var o = doc.createElement('option'); o.value = b.id; o.textContent = b.origin + ' ' + b.region + ' · ' + money(b.price); bagSel.appendChild(o); });
+    D.bags.forEach(function (b) { var o = doc.createElement('option'); o.value = b.id; o.textContent = b.origin + ' ' + b.region + ', ' + money(b.price); bagSel.appendChild(o); });
     bagSel.value = s.bag;
     function levelAvg(l) { var arr = D.bags.filter(function (b) { return b.roast === l; }); return Math.round(arr.reduce(function (a, b) { return a + b.price; }, 0) / arr.length); }
     function calc() {
       var unit = s.pick === 'pick' ? levelAvg(level) : bagById(s.bag).price;
       var full = unit * s.bags, disc = full * D.subDiscount, net = full - disc;
-      return { unit: unit, full: full, disc: disc, net: net, perBag: net / s.bags, perMonth: net * (4 / s.every) };
+      return { unit: unit, full: full, disc: disc, net: net, perBag: net / s.bags, perFour: net * (4 / s.every) };
     }
     function renderSub() {
       var c = calc();
@@ -595,7 +595,7 @@
       $('#s-full', sub).textContent = money(c.full);
       $('#s-disc', sub).textContent = '− ' + money(c.disc);
       $('#s-net', sub).textContent = money(c.net);
-      $('#s-per', sub).textContent = money(c.perBag) + ' a bag · about ' + money(c.perMonth) + ' a month · delivery free';
+      $('#s-per', sub).textContent = money(c.perBag) + ' a bag, ' + money(c.perFour) + ' every four weeks, delivery free';
       $('#s-pickrow', sub).hidden = s.pick !== 'pick';
       $('#s-bagrow', sub).hidden = s.pick !== 'bag';
       $('#s-level', sub).textContent = D.levels[level].name.toLowerCase();
@@ -618,18 +618,14 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* Notes and the roast log, from data.                                 */
+  /* The roast log, from data.                                 */
   /* ------------------------------------------------------------------ */
-  var notesEl = $('#notes-grid');
-  if (notesEl) D.notes.forEach(function (n, i) {
-    var a = el('article', 'note glass rv' + (i ? ' d' + i : '')); a.setAttribute('data-meter', '');
-    a.innerHTML = '<blockquote>' + esc(n.q) + '</blockquote><cite><b>' + esc(n.who) + ', ' + esc(n.where) + '</b><span>' + esc(n.how) + '</span></cite>';
-    notesEl.appendChild(a); if (rio) rio.observe(a);
-  });
+  var lastRoast = new Date(roastDate); lastRoast.setDate(lastRoast.getDate() - 7);
+  $$('[data-last-roast]').forEach(function (n) { n.textContent = WD[lastRoast.getDay()] + ' ' + fmtShort(lastRoast); });
   var logEl = $('#log');
   if (logEl) D.log.forEach(function (r) {
-    var li = el('li'); var d = new Date(r.date);
-    li.innerHTML = '<b>' + esc(r.bag) + '</b><span class="mono">' + fmtShort(d) + ' · ' + esc(r.charge) + '</span><span class="mono fc">' + esc(r.fc) + '</span><span class="mono">' + esc(r.drop) + '</span>';
+    var li = el('li');
+    li.innerHTML = '<b>' + esc(r.bag) + '</b><span class="mono">' + esc(r.charge) + '</span><span class="mono fc">' + esc(r.fc) + '</span><span class="mono">' + esc(r.drop) + '</span>';
     logEl.appendChild(li);
   });
   var levelNames = $$('[data-level-name]'); levelListeners.push(function (l) { levelNames.forEach(function (n) { n.textContent = D.levels[l].name.toLowerCase(); }); });
