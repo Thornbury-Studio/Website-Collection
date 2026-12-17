@@ -292,9 +292,9 @@
       var v = 1;
       if (!still) {
         var r = p.getBoundingClientRect();
-        if (p.closest(".side") && !narrow) v = Math.min(1 - smooth(0.86, 1.22, (r.left + r.width / 2) / W), 1 - smooth(0.55, 0.95, (r.top + r.height / 2) / H));
-        else if (p.closest(".side")) v = Math.min(1 - smooth(0.95, 1.35, (r.left + r.width / 2) / W), 1 - smooth(0.55, 0.95, (r.top + r.height / 2) / H));
-        else v = 1 - smooth(0.68, 1.04, (r.top + Math.min(r.height, H * 0.6) / 2) / H);
+        if (p.closest(".side") && !narrow) v = Math.min(1 - smooth(0.92, 1.2, (r.left + r.width / 2) / W), 1 - smooth(0.78, 1.06, (r.top + r.height / 2) / H));
+        else if (p.closest(".side")) v = Math.min(1 - smooth(1.0, 1.3, (r.left + r.width / 2) / W), 1 - smooth(0.78, 1.06, (r.top + r.height / 2) / H));
+        else v = 1 - smooth(0.9, 1.14, (r.top + Math.min(r.height, H * 0.6) / 2) / H);
       }
       p.style.setProperty("--p", v.toFixed(3));
     });

@@ -214,7 +214,7 @@
     runs.push(run);
     c.lineJoin = "round"; c.lineCap = "butt";
     var dim = root.classList.contains("night") || root.classList.contains("deep");
-    var steel = "rgba(150,134,116," + (dim ? 0.8 : 0.55) + ")";
+    var steel = dim ? "rgba(150,134,116,.8)" : "rgba(112,92,68,.8)";
     [[7, "source-over"], [5, "destination-out"]].forEach(function (pass) {
       c.globalCompositeOperation = pass[1];
       c.lineWidth = pass[0];
@@ -249,7 +249,7 @@
     /* thirteen walking in file; on day 20 they come up over their portrait */
     var photo = rise > 0 ? el("#out .frame").getBoundingClientRect() : null, list = [];
     for (i = 0; i < 13; i++) {
-      var spot = place(i, i * (narrow ? 11 : 14));
+      var spot = place(i, i * (narrow ? 15 : 24));
       var px = spot.x + Math.sin(t * 1.1 + i * 2.1) * 1.2, py = spot.y + Math.cos(t * 0.9 + i * 1.7) * 1.2;
       var lit = lamps;
       if (rise > 0) {

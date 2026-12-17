@@ -108,6 +108,9 @@
     return { button: b, fill: fill };
   });
   strip.setAttribute("aria-label", "Film chapters");
+  // keyboard order: header, the film buttons, the chapter links, then the story
+  var railNav = document.querySelector(".rail");
+  if (railNav) { railNav.parentNode.insertBefore(controls, railNav); railNav.parentNode.insertBefore(strip, railNav); }
 
   /* ---------- sound ---------- */
   var muted = true, tracks = {}, ctx = null, unlocked = false, voice = new Audio(), take = 0;

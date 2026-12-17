@@ -40,7 +40,7 @@ h2 { font-size: clamp(40px, 6.4vw, 108px); line-height: 1; }
 .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .js .photo .sharp { opacity: var(--p, 0); }
 .photo .frame::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: calc(1 - var(--p, 1));
-  background: linear-gradient(118deg, rgba(255, 255, 255, .6), rgba(255, 255, 255, .14) 38%, rgba(255, 255, 255, .42) 72%, rgba(255, 255, 255, .2)); }
+  background: linear-gradient(118deg, rgba(255, 255, 255, .36), rgba(255, 255, 255, .08) 38%, rgba(255, 255, 255, .26) 72%, rgba(255, 255, 255, .12)); }
 .js .photo .frame::after { opacity: calc(1 - var(--p, 0)); }
 figcaption { margin-top: 14px; font-size: 14.5px; line-height: 1.55; color: var(--soft-ink); max-width: 44ch; }
 figcaption[lang="fr"] { font-family: var(--serif); font-style: italic; font-size: 16px; }
@@ -77,10 +77,11 @@ figcaption[lang="fr"] { font-family: var(--serif); font-style: italic; font-size
 .reduced .descent, html:not(.js) .descent { height: auto !important; padding: 120px var(--pad) 60px; }
 .reduced .beat, html:not(.js) .beat { color: var(--ink); text-shadow: none; text-align: center; margin-top: 40px; }
 .deep .chrome, .deep .rail, .dusk .rail { color: var(--chalk); }
-.deep .chrome { background: linear-gradient(rgba(14, 12, 11, .96) 80%, rgba(14, 12, 11, 0)); }
+.deep .chrome { --veil: 14, 12, 11; }
 
 /* the map */
 .js:not(.reduced) .descent + .map { margin-top: calc(var(--screen) * -.34); }
+.js:not(.reduced) .eve + .descent { margin-top: calc(var(--screen) * -.32); }
 .mapfig.iris .sharp { opacity: 1; }
 .mapfig.iris .frame::after { opacity: 0; }
 .map { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); align-items: center; gap: 5vw; padding-top: 90px; padding-bottom: 60px; }
@@ -172,11 +173,13 @@ footer ul { list-style: none; margin-top: 10px; columns: 2 320px; }
 footer li a { text-decoration: underline; text-underline-offset: 3px; }
 
 /* what stays on screen */
-.chrome { position: fixed; z-index: 4; top: 0; left: 0; right: 0; height: 66px; background: linear-gradient(rgba(226, 228, 229, .98) 84%, rgba(226, 228, 229, 0)); padding: 0 var(--pad); display: flex; align-items: center; justify-content: space-between; font-size: 10.5px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; pointer-events: none; }
+.chrome { --veil: 226, 228, 229; position: fixed; z-index: 4; top: 0; left: 0; right: 0; height: 66px; padding: 0 var(--pad); display: flex; align-items: center; justify-content: space-between; font-size: 10.5px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; pointer-events: none; }
 .chrome a { pointer-events: auto; font-size: 13px; letter-spacing: .34em; }
+/* a soft veil under the bar: whatever scrolls up under it blurs and fades, nothing is cut by a hard edge */
+.chrome::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 0; height: 110px; pointer-events: none; background: linear-gradient(rgba(var(--veil), .7), rgba(var(--veil), 0)); -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px); -webkit-mask-image: linear-gradient(#000 25%, transparent); mask-image: linear-gradient(#000 25%, transparent); transition: opacity .5s; }
 .chrome, .rail { transition: color .3s; }
 .night .chrome, .night .rail { color: var(--chalk); }
-.night .chrome { background: linear-gradient(rgba(14, 12, 11, .96) 80%, rgba(14, 12, 11, 0)); }
+.night .chrome { --veil: 14, 12, 11; }
 .rail { position: fixed; z-index: 4; right: clamp(10px, 1.6vw, 26px); top: 24%; height: 52%; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; font-size: 12.5px; font-weight: 700; letter-spacing: .08em; }
 /* only the current chapter is named, so the labels stay off the photographs */
 .rail a { padding: 4px 14px 4px 4px; opacity: 0; transition: opacity .25s; }
@@ -240,7 +243,7 @@ footer li a { text-decoration: underline; text-underline-offset: 3px; }
 
 /* the map follows the hand without a blank screen between them */
 .js:not(.reduced).quiet .descent + .map { margin-top: calc(var(--screen) * -.7); }
-.blackout .chrome { background: none; }
+.blackout .chrome::before { opacity: 0; }
 #story { overflow-x: clip; }
 .js:not(.reduced) .track .photo { margin-top: calc(var(--screen) * -.12); }
 .js:not(.reduced) .track .photo.low { margin-top: calc(var(--screen) * .02); }
@@ -387,8 +390,8 @@ html.live .chapters button { cursor: none; }
    dimension string along two sides. They run on past the frame into the paper. Dark ink on the paper, held back to a faint trace where they cross the photograph itself. */
 .pit .photo { position: relative; }
 .draft { position: absolute; top: 0; left: 0; width: 100%; aspect-ratio: var(--ar); pointer-events: none; z-index: 2; }
-.draft svg { position: absolute; left: -6%; top: -13.15%; width: 112%; height: 116.9%; overflow: visible; fill: none; stroke: #1d1a17; stroke-width: 1.2; stroke-linecap: butt; opacity: .6; }
-.draft .s.f { stroke-dasharray: 7 8; opacity: .65; }
+.draft svg { position: absolute; left: -6%; top: -13.15%; width: 112%; height: 116.9%; overflow: visible; fill: none; stroke: #1d1a17; stroke-width: 1.2; stroke-linecap: butt; opacity: .3; }
+.draft .s.f { stroke-dasharray: 7 8; opacity: .5; }
 .js:not(.reduced) .draft .s.f { stroke-dasharray: 7 8; stroke-dashoffset: 0; }
 .draft .ring.f { stroke-dasharray: 3 7; }
 .draft .n { fill: #1d1a17; stroke: none; }
@@ -397,7 +400,7 @@ html.live .chapters button { cursor: none; }
 .js:not(.reduced) .draft .s { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.8s cubic-bezier(.3, .6, .2, 1) var(--d, 0s); }
 .js:not(.reduced) .draft .f, .js:not(.reduced) .draft .n, .js:not(.reduced) .draft .ring { opacity: 0; transition: opacity 1.4s ease var(--d, 0s); }
 .js:not(.reduced) .draft.drawn .s { stroke-dashoffset: 0; }
-.js:not(.reduced) .draft.drawn .f { opacity: .65; }
+.js:not(.reduced) .draft.drawn .f { opacity: .5; }
 .js:not(.reduced) .draft.drawn .n, .js:not(.reduced) .draft.drawn .ring { opacity: 1; }
 @media (max-width: 820px) {
   .draft svg { stroke-width: 3; }

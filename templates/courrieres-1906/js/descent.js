@@ -45,12 +45,12 @@
     W = root.clientWidth; H = parseFloat(root.style.getPropertyValue("--screen")) || window.innerHeight;
     narrow = W <= 820; DPR = Math.min(window.devicePixelRatio || 1, narrow ? 1.5 : 1.75);
     canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
-    surface = H * 1.14; deep = H * 3;
+    surface = H * 0.9; deep = H * 3;
     levels = [surface + deep * 0.66, surface + deep * 0.83, surface + deep];
     // the words keep the left side, the shafts the right
     shafts = (narrow ? [0.2, 0.5, 0.8] : [0.54, 0.69, 0.84]).map(function (f) { return f * W; });
     hold = levels[2] - H * 0.74;          // the descent stops here and the blast plays
-    total = hold + H * 2.35;             // the dark is given time
+    total = hold + H * 1.55;             // the dark is given a beat, not a stretch
     sec.style.height = (still ? H * 1.6 : total + H) + "px";
     sec.querySelectorAll("[data-at]").forEach(function (el) {
       var at = el.getAttribute("data-at").split(" ");
@@ -68,17 +68,17 @@
     if (still) return;                                  // words only, no drawing
     top = sec.getBoundingClientRect().top + y;
     var s = y - top;
-    if (s < -H || s > total + H) { if (moved) { root.classList.remove("deep"); root.classList.remove("dusk"); chrome.style.background = ""; } press.on = false; cutAt = 0; root.classList.remove("blackout"); return; }
+    if (s < -H || s > total + H) { if (moved) { root.classList.remove("deep"); root.classList.remove("dusk"); chrome.style.removeProperty("--veil"); } press.on = false; cutAt = 0; root.classList.remove("blackout"); return; }
     var cam = Math.max(0, Math.min(hold, s));
     var t = time / 1000;
 
     // past the last metre the screen cuts to black, on a short clock of its own
-    var q = clamp((s - hold) / (H * 2.1)), cut = q > 0.015;
+    var q = clamp((s - hold) / (H * 1.3)), cut = q > 0.015;
     if (!cut) cutAt = 0; else if (!cutAt) cutAt = time;
     var since = cut ? time - cutAt : 0, clear = smooth(0.70, 0.90, q);
     // black is held, the lamp comes up, then the hand arrives at the pane
-    press.lamp = smooth(1100, 1900, since);
-    press.hand = smooth(1350, 2050, since);
+    press.lamp = smooth(650, 1350, since);
+    press.hand = smooth(850, 1550, since);
     press.w = 1 - clear;
     press.on = cut && clear < 1;
     root.classList.toggle("blackout", cut && clear < 0.5);
@@ -88,7 +88,7 @@
       clock.textContent = "06:34";
       clock.parentNode.style.opacity = (0.55 * (1 - clear)).toFixed(3);
       root.classList.toggle("deep", clear < 0.5); root.classList.toggle("dusk", clear < 0.5);
-      chrome.style.background = "";
+      chrome.style.removeProperty("--veil");
       return;
     }
 
@@ -106,10 +106,10 @@
       c.fillRect(0, 0, W, H);
       c.globalAlpha = 1;
     }
-    if (fade > 0.002) {                                                   // the top bar fades with the screen, not in one step
+    if (fade > 0.002 && !root.classList.contains("night")) {            // the top bar fades with the screen, not in one step
       var mix = function (a, b) { return Math.round(a + (b - a) * fade); }, tone = mix(226, 14) + "," + mix(228, 12) + "," + mix(229, 11);
-      chrome.style.background = "linear-gradient(rgba(" + tone + ",.97) 80%, rgba(" + tone + ",0))";
-    } else chrome.style.background = "";
+      chrome.style.setProperty("--veil", tone);
+    } else chrome.style.removeProperty("--veil");
     lead.style.opacity = (1 - smooth(0.02, 0.3, fade)).toFixed(3);       // the first line leaves while the screen is still light
     var pale = smooth(0.2, 0.6, fade);
 
