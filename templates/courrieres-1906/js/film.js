@@ -95,7 +95,8 @@
     button.setAttribute("aria-label", label); button.title = label;
   }
   face(ear, "mute", "Turn sound on");
-  face(go, "play", "Play the film");
+  face(go, "play", "Start");
+  make("p", "cue", controls, "or scroll");
   function past() { controls.classList.toggle("away", window.scrollY > window.innerHeight * 0.45); }
   addEventListener("scroll", past, { passive: true }); past();
 

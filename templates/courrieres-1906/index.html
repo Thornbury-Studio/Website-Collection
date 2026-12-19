@@ -11,8 +11,24 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/gate.css">
+<script>
+  // the door holds the page until it is all in; if the script that opens it ever fails, let the page go after half a minute
+  (function () {
+    var r = document.documentElement; r.classList.add("loading");
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    setTimeout(function () { r.classList.remove("loading"); var g = document.getElementById("door"); if (g) g.remove(); }, 30000);
+  })();
+</script>
+<noscript><style>.door { display: none; } html.loading .cover-words > *, html.loading .player.fresh { opacity: 1; transform: none; }</style></noscript>
 </head>
 <body>
+
+<div class="door" id="door" role="status" aria-label="Loading Courrières">
+  <i class="pane l"></i><i class="pane r"></i>
+  <div class="lamp" aria-hidden="true"><i></i></div>
+  <p class="note">Best with sound on</p>
+</div>
 
 <canvas id="behind" aria-hidden="true"></canvas>
 
@@ -438,5 +454,6 @@
 <script src="js/sound.js"></script>
 <script src="js/voice-data.js"></script>
 <script src="js/film.js"></script>
+<script src="js/gate.js"></script>
 </body>
 </html>
