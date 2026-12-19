@@ -54,14 +54,23 @@
 
   // the music and the voice. A page opened from a folder cannot fetch them, and just goes on.
   var S = window.SOUND || { music: {}, voice: {} };
-  var urls = Object.keys(S.music).map(function (k) { return S.music[k]; }).concat(Object.keys(S.voice).map(function (k) { return S.voice[k]; }));
+  // The voice lines are kept in memory as blobs (window.VOICE_URL, path -> blob address), so the
+  // film never waits on the network for a sentence. The film uses the plain path until one is in.
+  var voicePaths = Object.keys(S.voice).map(function (k) { return S.voice[k]; });
+  var urls = Object.keys(S.music).map(function (k) { return S.music[k]; }).concat(voicePaths);
+  window.VOICE_URL = window.VOICE_URL || {};
   if (window.fetch && location.protocol !== "file:") {
     var queue = urls.slice(), active = 0;
     total += queue.length;
     (function pump() {
       while (active < 5 && queue.length) {
         active++;
-        fetch(queue.shift()).then(function (r) { return r.ok ? r.arrayBuffer() : null; }).catch(function () {}).then(function () { active--; done++; pump(); });
+        (function (u) {
+          var isVoice = voicePaths.indexOf(u) > -1;
+          fetch(u).then(function (r) { return r.ok ? (isVoice ? r.blob() : r.arrayBuffer()) : null; })
+            .then(function (b) { if (b && isVoice && window.URL && URL.createObjectURL) window.VOICE_URL[u] = URL.createObjectURL(b); })
+            .catch(function () {}).then(function () { active--; done++; pump(); });
+        })(queue.shift());
       }
     })();
   }

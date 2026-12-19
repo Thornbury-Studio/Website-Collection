@@ -50,7 +50,7 @@
     // the words keep the left side, the shafts the right
     shafts = (narrow ? [0.2, 0.5, 0.8] : [0.54, 0.69, 0.84]).map(function (f) { return f * W; });
     hold = levels[2] - H * 0.74;          // the descent stops here and the blast plays
-    total = hold + H * 1.55;             // the dark is given a beat, not a stretch
+    total = hold + H * 0.95;              // the dark is given a beat, not a stretch
     sec.style.height = (still ? H * 1.6 : total + H) + "px";
     sec.querySelectorAll("[data-at]").forEach(function (el) {
       var at = el.getAttribute("data-at").split(" ");
@@ -73,7 +73,7 @@
     var t = time / 1000;
 
     // past the last metre the screen cuts to black, on a short clock of its own
-    var q = clamp((s - hold) / (H * 1.3)), cut = q > 0.015;
+    var q = clamp((s - hold) / (H * 0.72)), cut = q > 0.025;
     if (!cut) cutAt = 0; else if (!cutAt) cutAt = time;
     var since = cut ? time - cutAt : 0, clear = smooth(0.70, 0.90, q);
     // black is held, the lamp comes up, then the hand arrives at the pane
@@ -110,12 +110,12 @@
       var mix = function (a, b) { return Math.round(a + (b - a) * fade); }, tone = mix(226, 14) + "," + mix(228, 12) + "," + mix(229, 11);
       chrome.style.setProperty("--veil", tone);
     } else chrome.style.removeProperty("--veil");
-    lead.style.opacity = (1 - smooth(0.02, 0.3, fade)).toFixed(3);       // the first line leaves while the screen is still light
+    lead.style.opacity = (1 - smooth(0.12, 0.5, fade)).toFixed(3);       // the first line leaves while the screen is still light
     var pale = smooth(0.2, 0.6, fade);
 
     // the names of the three pits: dark ink on the light, pale on the dark, one fading into the other
     if (ground > 0 && ground < H + 60) {
-      c.font = "700 " + (narrow ? 10 : 12) + "px 'Old Standard TT', serif";
+      c.font = "700 " + (narrow ? 11.5 : 13.5) + "px 'Old Standard TT', serif";
       c.textAlign = "center";
       [["rgba(21,18,15,", 1 - pale], ["rgba(236,230,220,", pale]].forEach(function (ink) {
         if (ink[1] < 0.01) return;

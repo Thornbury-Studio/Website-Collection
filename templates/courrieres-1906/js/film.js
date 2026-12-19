@@ -26,21 +26,21 @@
   /* ---------- the telling ---------- */
   var SHOTS = [
     { at: function () { return 0; }, say: [["open", "Sit with me. This happened in the north of France, in March of 1906."]] },
-    { at: function () { return centre("#eve"); }, say: [
+    { at: function () { return centre("#eve"); }, to: function () { return centre("#eve") + H() * 0.15; }, pan: 13, say: [
       ["eve1", "Three days earlier, a fire had been found deep in the old workings, and a wall was built to hold it in."],
       ["eve2", "One man asked that nobody go down until it was out. He was not listened to."]] },
-    { dip: true, at: function () { return deep(0, 0.2); }, to: function () { return deep(0, 1.3); }, pan: 6,
+    { dip: true, at: function () { return deep(0, 0.2); }, to: function () { return deep(0, 0.75); }, pan: 6,
       say: [["down", "At six that Saturday, 1,664 men and boys took a lamp, and went down."]] },
-    { at: function () { return deep(0, 1.3); }, to: function () { return deep(0, 2.3); }, pan: 6,
+    { at: function () { return deep(0, 0.75); }, to: function () { return deep(0, 1.75); }, pan: 6,
       say: [["pits", "Three pits, joined underground. Some of the boys were fourteen."]] },
-    { at: function () { return deep(0, 2.3); }, to: function () { return deep(1, -0.04); }, pan: 5, say: [] },
+    { at: function () { return deep(0, 1.75); }, to: function () { return deep(1, -0.04); }, pan: 4, say: [] },
     { at: function () { return deep(1, 0.12); }, travel: 1, rest: 2.2,
       say: [["blast", "Just after half past six, the dust caught fire."]] },
     { at: function () { return top(".map"); }, travel: 3.5,
       say: [["map", "The flame ran through 110 kilometres of tunnel in less than two minutes."]] },
     { at: function () { return top(".pit"); }, say: [["news", "Up on top, the town heard it. And they ran."]] },
     { at: function () { return centre(".gallery"); }, say: [["shift", "Most of the morning shift was still below."]] },
-    { at: function () { return top("#gate"); }, to: function () { return end("#gate"); }, pan: 17, say: [
+    { at: function () { return top("#gate"); }, to: function () { return end("#gate"); }, pan: 14, say: [
       ["gate1", "They came to the gate. Wives, mothers, fathers."],
       ["gate2", "Children climbed the walls to see."],
       ["gate3", "And there they stayed, waiting for a name."]] },
@@ -66,7 +66,7 @@
       ["after1", "The miners were angry. By the end of March, forty thousand had stopped work."],
       ["after2", "The survivors took a train to Biarritz, by the sea."],
       ["after3", "That July, a law gave workers one day of rest in seven."]] },
-    { at: function () { return top("#names"); }, to: function () { return end("#names"); }, pan: 16,
+    { at: function () { return top("#names"); }, to: function () { return end("#names"); }, pan: 10,
       say: [["names", "Remember them."], ["couplet", "Honoré Couplet was twenty when he came up. He lived to be ninety-one."]] },
     { at: function () { return top("#end"); }, say: [["word", "They called them rescapés. The ones who got away."]] }
   ];
@@ -114,7 +114,7 @@
   if (railNav) { railNav.parentNode.insertBefore(controls, railNav); railNav.parentNode.insertBefore(strip, railNav); }
 
   /* ---------- sound ---------- */
-  var muted = true, tracks = {}, ctx = null, unlocked = false, voice = new Audio(), take = 0;
+  var muted = true, tracks = {}, ctx = null, unlocked = false, voice = new Audio(), take = 0, voiceId = "";
   voice.preload = "auto";
   Object.keys(SOUND.music).forEach(function (k) {
     var a = new Audio(); a.loop = true; a.preload = "none"; a.src = SOUND.music[k];
@@ -194,7 +194,7 @@
     saying = id; saidAt = now;
     caption.classList.add("on");
   }
-  function speaking() { return !voice.paused && saying && voice.src.indexOf("/" + saying + ".") > -1; }
+  function speaking() { return !voice.paused && saying && voiceId === saying; }
   function follow(now, dt) {
     var t = speaking() ? voice.currentTime : (now - saidAt) / 1000;
     words.forEach(function (w, i) { w.classList.toggle("on", times[i] <= t + 0.08); });
@@ -217,11 +217,20 @@
     lineEnds = now + reading(text);
     if (!SOUND.voice[id] || muted) { hush(); return; }
     var mine = ++take;
-    var fail = function () { if (mine === take) lineEnds = performance.now() + reading(text); };
-    voice.pause(); voice.src = SOUND.voice[id]; voice.volume = 1;
+    // a line that cannot be heard falls back to its reading time, and is silenced so it cannot start late over the next one
+    var fail = function () { if (mine === take) { voice.pause(); voiceId = ""; lineEnds = performance.now() + reading(text); } };
+    voice.pause(); voice.src = (window.VOICE_URL && window.VOICE_URL[SOUND.voice[id]]) || SOUND.voice[id]; voiceId = id; voice.volume = 1;
     lineEnds = now + 30000;
     voice.onended = function () { if (mine === take) lineEnds = performance.now() + 500; };
     voice.onerror = fail;
+    voice.onloadedmetadata = function () {      // the line's end follows its real length
+      if (mine === take && isFinite(voice.duration)) lineEnds = Math.min(lineEnds, performance.now() + voice.duration * 1000 + 4500);
+    };
+    voice.onwaiting = function () {              // it ran dry part way: give it four seconds, then go on without it
+      var at = voice.currentTime;
+      setTimeout(function () { if (mine === take && !voice.paused && voice.readyState < 3 && voice.currentTime === at) fail(); }, 4000);
+    };
+    setTimeout(function () { if (mine === take && voice.currentTime < 0.05 && !voice.ended) fail(); }, 4000);   // never started
     var p = voice.play(); if (p) p.catch(fail);
   }
   function put(y) { window.scrollTo(0, y); wroteY = window.scrollY; }
@@ -359,8 +368,27 @@
 
   // any hand on the page takes over from the film
   function mine(e) { return e.target && e.target.closest && e.target.closest(".player, .chapters"); }
-  window.addEventListener("wheel", function (e) { if (!mine(e)) takeover(); }, { passive: true });
-  window.addEventListener("touchstart", function (e) { if (!mine(e)) { touching = true; takeover(); } }, { passive: true });
+  // A twitch of the wheel or a resting finger is not the viewer's hand: it takes about 30 px of
+  // movement inside a third of a second. A real wheel click is 100 px, so it still takes over at once.
+  var nudge = 0, nudgeAt = 0;
+  window.addEventListener("wheel", function (e) {
+    if (mine(e)) return;
+    var t = performance.now(), d = (Math.abs(e.deltaY) + Math.abs(e.deltaX)) * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? H() : 1);
+    if (t - nudgeAt > 350) nudge = 0;
+    nudgeAt = t; nudge += d;
+    if (nudge >= 30) takeover();
+  }, { passive: true });
+  // a tap does not stop the voice; a finger that moves does
+  var touchX = 0, touchY = 0;
+  window.addEventListener("touchstart", function (e) {
+    if (mine(e)) return;
+    var f = e.touches[0]; touchX = f ? f.clientX : 0; touchY = f ? f.clientY : 0;
+  }, { passive: true });
+  window.addEventListener("touchmove", function (e) {
+    var f = e.touches[0];
+    if (!f || touching || mine(e)) return;
+    if (Math.abs(f.clientX - touchX) + Math.abs(f.clientY - touchY) > 12) { touching = true; takeover(); }
+  }, { passive: true });
   ["touchend", "touchcancel"].forEach(function (n) {
     window.addEventListener(n, function () { touching = false; moved = performance.now(); }, { passive: true });
   });
